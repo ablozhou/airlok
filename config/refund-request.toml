@@ -1,5 +1,5 @@
 # =============================================================================
-# AbloEx Offline Action Explanation Request (TOML)
+# Airlok Offline Action Explanation Request (TOML)
 # Sample offline action compliance evaluation request
 # =============================================================================
 identity = "executor"

@@ -2,7 +2,7 @@
 
 from typing import TypedDict
 from ..models import Principal
-from ..service import AbloEx
+from ..service import Airlok
 
 
 class ActionState(TypedDict, total=False):
@@ -10,7 +10,7 @@ class ActionState(TypedDict, total=False):
     execution: dict
 
 
-def build_action_graph(service: AbloEx, principal: Principal, checkpointer):
+def build_action_graph(service: Airlok, principal: Principal, checkpointer):
     from langgraph.graph import END, START, StateGraph
     from langgraph.types import interrupt
 
@@ -23,7 +23,7 @@ def build_action_graph(service: AbloEx, principal: Principal, checkpointer):
                     "action_id": action["action_id"],
                     "approval_id": approval["id"],
                     "digest": action["digest"],
-                    "instruction": "An authenticated reviewer must approve through AbloEx.",
+                    "instruction": "An authenticated reviewer must approve through Airlok.",
                 }
             )
         # The interrupt return value (even {'approved': True}) is deliberately ignored.

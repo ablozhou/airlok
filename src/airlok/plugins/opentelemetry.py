@@ -13,25 +13,25 @@ from ..observability import Plugin
 class OpenTelemetryPlugin(Plugin):
     def __init__(self, *, tracer_provider=None, meter_provider=None, logger_provider=None):
         self.tracer = (tracer_provider or trace.get_tracer_provider()).get_tracer(
-            "abloex.security", "0.3.0"
+            "airlok.security", "0.3.0"
         )
         meter = (meter_provider or metrics.get_meter_provider()).get_meter(
-            "abloex.security", "0.3.0"
+            "airlok.security", "0.3.0"
         )
         self.logger = (logger_provider or get_logger_provider()).get_logger(
-            "abloex.security", "0.3.0"
+            "airlok.security", "0.3.0"
         )
         self.events = meter.create_counter(
-            "abloex.security.events", description="Security events by bounded category"
+            "airlok.security.events", description="Security events by bounded category"
         )
-        self.duration = meter.create_histogram("abloex.operation.duration", unit="s")
+        self.duration = meter.create_histogram("airlok.operation.duration", unit="s")
 
     @contextmanager
     def operation(self, name):
         started = time.monotonic()
         # Default OTel exception capture could include secrets in exception messages.
         with self.tracer.start_as_current_span(
-            "abloex." + name, record_exception=False, set_status_on_exception=False
+            "airlok." + name, record_exception=False, set_status_on_exception=False
         ):
             try:
                 yield

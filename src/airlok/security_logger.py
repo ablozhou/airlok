@@ -1,4 +1,4 @@
-"""Structured JSON security logging for SIEM and observability in AbloEx."""
+"""Structured JSON security logging for SIEM and observability in Airlok."""
 
 import json
 import logging
@@ -7,7 +7,7 @@ from typing import Any
 
 from .data import safe_result
 
-LOGGER_NAME = "abloex.security"
+LOGGER_NAME = "airlok.security"
 
 
 class JSONSecurityFormatter(logging.Formatter):

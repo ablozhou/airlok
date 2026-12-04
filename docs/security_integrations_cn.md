@@ -9,7 +9,7 @@
 SDK、HTTP、MCP、LangGraph、ADK 使用同一个 service。宿主绑定可信主体、任务、委托、工具和资源，模型只提供业务参数。绕过 service 的调用不会被治理，也不会自动被观测。
 
 ```python
-from abloex.adapters.tools import GovernedTool
+from airlok.adapters.tools import GovernedTool
 bound = GovernedTool(service, principal, task_id, grant_id,
                      "orders.refund", "order:1001", expected_version=1)
 result = bound.invoke({"amount": 500}, invocation_id="host-call-123")
@@ -17,11 +17,11 @@ result = bound.invoke({"amount": 500}, invocation_id="host-call-123")
 # 审批后：bound.resume(result["action_id"])
 
 # 可选 ADK 适配器：
-from abloex.adapters.adk import create_adk_tool
+from airlok.adapters.adk import create_adk_tool
 adk_tool = create_adk_tool(bound, name="request_refund")
 ```
 
-ADK 通过工具上下文提供 invocation/function-call ID，同一编号改变参数会冲突。不要同时注册不受控的业务函数。ADK 确认不能替代 AbloEx 审批。工具适配器不会自动检查 ADK 普通模型调用，需要时应把模型请求接入受控 `ModelGateway`。
+ADK 通过工具上下文提供 invocation/function-call ID，同一编号改变参数会冲突。不要同时注册不受控的业务函数。ADK 确认不能替代 Airlok 审批。工具适配器不会自动检查 ADK 普通模型调用，需要时应把模型请求接入受控 `ModelGateway`。
 
 MCP 绑定一个可信身份，不提供审批工具。LangGraph 检查点保存动作引用，resume 数据不能授予审批；宿主需保护检查点和会话访问。不包含远程 MCP OAuth 或自动发现、监控所有 Agent 的服务。
 
@@ -30,9 +30,9 @@ MCP 绑定一个可信身份，不提供审批工具。LangGraph 检查点保存
 `GuardPipeline` 区分 clean、flagged、failed、uninspected。必需检测失败或不支持输入时抛出 `CONTENT_UNINSPECTED`，observe 模式也不例外。block 拒绝命中；redact 要求所有检测器接受替换内容；observe 允许命中内容通过但记录元数据。检测通过不增加权限。
 
 ```python
-from abloex.content import GuardPipeline, LocalRuleGuard
+from airlok.content import GuardPipeline, LocalRuleGuard
 local_guard = GuardPipeline([LocalRuleGuard()])
-# AbloEx(..., input_guard=local_guard, output_guard=local_guard)
+# Airlok(..., input_guard=local_guard, output_guard=local_guard)
 ```
 
 工具输入在提议和执行相关复检阶段检查。服务不会悄悄改写已审批参数；输入 guard 版本改变后需要新动作。业务成功后输出被阻止时，内容隐藏但执行仍为 SUCCEEDED，不应重试该业务效果。
@@ -44,7 +44,7 @@ local_guard = GuardPipeline([LocalRuleGuard()])
 ### 可选 Model Armor 文本适配器
 
 ```python
-from abloex.plugins.model_armor import ModelArmorGuard
+from airlok.plugins.model_armor import ModelArmorGuard
 armor = ModelArmorGuard(
     template="projects/YOUR_PROJECT/locations/us-central1/templates/YOUR_TEMPLATE",
     policy_revision="reviewed-template-v1",
@@ -64,10 +64,10 @@ cloud_guard = GuardPipeline([armor], remote_destinations=[armor.destination],
 `JWTAuthenticator` 使用管理员提供的公钥 JWKS，校验固定 issuer/audience、明确的非对称算法、过期时间、有效期、subject、token ID 和客户端/工作负载绑定。它不是浏览器登录系统，不跟随 token 指定的密钥 URL；token 自称的角色/租户不能授予权限。
 
 ```python
-from abloex.plugins.identity import JWTAuthenticator
-from abloex.adapters.http import create_app
+from airlok.plugins.identity import JWTAuthenticator
+from airlok.adapters.http import create_app
 identity = JWTAuthenticator(
-    issuer="https://idp.example", audience="abloex", jwks=trusted_jwks,
+    issuer="https://idp.example", audience="airlok", jwks=trusted_jwks,
     bindings={("employee-123", "commerce-client"): "owner"},
     policy_provider=lambda: service.policy, store=service.store,
 )
@@ -79,7 +79,7 @@ app = create_app(service, authenticator=identity)
 
 Token 缺省最长 900 秒。密钥轮换必须通过固定 IdP 的可信管理渠道，新旧密钥重叠由管理员决定。持久撤销会拒绝之后的认证，不会取消已准入操作。不包含自动刷新 JWKS、目录同步或撤销记录清理。部署时应启用 TLS 和入口限制。
 
-`PolicyRegistry(store, tenant_id).publish(document, expected_revision=N, actor=admin_id)` 验证并原子激活不可变快照。初始 revision 为 0，竞争发布中的旧 revision 会失败。调用管理 SDK 前必须认证管理员；所有实例配置 `AbloEx(..., policy_registry=registry)`。状态变更在准入事务内读取当前快照，旧审批/许可变为过时，已派发效果可能继续完成。仅使用文件配置时需要协调重启。各实例须保持连接器、guard 和签名密钥配置一致。
+`PolicyRegistry(store, tenant_id).publish(document, expected_revision=N, actor=admin_id)` 验证并原子激活不可变快照。初始 revision 为 0，竞争发布中的旧 revision 会失败。调用管理 SDK 前必须认证管理员；所有实例配置 `Airlok(..., policy_registry=registry)`。状态变更在准入事务内读取当前快照，旧审批/许可变为过时，已派发效果可能继续完成。仅使用文件配置时需要协调重启。各实例须保持连接器、guard 和签名密钥配置一致。
 
 ## 数据披露与记忆
 
@@ -101,7 +101,7 @@ MemoryWrite 保存带版本的结构化键值：首次 expected_version=None，�
 
 ## 存储、恢复与独立审计
 
-可选 `PostgresStore(dsn, schema="abloex")`，保护 DSN，远程数据库使用证书验证的 TLS。框架写入使用 schema 范围的事务咨询锁，SQLite 仍为本地缺省。不包含自动迁移、HA 部署或 worker 调度器。
+可选 `PostgresStore(dsn, schema="airlok")`，保护 DSN，远程数据库使用证书验证的 TLS。框架写入使用 schema 范围的事务咨询锁，SQLite 仍为本地缺省。不包含自动迁移、HA 部署或 worker 调度器。
 
 `service.reconcile_execution(task_owner, action_id)` 通过租约取得不确定执行的只读下游证据，不会重新执行或返还预算。无证据就保持不确定；实现需容忍租约过期后的重复查询。
 
@@ -112,20 +112,20 @@ MemoryWrite 保存带版本的结构化键值：首次 expected_version=None，�
 安装 `.[otel]`，运行 `python -m demos.security_pipeline --otel`，可通过真实 SDK 在控制台查看 trace/log，无网络导出。已有 SDK 宿主可这样接入：
 
 ```python
-from abloex.observability import SuspiciousActivityPlugin
-from abloex.plugins.opentelemetry import OpenTelemetryPlugin
+from airlok.observability import SuspiciousActivityPlugin
+from airlok.plugins.opentelemetry import OpenTelemetryPlugin
 plugin = OpenTelemetryPlugin(tracer_provider=traces, meter_provider=metrics,
                              logger_provider=logs)
-# AbloEx(..., plugins=[SuspiciousActivityPlugin(), plugin])
+# Airlok(..., plugins=[SuspiciousActivityPlugin(), plugin])
 ```
 
 traces、metrics、logs 是宿主创建并配置已批准 exporter 的 SDK provider，不会仅凭环境变量自动生成。OTLP 请指定可信端点并配置 [标准 Python SDK exporter](https://opentelemetry.io/docs/languages/python/instrumentation/)。示例 [Collector 配置](../demos/security_pipeline/collector.yaml) 仅供本地使用，容器监听和 TLS/认证需按部署调整。
 
 | 信号 | 用途 |
 | --- | --- |
-| abloex.<operation> span | 跟踪受控生命周期调用 |
-| abloex.security.events counter | 按事件、操作、结果计数 |
-| abloex.operation.duration histogram | 操作耗时，秒 |
+| airlok.<operation> span | 跟踪受控生命周期调用 |
+| airlok.security.events counter | 按事件、操作、结果计数 |
+| airlok.operation.duration histogram | 操作耗时，秒 |
 | SECURITY_ALERT log | 重放、篡改、自审批、内容/披露阻止、重复拒绝 |
 | OUTPUT_WITHHELD log | 内容不可披露，业务效果可能已成功 |
 

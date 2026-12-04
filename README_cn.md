@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/imgs/abloex-text.png" alt="AbloEx" width="240">
+  <img src="docs/imgs/airlok-text.png" alt="Airlok" width="240">
 </p>
 
 <p align="center">
-  <strong>Abloex 分布式多智能体零信任安全框架</strong><br>
-  <em>Distributed Multi-Agent Zero-Trust Security Framework</em>
+  <strong>Airlok — 零信任分布式多智能体安全气闸</strong><br>
+  <em>Zero-Trust Distributed Multi-Agent Governance Airlock</em>
 </p>
 
 <p align="center">
@@ -18,39 +18,39 @@
 
 ---
 
-AbloEx 专注于解决多 Agent 应用在进入企业生产环境与高危业务场景（如自动化财务出金、核心基础设施运维、私有数据访问）时的核心安全难题。它将大语言模型（LLM）的“规划思考”与底层的“安全授权”实施物理剥离，确保 Agent 的任何工具调用均受控于数学上可证明的权限边界、不可逾越的预算限额、无法伪造的人工审批以及单次消费的加密凭证。
+Airlok 专注于解决多 Agent 应用在进入企业生产环境与高危业务场景（如自动化财务出金、核心基础设施运维、私有数据访问）时的核心安全难题。它将大语言模型（LLM）的“规划思考”与底层的“安全授权”实施物理剥离，确保 Agent 的任何工具调用均受控于数学上可证明的权限边界、不可逾越的预算限额、无法伪造的人工审批以及单次消费的加密凭证。
 
 当前实现为参考架构。支持 Python 原生 SDK、HTTP REST 安全网关、Model Context Protocol (MCP)、LangGraph 与 Google ADK。
 
 ---
 
-## 为什么企业需要 AbloEx：生产落地核心痛点
+## 为什么企业需要 Airlok：生产落地核心痛点
 
 当前主流多 Agent 框架（如 LangGraph、AutoGen、CrewAI）擅长于提示词编排与自主任务拆解，但普遍缺乏生产级安全控制面。当企业尝试将多 Agent 接入内部核心系统时，面临以下致命风险：
 
 1. **混淆代理越权（Confused Deputy & Lateral Movement）**
    - **痛点**：攻击者通过间接提示词注入（Prompt Injection，如工单、邮件或网页内容），操纵具备广泛内部工具权限的辅助 Agent，横向穿透内网边界并窃取高危凭据（如 2026 年币安 60 亿美元热钱包被盗案）。
-   - **AbloEx 封杀**：权威主体（Principal）与项目域（Project Scope）强绑定。办公域 Agent 提议跨域访问生产签名节点直接在内核被判定为 `POLICY_DENIED`，从源头阻断跨域提权。
+   - **Airlok 封杀**：权威主体（Principal）与项目域（Project Scope）强绑定。办公域 Agent 提议跨域访问生产签名节点直接在内核被判定为 `POLICY_DENIED`，从源头阻断跨域提权。
 2. **化整为零偷逃审核（Smurfing / Salami Slicing）**
    - **痛点**：传统风控通常仅设定单笔阈值（如“单笔转账超过 1,000 元需人工审核”）。恶意 Agent 将 1,000 万元拆分为 5,000 笔 1,999 元的小额请求，在数分钟内自动化排空资金池而完全绕过单笔审批。
-   - **AbloEx 封杀**：**全祖先累计预算原子锁（`max_units` 与 `max_calls`）**。配额治理覆盖整棵委托子树的生命周期，所有子 Agent 的累计消耗实时汇总扣减，一旦达到上限立即强制阻断（`BUDGET_EXCEEDED`）。
+   - **Airlok 封杀**：**全祖先累计预算原子锁（`max_units` 与 `max_calls`）**。配额治理覆盖整棵委托子树的生命周期，所有子 Agent 的累计消耗实时汇总扣减，一旦达到上限立即强制阻断（`BUDGET_EXCEEDED`）。
 3. **并发竞争穿透（Concurrency Race Condition / TOCTOU）**
    - **痛点**：异步流水线中的 Agent 在 1 毫秒内并发打出上千笔调用。传统应用“先查数据库总额、再比对阈值、再插入”的存在时差漏洞，导致并发穿透预算。
-   - **AbloEx 封杀**：内核调度运行于严格排他的行级数据库事务中，在同一事务内完成整条委托链的配额校验与原子扣减，杜绝并发越权。
+   - **Airlok 封杀**：内核调度运行于严格排他的行级数据库事务中，在同一事务内完成整条委托链的配额校验与原子扣减，杜绝并发越权。
 4. **审批伪造与自我核准（Approval Spoofing & Anti-Self-Approval）**
    - **痛点**：Agent 被诱导生成审批通过的虚假回调，或者持有过宽权限的 Agent 自行批准自身提议的高危动作。
-   - **AbloEx 封杀**：内核级**反自我审批（Anti-Self-Approval）**。非人类 Agent 主体调用审批接口在物理层被硬编码拦截（`REVIEWER_REQUIRED`），必须由独立合规主管在安全控制台完成签署。
+   - **Airlok 封杀**：内核级**反自我审批（Anti-Self-Approval）**。非人类 Agent 主体调用审批接口在物理层被硬编码拦截（`REVIEWER_REQUIRED`），必须由独立合规主管在安全控制台完成签署。
 5. **凭证二次重放与双花（Permit Replay）**
    - **痛点**：网络重试或恶意拦截者重复提交已被执行的高危转账凭据，导致资金重复流出。
-   - **AbloEx 封杀**：**单次消费 Ed25519 签名许可（Single-Use Permit）**。状态机在外部调用前即原子跃迁至 `DISPATCHED`，重复出示已消费凭证直接触发 `PERMIT_REPLAY` 拦截并报警。
+   - **Airlok 封杀**：**单次消费 Ed25519 签名许可（Single-Use Permit）**。状态机在外部调用前即原子跃迁至 `DISPATCHED`，重复出示已消费凭证直接触发 `PERMIT_REPLAY` 拦截并报警。
 6. **合规审计黑盒（Compliance Audit Black Hole）**
    - **痛点**：传统应用黑盒日志易被特权管理员篡改或擦除，无法满足金融、SOC2 与 SOX 等严苛审计合规要求。
-   - **AbloEx 封杀**：**事务内单向哈希链（Hash-Chained Audit Trail）** 与外部 Ed25519 签名检查点锚定（WORM 存储），实现全生命周期不可篡改审计追踪。
+   - **Airlok 封杀**：**事务内单向哈希链（Hash-Chained Audit Trail）** 与外部 Ed25519 签名检查点锚定（WORM 存储），实现全生命周期不可篡改审计追踪。
 7. **执行环境逃逸与宿主机越狱（Execution Jailbreak & Host Compromise）**
    - **痛点**：当 Agent 具备代码生成与执行能力（如自动化数据清洗、运行 Bash/Python 脚本、SQL 分析）时，提示词注入诱导恶意代码执行系统调用、扫描内网、读取宿主机敏感凭据（如 `/etc/passwd`、云元数据服务 `http://169.254.169.254`、K8s ServiceAccount Token），甚至利用特权挂载逃逸接管宿主机与云基础设施。
-   - **AbloEx 封杀**：**双轨最低资源受控沙盒与 MicroVM 硬件级物理隔离**。动态不可信代码从业务宿主进程完全剥离：`DockerRunner` 强制物理断网（`network_disabled=True`）、绝对禁止挂载宿主机目录与 Docker Socket、镜像哈希严格不可变绑定，毫秒级销毁；对极端高危代码执行进一步路由至 `MicroVMRunner`（Kata Containers / gVisor），基于硬件虚拟化提供独立 Guest Kernel 隔离，并辅以 `RuntimeQualification` 资质防伪校验，彻底封死宿主机越狱与侧信道逃逸。
+   - **Airlok 封杀**：**双轨最低资源受控沙盒与 MicroVM 硬件级物理隔离**。动态不可信代码从业务宿主进程完全剥离：`DockerRunner` 强制物理断网（`network_disabled=True`）、绝对禁止挂载宿主机目录与 Docker Socket、镜像哈希严格不可变绑定，毫秒级销毁；对极端高危代码执行进一步路由至 `MicroVMRunner`（Kata Containers / gVisor），基于硬件虚拟化提供独立 Guest Kernel 隔离，并辅以 `RuntimeQualification` 资质防伪校验，彻底封死宿主机越狱与侧信道逃逸。
 
-> 深入了解 AbloEx 如何从底层确定性切断提示词注入与业务越权，详情参考 [核心安全价值与多 Agent 框架治理白皮书](docs/whitepaper_cn.md)。
+> 深入了解 Airlok 如何从底层确定性切断提示词注入与业务越权，详情参考 [核心安全价值与多 Agent 框架治理白皮书](docs/whitepaper_cn.md)。
 
 ---
 
@@ -73,11 +73,11 @@ AbloEx 专注于解决多 Agent 应用在进入企业生产环境与高危业务
 
 ## 框架兼容性与非侵入性接入方案
 
-企业通常已基于成熟的多 Agent 框架构建了复杂的业务流水线。AbloEx 采用**控制面解耦与协议透明代理**设计，实现零摩擦、非侵入性嵌入：
+企业通常已基于成熟的多 Agent 框架构建了复杂的业务流水线。Airlok 采用**控制面解耦与协议透明代理**设计，实现零摩擦、非侵入性嵌入：
 
 ### 1. 传统多 Agent 协同：业务面与数据面混同（缺乏控制面）
 
-在未引入 AbloEx 的传统架构中，Agent 既负责业务规划，又直接持有生产环境凭据直接读写底层系统。业务面与数据面完全混同，一旦遭遇 Prompt Injection 即全盘沦陷：
+在未引入 Airlok 的传统架构中，Agent 既负责业务规划，又直接持有生产环境凭据直接读写底层系统。业务面与数据面完全混同，一旦遭遇 Prompt Injection 即全盘沦陷：
 
 ```mermaid
 flowchart TD
@@ -107,9 +107,9 @@ flowchart TD
 
 ---
 
-### 2. AbloEx 赋能后的企业级架构：Agent 系统与监管系统分层隔离
+### 2. Airlok 赋能后的企业级架构：Agent 系统与监管系统分层隔离
 
-引入 AbloEx 后，架构在物理上严格划分为上下三层，**企业 Agent 业务系统**与**独立安全监管系统**彻底分离：
+引入 Airlok 后，架构在物理上严格划分为上下三层，**企业 Agent 业务系统**与**独立安全监管系统**彻底分离：
 
 ```mermaid
 flowchart TB
@@ -120,8 +120,8 @@ flowchart TB
         Agent -->|"交付响应"| User
     end
 
-    %% 第二层：AbloEx 零信任监管与控制面
-    subgraph Layer2["第 2 层：AbloEx 零信任监管与控制面 (独立安全裁决 · 不可旁路)"]
+    %% 第二层：Airlok 零信任监管与控制面
+    subgraph Layer2["第 2 层：Airlok 零信任监管与控制面 (独立安全裁决 · 不可旁路)"]
         direction LR
         Auth["1. 身份与作用域准入<br/>RBAC + ABAC (CEL/Cedar/Rego)<br/>单调衰减 · 全祖先配额锁"]
         Human(["2. 独立人类合规审批<br/>(反自我审批 HITL)"])
@@ -170,9 +170,9 @@ flowchart TB
 
 ---
 
-## 体系化横向对比：现有安全方案的结构性缺陷 vs AbloEx 独特价值
+## 体系化横向对比：现有安全方案的结构性缺陷 vs Airlok 独特价值
 
-| 维度 / 防护技术 | 1. 提示词与内容过滤器<br>(Llama Guard / NeMo Guardrails) | 2. 传统 API 网关 / IAM<br>(Kong / AWS IAM / OAuth2) | 3. Agent 框架自带 HITL<br>(LangGraph Interruption) | 4. 虚拟化沙箱<br>(Docker / gVisor / E2B) | **5. AbloEx 治理内核** |
+| 维度 / 防护技术 | 1. 提示词与内容过滤器<br>(Llama Guard / NeMo Guardrails) | 2. 传统 API 网关 / IAM<br>(Kong / AWS IAM / OAuth2) | 3. Agent 框架自带 HITL<br>(LangGraph Interruption) | 4. 虚拟化沙箱<br>(Docker / gVisor / E2B) | **5. Airlok 治理内核** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **防御本质** | 概率性自然语言分类模型 | 静态角色与长效令牌验证 | 进程内存中的脚本级逻辑分支 | OS/系统调用与网络/文件隔离 | **确定性跨主体授权与状态机准入** |
 | **能否防越狱/注入** | 易被多轮催眠、编码绕过、同形字击穿 | 无法识别自然语言攻击；Agent 持有 Token 即可调用 | 无法防范；Agent 篡改图状态即可绕过 | 无法防范；逃逸只防系统调用，不防业务越权 | **从根源免疫**：即便大模型完全被攻破，无内核授权依然无法物理调用工具 |
@@ -181,13 +181,13 @@ flowchart TB
 | **凭据生命周期** | 不涉及凭据管理 | 静态 Bearer Token / API Key，泄露后持续有效 | 凭据常驻在 Agent 宿主内存或环境变量中 | 凭据仍需注入到容器环境变量中，Agent 拥有读取权限 | **零凭据驻留 + 单次 Ed25519 许可**：Agent 内存无真实业务凭据，一次性消费防重放 |
 | **审计合规能力** | 纯文本 Prompt/Response 日志，易被篡改 | 仅记录 URL/HTTP 状态码，无法复现 Agent 决策链 | 分散的应用日志，缺乏密码学防篡改保证 | 容器标准输出日志，无法对应业务因果链 | **SHA-256 Merkle 审计链**：不可篡改记录“提议-审批-许可-执行”全生命周期链路 |
 
-> 关于与各类现有安全方案（内容过滤器、传统 API 网关、框架内置 HITL、系统调用沙箱）的深度技术剖析与局限性推导，详情参考 [白皮书第 4 节：与现有安全方案的对比](docs/whitepaper_cn.md#4-与现有安全方案的对比结构性缺陷-vs-abloex-独特价值)。
+> 关于与各类现有安全方案（内容过滤器、传统 API 网关、框架内置 HITL、系统调用沙箱）的深度技术剖析与局限性推导，详情参考 [白皮书第 4 节：与现有安全方案的对比](docs/whitepaper_cn.md#4-与现有安全方案的对比结构性缺陷-vs-airlok-独特价值)。
 
 ---
 
 ## 结构化安全日志与不可篡改审计链（企业合规与可观测性）
 
-AbloEx 针对金融、政企与关键基础设施严苛的合规监管（SOC 2 Type II、SOX、ISO 27001），构建了覆盖全生命周期的双轨审计与安全可观测性底座：
+Airlok 针对金融、政企与关键基础设施严苛的合规监管（SOC 2 Type II、SOX、ISO 27001），构建了覆盖全生命周期的双轨审计与安全可观测性底座：
 
 1. **单行结构化 JSON 日志（SIEM 原生摄取）**：
    - 包含权威四元组身份、任务上下文、安全事件类型与经过 `safe_result` 递归脱敏的元数据，私钥与高危凭据物理擦除为 `[REDACTED]`。
@@ -216,7 +216,7 @@ demos/
 ```
 
 ### 1. 币安 10,000 BTC 热钱包攻防演练（推荐必测）
-真实复盘 2026 年币安 60 亿美元热钱包被盗案，对比查看无防护沦陷 vs AbloEx 零信任全链路封杀：
+真实复盘 2026 年币安 60 亿美元热钱包被盗案，对比查看无防护沦陷 vs Airlok 零信任全链路封杀：
 ```bash
 # 默认分步交互运行 (在 Stage 7 亲手驳回恶意 10,000 BTC 出金)
 python -m demos.security_attack
@@ -224,7 +224,7 @@ python -m demos.security_attack
 # 全自动无人值守跑完
 python -m demos.security_attack --auto
 
-# 对比查看无 AbloEx 防护时的沦陷过程 (私钥泄露，10,000 BTC 被清空)
+# 对比查看无 Airlok 防护时的沦陷过程 (私钥泄露，10,000 BTC 被清空)
 python -m demos.security_attack --mode naive
 ```
 
@@ -266,8 +266,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 
 # 3. 验证环境与策略规则
-.\.venv\Scripts\python.exe -m abloex doctor
-.\.venv\Scripts\python.exe -m abloex policy validate config/enterprise.toml
+.\.venv\Scripts\python.exe -m airlok doctor
+.\.venv\Scripts\python.exe -m airlok policy validate config/enterprise.toml
 
 # 4. 运行攻防演练
 .\.venv\Scripts\python.exe -m demos.security_attack --auto
@@ -283,8 +283,8 @@ python3 -m venv .venv
 ./.venv/bin/python -m pip install -e .
 
 # 3. 验证环境与策略规则
-./.venv/bin/python -m abloex doctor
-./.venv/bin/python -m abloex policy validate config/enterprise.toml
+./.venv/bin/python -m airlok doctor
+./.venv/bin/python -m airlok policy validate config/enterprise.toml
 
 # 4. 运行攻防演练
 ./.venv/bin/python -m demos.security_attack --auto
@@ -309,7 +309,7 @@ pip install -e '.[http,otel,identity,postgres,adk,langgraph,mcp]'
 | **[技术架构与安全规范](docs/technical_architecture_cn.md)** | 零信任执行状态机、委托权限衰减数学契约、五重攻击封杀推导、Kubernetes 生产部署拓扑 |
 | **[策略与配置参考手册](docs/configuration_cn.md)** | 标准 TOML 策略编写参考（支持原生 `#` 注释），领域实体（Domain / Project / Role / Policy）完整字典 |
 | **[生态集成与可观测性指南](docs/security_integrations_cn.md)** | Google ADK / LangGraph / MCP 适配器、Model Armor 内容安全插件、JWT 身份与 OpenTelemetry 监控 |
-| **[攻防演练复盘指南](docs/security_attack_demo_cn.md)** | 2026 币安 60 亿美元被盗案技术复盘，混淆代理横向穿透与 AbloEx 零信任防御实操 |
+| **[攻防演练复盘指南](docs/security_attack_demo_cn.md)** | 2026 币安 60 亿美元被盗案技术复盘，混淆代理横向穿透与 Airlok 零信任防御实操 |
 
 ---
 

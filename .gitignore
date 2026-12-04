@@ -1,8 +1,9 @@
+.*
 __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
-.abloex_data/
+.airlok_data/
 build/
 dist/
 .coverage

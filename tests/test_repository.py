@@ -61,10 +61,10 @@ class RepositoryTests(unittest.TestCase):
                 self.assertIn(pair.name, [p.name for p in source.parent.iterdir()], source)
 
     def test_distribution_version_license_and_package_scope(self):
-        import abloex
+        import airlok
 
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(abloex.__version__, project["project"]["version"])
+        self.assertEqual(airlok.__version__, project["project"]["version"])
         self.assertEqual("Apache-2.0", project["project"]["license"])
         self.assertIn("END OF TERMS AND CONDITIONS", (ROOT / "LICENSE").read_text(encoding="utf-8"))
         self.assertEqual(["src"], project["tool"]["setuptools"]["packages"]["find"]["where"])

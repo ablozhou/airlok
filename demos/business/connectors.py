@@ -2,9 +2,9 @@
 
 import json
 
-from abloex.connectors import Connector, Reconciliation
-from abloex.models import NoEffectError, SecurityError, canonical, digest, integer
-from abloex.store import Store
+from airlok.connectors import Connector, Reconciliation
+from airlok.models import NoEffectError, SecurityError, canonical, digest, integer
+from airlok.store import Store
 
 
 DEMO_SCHEMA = """

@@ -5,13 +5,13 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from abloex import AbloEx, Permission, Policy, Principal, Rule, SecurityError
+from airlok import Airlok, Permission, Policy, Principal, Rule, SecurityError
 from demos.business.connectors import DemoOrders, ReadOrder, RefundOrder
-from abloex.data import safe_result
+from airlok.data import safe_result
 from demos.business.app import run_demo
-from abloex.models import NoEffectError, canonical
-from abloex.permits import PermitSigner
-from abloex.store import Store
+from airlok.models import NoEffectError, canonical
+from airlok.permits import PermitSigner
+from airlok.store import Store
 
 
 class Clock:
@@ -25,7 +25,7 @@ class Clock:
 def dispatch_in_process(payload):
     path, policy, principal, token, now = payload
     store = Store(Path(path) / "state.sqlite")
-    service = AbloEx(
+    service = Airlok(
         store,
         policy,
         PermitSigner.load_or_create(Path(path) / "signing.key"),
@@ -69,7 +69,7 @@ class CoreTests(unittest.TestCase):
 
     def reopen(self):
         store = Store(self.path / "state.sqlite")
-        return AbloEx(
+        return Airlok(
             store,
             self.policy,
             PermitSigner.load_or_create(self.path / "signing.key"),

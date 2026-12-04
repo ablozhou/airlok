@@ -1,46 +1,46 @@
 <p align="center">
-  <img src="imgs/abloex.png" alt="AbloEx" width="96">
+  <img src="imgs/airlok.png" alt="Airlok" width="96">
 </p>
 
-# AbloEx 用户指南
+# Airlok 用户指南
 
 [English](user_guide.md) | [简体中文](user_guide_cn.md) · [首页](../README_CN.md) · [配置参考](configuration_cn.md)
 
-适用于当前仓库实现。本指南面向企业多 Agent 应用开发者与平台安全团队，深入介绍如何使用 AbloEx 解决自主 Agent 生产落地中的核心安全痛点：谁能执行、影响何种资源、能否向下委托、何时强制人类审批、累计预算如何原子锁定，以及执行结果如何不可篡改对账。
+适用于当前仓库实现。本指南面向企业多 Agent 应用开发者与平台安全团队，深入介绍如何使用 Airlok 解决自主 Agent 生产落地中的核心安全痛点：谁能执行、影响何种资源、能否向下委托、何时强制人类审批、累计预算如何原子锁定，以及执行结果如何不可篡改对账。
 
 ---
 
-## 1. 解决生产痛点：为什么自主多 Agent 系统需要 AbloEx？
+## 1. 解决生产痛点：为什么自主多 Agent 系统需要 Airlok？
 
 在大模型（LLM）驱动的多 Agent 系统中，直接将企业生产凭据（数据库连接串、支付 API Key、云控制台权限）交给自主 Agent 是极其危险的。传统应用防护措施（如 API 网关、WAF 或提示词系统设限）在面对自主规划的 Agent 时暴露出严重的结构性缺陷：
 
 1. **混淆代理越权（Confused Deputy）**：
    - *痛点*：外部输入（如工单、客户邮件、网页抓取）可能包含恶意间接提示词注入（Prompt Injection），操纵原本负责内部办公或客服的 Agent 横向穿透网络，调用核心数据库或私钥签名工具。
-   - *AbloEx 解决*：内核将身份强绑定到不可变的四元组 `Principal`。无论 Agent 如何被诱导，缺乏对应 `project_ids` 授权的操作在内核准入层直接被 `POLICY_DENIED` 拦截。
+   - *Airlok 解决*：内核将身份强绑定到不可变的四元组 `Principal`。无论 Agent 如何被诱导，缺乏对应 `project_ids` 授权的操作在内核准入层直接被 `POLICY_DENIED` 拦截。
 2. **化整为零的“蚂蚁搬家攻击”（Smurfing / Salami Slicing）**：
    - *痛点*：传统风控单笔额度检查（如单笔 > 1000 元需审批）会被恶意 Agent 轻易规避。Agent 将大额操作拆分为 5000 笔 999 元的小额调用，短时间内排空资金池。
-   - *AbloEx 解决*：**全祖先累计预算原子锁（`max_units` 与 `max_calls`）**。配额治理覆盖整棵委托子树生命周期，所有分叉子 Agent 的消耗实时汇聚扣减，累计超额立即触发 `BUDGET_EXCEEDED` 阻断。
+   - *Airlok 解决*：**全祖先累计预算原子锁（`max_units` 与 `max_calls`）**。配额治理覆盖整棵委托子树生命周期，所有分叉子 Agent 的消耗实时汇聚扣减，累计超额立即触发 `BUDGET_EXCEEDED` 阻断。
 3. **高并发竞争穿透（TOCTOU 漏洞）**：
    - *痛点*：异步流水线中的 Agent 瞬间并发打出上千笔调用，利用传统数据库“先查后改”的时差穿透预算。
-   - *AbloEx 解决*：内核将配额校验与扣减纳入严格排他的数据库行级事务，原子性保证并发安全。
+   - *Airlok 解决*：内核将配额校验与扣减纳入严格排他的数据库行级事务，原子性保证并发安全。
 4. **审批流程自导自演（Self-Approval）**：
    - *痛点*：恶意 Agent 篡改审批回调标记或直接调用审批接口批准自己提议的高危动作。
-   - *AbloEx 解决*：**内核级反自我审批机制**。非人类 Agent 身份调用审批接口被硬编码物理拒绝（`REVIEWER_REQUIRED`），强制必须由独立人类主管在经认证的控制台完成签名核准。
+   - *Airlok 解决*：**内核级反自我审批机制**。非人类 Agent 身份调用审批接口被硬编码物理拒绝（`REVIEWER_REQUIRED`），强制必须由独立人类主管在经认证的控制台完成签名核准。
 5. **重试导致的凭据重放与双花（Permit Replay）**：
    - *痛点*：下游网络超时触发盲目重试，已获批准的合法凭据被多次提交执行，导致资金双花或重复发货。
-   - *AbloEx 解决*：**单次消费 Ed25519 签名许可锁**。状态机在外部调用前即原子推进至 `DISPATCHED`，重复提交命中幂等缓存或直接报警 `PERMIT_REPLAY`。
+   - *Airlok 解决*：**单次消费 Ed25519 签名许可锁**。状态机在外部调用前即原子推进至 `DISPATCHED`，重复提交命中幂等缓存或直接报警 `PERMIT_REPLAY`。
 6. **执行环境逃逸与宿主机越狱（Execution Jailbreak & Host Compromise）**：
    - *痛点*：当 Agent 具备生成并执行 Python、Bash、Node 或 SQL 脚本能力时，提示词注入诱导恶意代码突破应用边界，发起内网端口扫描、探测云元数据（如 `169.254.169.254`）、读取宿主机机密凭据，甚至利用特权容器配置实施容器逃逸并接管整个宿主机。
-   - *AbloEx 解决*：**双轨受控沙盒与轻量 MicroVM 硬件隔离**。不可信代码从主进程完全剥离：`DockerRunner` 强制物理断网（`network_disabled=True`）、禁止任何宿主机目录挂载与套接字访问、锁定只读不可变镜像哈希；对高危环境进一步采用 `MicroVMRunner`（Kata Containers / gVisor），提供独立 Guest Kernel 硬件级虚拟化隔离，并强制校验 `RuntimeQualification` 资质防伪令牌，杜绝逃逸与侧信道渗透。
+   - *Airlok 解决*：**双轨受控沙盒与轻量 MicroVM 硬件隔离**。不可信代码从主进程完全剥离：`DockerRunner` 强制物理断网（`network_disabled=True`）、禁止任何宿主机目录挂载与套接字访问、锁定只读不可变镜像哈希；对高危环境进一步采用 `MicroVMRunner`（Kata Containers / gVisor），提供独立 Guest Kernel 硬件级虚拟化隔离，并强制校验 `RuntimeQualification` 资质防伪令牌，杜绝逃逸与侧信道渗透。
 7. **合规审计黑盒与事后抵赖（Compliance Audit Black Hole）**：
    - *痛点*：传统应用日志为纯文本或易被修改的 JSONL，特权管理员可任意删改，事后无法厘清因果，无法满足 SOX、SOC2 及金融合规审计标准。
-   - *AbloEx 解决*：**事务内单向哈希链（Hash-Chained Audit Trail）** 与外部 Ed25519 签名检查点锚定（WORM 存储），提供数学级不可篡改、不可抵赖的因果事件证明。
+   - *Airlok 解决*：**事务内单向哈希链（Hash-Chained Audit Trail）** 与外部 Ed25519 签名检查点锚定（WORM 存储），提供数学级不可篡改、不可抵赖的因果事件证明。
 
 ---
 
 ## 2. 核心实体与权限治理模型
 
-AbloEx 采用多层次收敛的零信任授权模型：
+Airlok 采用多层次收敛的零信任授权模型：
 
 ```mermaid
 flowchart TD
@@ -84,13 +84,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 
 # 3. 运行环境诊断自检
-.\.venv\Scripts\python.exe -m abloex doctor
+.\.venv\Scripts\python.exe -m airlok doctor
 
 # 4. 校验标准 TOML 策略文件语法与实体引用完整性
-.\.venv\Scripts\python.exe -m abloex policy validate config/enterprise.toml
+.\.venv\Scripts\python.exe -m airlok policy validate config/enterprise.toml
 
 # 5. 离线合规评估与决策预演 (模拟退款申请，预期返回 REQUIRE_APPROVAL)
-.\.venv\Scripts\python.exe -m abloex policy explain config/enterprise.toml --request config/refund-request.toml
+.\.venv\Scripts\python.exe -m airlok policy explain config/enterprise.toml --request config/refund-request.toml
 ```
 
 *(Linux / macOS 用户请将执行路径替换为 `./.venv/bin/python`)*。
@@ -108,11 +108,11 @@ python -m venv .venv
 在 [config/enterprise.toml](../config/enterprise.toml) 中，办公开发者被严格限制在 `commerce` 域或 `demo` 项目内：
 
 ```python
-from abloex import Permission, SecurityError
+from airlok import Permission, SecurityError
 from demos.business.app import create_demo_service
 
 # 初始化治理服务，加载企业 TOML 策略
-service, people = create_demo_service(".abloex_data/guide_demo", policy_path="config/enterprise.toml")
+service, people = create_demo_service(".airlok_data/guide_demo", policy_path="config/enterprise.toml")
 alice_owner = people["owner"]
 
 # 尝试对非本项目的资源发起操作
@@ -185,7 +185,7 @@ print("退款成功:", result)
 业务工具必须实现标准的连接器契约并保证幂等性：
 
 ```python
-from abloex.connectors import Connector, ExecutionContext, NoEffectError
+from airlok.connectors import Connector, ExecutionContext, NoEffectError
 
 class SecurePaymentConnector(Connector):
     tool = "orders.refund"
@@ -213,7 +213,7 @@ class SecurePaymentConnector(Connector):
 
 ## 5. 多协议生态接入（HTTP Gateway, MCP, LangGraph, ADK）
 
-AbloEx 提供了通用无感知的控制面适配器，让不同语言和编排框架的 Agent 能零成本接入治理：
+Airlok 提供了通用无感知的控制面适配器，让不同语言和编排框架的 Agent 能零成本接入治理：
 
 ### 5.1 HTTP REST 安全网关（支持 Go / Rust / Node.js）
 为非 Python 语言 Agent 提供基于 Bearer Token 的治理端点：
@@ -227,9 +227,9 @@ python -m demos.http_gateway --client
 详细配置与鉴权说明见 [HTTP 安全网关说明](../demos/http_gateway/README_CN.md)。
 
 ### 5.2 Model Context Protocol (MCP) 标准接入
-将 AbloEx 治理内核封装为符合 Anthropic MCP 协议的受控工具服务：
+将 Airlok 治理内核封装为符合 Anthropic MCP 协议的受控工具服务：
 ```python
-from abloex.adapters.mcp import create_stdio_server
+from airlok.adapters.mcp import create_stdio_server
 
 # 将治理服务绑定到指定 Agent 身份并以 stdio 协议启动
 server = create_stdio_server(service, people["executor"])
@@ -245,7 +245,7 @@ server = create_stdio_server(service, people["executor"])
 
 在许多自主 Agent 应用中，除了调用预定义的结构化 API 外，Agent 还经常需要动态生成并执行代码（如数据清洗、复杂统计、自动化脚本与补丁验证）。如果将这些代码直接在 Agent 宿主宿主进程或开发容器中以 `eval()` 或 `subprocess.run()` 运行，一旦遭遇间接提示词注入，将导致灾难性的宿主机沦陷。
 
-AbloEx 在控制面后置了物理隔离的受控执行沙盒机制（`abloex.runners`），通过双轨架构实现最低资源消耗与最高安全等级的结合：
+Airlok 在控制面后置了物理隔离的受控执行沙盒机制（`airlok.runners`），通过双轨架构实现最低资源消耗与最高安全等级的结合：
 
 ### 6.1 瞬态最小特权容器沙盒（DockerRunner / `sandbox.exec`）
 
@@ -258,7 +258,7 @@ AbloEx 在控制面后置了物理隔离的受控执行沙盒机制（`abloex.ru
 
 ### 6.2 硬件级虚拟化轻量沙盒（MicroVMRunner / `sandbox.microvm`）
 
-对于多租户高危计算、未经验证的第三方二进制或敏感金融代码执行场景，AbloEx 提供了基于 Kata Containers 或 gVisor 的硬件级微虚机隔离：
+对于多租户高危计算、未经验证的第三方二进制或敏感金融代码执行场景，Airlok 提供了基于 Kata Containers 或 gVisor 的硬件级微虚机隔离：
 
 - **独立 Guest Kernel 隔离**：不同于共享宿主内核的传统容器，MicroVM 为每次执行分配独立的 Guest 内核与轻量虚拟化环境，从根本上阻断系统调用（Syscall）逃逸漏洞与共享内核提权。
 - **资质防伪令牌（Runtime Qualification Token）**：在分发任务前，控制面必须验证执行主机的硬件虚拟化能力（VT-x / AMD-V），并颁发具有防伪签名与时间窗口的 `RuntimeQualification` 凭证，未通过资质审查的执行器无法承接高危代码任务。
@@ -268,15 +268,15 @@ AbloEx 在控制面后置了物理隔离的受控执行沙盒机制（`abloex.ru
 
 ## 7. 结构化安全日志与不可篡改审计链（SIEM 与 WORM 存证）
 
-AbloEx 针对企业合规（SOC 2、SOX、ISO 27001）提供了全方位的安全审计与日志追踪能力：
+Airlok 针对企业合规（SOC 2、SOX、ISO 27001）提供了全方位的安全审计与日志追踪能力：
 
 ### 7.1 结构化 JSON 安全日志配置（SIEM 采集）
 
-通过 `abloex.security_logger` 模块，系统生成符合企业 SIEM（如 Splunk、Datadog、Elasticsearch）摄取标准的单行 JSON 日志：
+通过 `airlok.security_logger` 模块，系统生成符合企业 SIEM（如 Splunk、Datadog、Elasticsearch）摄取标准的单行 JSON 日志：
 
 ```python
 import logging
-from abloex.security_logger import configure_security_logging
+from airlok.security_logger import configure_security_logging
 
 # 配置结构化安全日志输出至文件或标准输出
 logger = configure_security_logging(
@@ -289,7 +289,7 @@ logger = configure_security_logging(
 
 ### 7.2 任务级 SHA-256 Merkle 审计链回溯
 
-AbloEx 内核在数据库事务中以单向哈希链（Hash-Chained Audit Trail）原子记录任务生命周期中的所有事件：
+Airlok 内核在数据库事务中以单向哈希链（Hash-Chained Audit Trail）原子记录任务生命周期中的所有事件：
 
 ```python
 # 查询指定任务的完整审计记录
@@ -303,10 +303,10 @@ for event in events:
 
 ### 7.3 外部密码学检查点锚定（WORM 介质防篡改）
 
-为了防止特权数据库管理员修改审计数据库，AbloEx 支持将审计链状态生成密码学签名的检查点（Checkpoint Token），并锚定在外部不可变存储（WORM）中：
+为了防止特权数据库管理员修改审计数据库，Airlok 支持将审计链状态生成密码学签名的检查点（Checkpoint Token），并锚定在外部不可变存储（WORM）中：
 
 ```python
-from abloex.audit_export import create_checkpoint, verify_checkpoint
+from airlok.audit_export import create_checkpoint, verify_checkpoint
 
 # 1. 为指定任务的当前审计状态生成 Ed25519 签名检查点 Token
 checkpoint_token = create_checkpoint(service, principal, task_id)
@@ -319,10 +319,10 @@ assert verification["valid"] is True
 
 ### 7.4 事务安全 Outbox 投递引擎（At-Least-Once Delivery）
 
-通过 `AuditExporter`，AbloEx 采用可靠的 Outbox 事务模式将安全审计事件推送至外部审计接收汇聚服务（Sink）：
+通过 `AuditExporter`，Airlok 采用可靠的 Outbox 事务模式将安全审计事件推送至外部审计接收汇聚服务（Sink）：
 
 ```python
-from abloex.audit_export import AuditExporter
+from airlok.audit_export import AuditExporter
 
 def enterprise_siem_sink(event_payload: dict):
     # 发送至企业安全运营中心 (SOC) / Kafka / SIEM

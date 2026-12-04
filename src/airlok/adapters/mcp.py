@@ -1,15 +1,15 @@
 """MCP SDK v2 stdio adapter, bound to one trusted identity by the host."""
 
 from ..models import Principal, SecurityError
-from ..service import AbloEx
+from ..service import Airlok
 
 
-def create_stdio_server(service: AbloEx, principal: Principal):
+def create_stdio_server(service: Airlok, principal: Principal):
     from mcp.server.mcpserver import MCPServer
     from mcp.server.mcpserver.exceptions import ToolError
 
     server = MCPServer(
-        "AbloEx",
+        "Airlok",
         instructions="Propose and execute only authorized actions. Human approval is external.",
     )
 
@@ -54,5 +54,5 @@ def create_stdio_server(service: AbloEx, principal: Principal):
     return server
 
 
-def run_stdio(service: AbloEx, principal: Principal):
+def run_stdio(service: Airlok, principal: Principal):
     create_stdio_server(service, principal).run(transport="stdio")

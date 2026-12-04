@@ -44,7 +44,7 @@ def _check_windows_key_permissions(path: Path) -> None:
 
 
 class PermitVerifier:
-    def __init__(self, public_key: Ed25519PublicKey, issuer: str = "abloex-local"):
+    def __init__(self, public_key: Ed25519PublicKey, issuer: str = "airlok-local"):
         self.public_key = public_key
         self.issuer = issuer
         raw = public_key.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
@@ -62,7 +62,7 @@ class PermitVerifier:
                 raise ValueError("Noncanonical claims")
             if claims["issuer"] != self.issuer or claims["kid"] != self.key_id:
                 raise ValueError("Invalid issuer/key")
-            if claims["audience"] != audience or claims["type"] != "abloex-execution-v1":
+            if claims["audience"] != audience or claims["type"] != "airlok-execution-v1":
                 raise ValueError("Invalid audience/type")
             if not claims["issued_at"] <= now < claims["expires_at"]:
                 raise ValueError("Expired/not yet valid")

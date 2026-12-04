@@ -18,7 +18,7 @@ class GatewayConfigurationTests(unittest.TestCase):
     def tokens(self):
         return {
             name: secrets.token_urlsafe(32)
-            for name in ("ABLOEX_OWNER_TOKEN", "ABLOEX_REVIEWER_TOKEN", "ABLOEX_AGENT_TOKEN")
+            for name in ("AIRLOK_OWNER_TOKEN", "AIRLOK_REVIEWER_TOKEN", "AIRLOK_AGENT_TOKEN")
         }
 
     def test_missing_settings_report_all_names_before_creating_state(self):
@@ -35,7 +35,7 @@ class GatewayConfigurationTests(unittest.TestCase):
         from demos.http_gateway import app_factory, GatewayConfigurationError
 
         tokens = self.tokens()
-        tokens["ABLOEX_AGENT_TOKEN"] = tokens["ABLOEX_OWNER_TOKEN"]
+        tokens["AIRLOK_AGENT_TOKEN"] = tokens["AIRLOK_OWNER_TOKEN"]
         with patch("demos.http_gateway.create_demo_service") as create_service:
             with self.assertRaises(GatewayConfigurationError) as raised:
                 app_factory(tokens)
@@ -49,7 +49,7 @@ class GatewayConfigurationTests(unittest.TestCase):
         for invalid in ("", "   ", "short-secret", "a" * 32 + "\n", "a" * 16 + " " + "b" * 16):
             with self.subTest(value_length=len(invalid)):
                 with self.assertRaises(GatewayConfigurationError):
-                    load_tokens({**self.tokens(), "ABLOEX_OWNER_TOKEN": invalid})
+                    load_tokens({**self.tokens(), "AIRLOK_OWNER_TOKEN": invalid})
 
     def test_command_explains_missing_settings_without_traceback(self):
         from demos.http_gateway import main
@@ -62,7 +62,7 @@ class GatewayConfigurationTests(unittest.TestCase):
             with contextlib.redirect_stderr(output):
                 self.assertEqual(2, main())
             run.assert_not_called()
-        self.assertIn("ABLOEX_OWNER_TOKEN", output.getvalue())
+        self.assertIn("AIRLOK_OWNER_TOKEN", output.getvalue())
         self.assertIn("README.md", output.getvalue())
         self.assertNotIn("Traceback", output.getvalue())
 
@@ -74,7 +74,7 @@ class GatewayConfigurationTests(unittest.TestCase):
         tokens = self.tokens()
         with tempfile.TemporaryDirectory() as directory:
             state_dir = Path(directory) / "demo-state"
-            app = app_factory({**tokens, "ABLOEX_STATE_DIR": str(state_dir)})
+            app = app_factory({**tokens, "AIRLOK_STATE_DIR": str(state_dir)})
             with TestClient(app) as client:
                 body = {
                     "project_id": "demo",
@@ -82,9 +82,9 @@ class GatewayConfigurationTests(unittest.TestCase):
                     "permissions": [{"tool": "orders.read", "resource": "order:1001"}],
                 }
                 for name, expected in (
-                    ("ABLOEX_OWNER_TOKEN", 201),
-                    ("ABLOEX_AGENT_TOKEN", 403),
-                    ("ABLOEX_REVIEWER_TOKEN", 403),
+                    ("AIRLOK_OWNER_TOKEN", 201),
+                    ("AIRLOK_AGENT_TOKEN", 403),
+                    ("AIRLOK_REVIEWER_TOKEN", 403),
                 ):
                     response = client.post(
                         "/v1/tasks", json=body, headers={"Authorization": "Bearer " + tokens[name]}

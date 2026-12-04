@@ -9,7 +9,7 @@ Applies to the current repository implementation. Integrations are optional; cor
 SDK, HTTP, MCP, LangGraph and ADK use the same service. The host binds a trusted principal, task, grant, tool and resource; the model supplies business arguments. Calls that bypass this service are neither governed nor automatically observed.
 
 ```python
-from abloex.adapters.tools import GovernedTool
+from airlok.adapters.tools import GovernedTool
 bound = GovernedTool(service, principal, task_id, grant_id,
                      "orders.refund", "order:1001", expected_version=1)
 result = bound.invoke({"amount": 500}, invocation_id="host-call-123")
@@ -17,11 +17,11 @@ result = bound.invoke({"amount": 500}, invocation_id="host-call-123")
 # After approval: bound.resume(result["action_id"])
 
 # Optional ADK adapter:
-from abloex.adapters.adk import create_adk_tool
+from airlok.adapters.adk import create_adk_tool
 adk_tool = create_adk_tool(bound, name="request_refund")
 ```
 
-ADK supplies invocation/function-call IDs through its tool context. Reusing an ID with changed arguments conflicts. Do not also register the unrestricted business function. ADK confirmation is not AbloEx approval. The tool adapter does not automatically inspect ordinary ADK model calls; route model traffic through a governed `ModelGateway` when needed.
+ADK supplies invocation/function-call IDs through its tool context. Reusing an ID with changed arguments conflicts. Do not also register the unrestricted business function. ADK confirmation is not Airlok approval. The tool adapter does not automatically inspect ordinary ADK model calls; route model traffic through a governed `ModelGateway` when needed.
 
 MCP binds one trusted identity and exposes no approval tool. LangGraph checkpoints store action references; resume data cannot grant approval. Protect checkpoint and session access in the host. Remote MCP OAuth and a universal agent discovery/monitoring service are not included.
 
@@ -30,9 +30,9 @@ MCP binds one trusted identity and exposes no approval tool. LangGraph checkpoin
 `GuardPipeline` distinguishes `clean`, `flagged`, `failed` and `uninspected`. Required failed/unsupported checks raise `CONTENT_UNINSPECTED`, including in observe mode. Block mode rejects findings; redact mode requires all detectors to accept the replacement; observe mode permits flagged content while emitting metadata. Clean content never grants authority.
 
 ```python
-from abloex.content import GuardPipeline, LocalRuleGuard
+from airlok.content import GuardPipeline, LocalRuleGuard
 local_guard = GuardPipeline([LocalRuleGuard()])
-# AbloEx(..., input_guard=local_guard, output_guard=local_guard)
+# Airlok(..., input_guard=local_guard, output_guard=local_guard)
 ```
 
 Tool input checks run during proposal and execution-related reauthorization. The service does not silently rewrite approved arguments. A changed input-guard version requires a new action. If output is blocked after an effect succeeds, the content is withheld and execution stays `SUCCEEDED`; do not retry the effect.
@@ -44,7 +44,7 @@ Tool input checks run during proposal and execution-related reauthorization. The
 ### Optional Model Armor text adapter
 
 ```python
-from abloex.plugins.model_armor import ModelArmorGuard
+from airlok.plugins.model_armor import ModelArmorGuard
 armor = ModelArmorGuard(
     template="projects/YOUR_PROJECT/locations/us-central1/templates/YOUR_TEMPLATE",
     policy_revision="reviewed-template-v1",
@@ -64,10 +64,10 @@ Required filter keys must match the reviewed template. Partial, failed, skipped 
 `JWTAuthenticator` verifies tokens against administrator-supplied public JWKS, pinned issuer/audience, explicit asymmetric algorithms, expiry, lifetime, subject, token ID and client/workload binding. It does not implement browser login or follow token-supplied key URLs. Token roles/tenant claims do not grant authority.
 
 ```python
-from abloex.plugins.identity import JWTAuthenticator
-from abloex.adapters.http import create_app
+from airlok.plugins.identity import JWTAuthenticator
+from airlok.adapters.http import create_app
 identity = JWTAuthenticator(
-    issuer="https://idp.example", audience="abloex", jwks=trusted_jwks,
+    issuer="https://idp.example", audience="airlok", jwks=trusted_jwks,
     bindings={("employee-123", "commerce-client"): "owner"},
     policy_provider=lambda: service.policy, store=service.store,
 )
@@ -79,7 +79,7 @@ app = create_app(service, authenticator=identity)
 
 Default maximum token lifetime is 900 seconds. Key rotation must use the pinned IdP's trusted management path; overlapping old/new keys is an operator decision. Revocations persist and reject subsequent authentication; they do not cancel an already admitted operation. No automatic JWKS refresh, directory synchronization or revocation cleanup is included. Use TLS and ingress limits in deployment.
 
-`PolicyRegistry(store, tenant_id).publish(document, expected_revision=N, actor=admin_id)` validates and atomically activates an immutable snapshot. Initial revision is 0; stale concurrent publication fails. Authenticate administrators before calling this SDK. Configure every instance with `AbloEx(..., policy_registry=registry)`. Each mutation reads the active snapshot in its admission transaction. Old approvals/permits become stale; already-dispatched effects may complete. File-only configuration instead requires coordinated restart. Keep connector, guard and signing-key configuration consistent across instances.
+`PolicyRegistry(store, tenant_id).publish(document, expected_revision=N, actor=admin_id)` validates and atomically activates an immutable snapshot. Initial revision is 0; stale concurrent publication fails. Authenticate administrators before calling this SDK. Configure every instance with `Airlok(..., policy_registry=registry)`. Each mutation reads the active snapshot in its admission transaction. Old approvals/permits become stale; already-dispatched effects may complete. File-only configuration instead requires coordinated restart. Keep connector, guard and signing-key configuration consistent across instances.
 
 ## Data disclosure and memory
 
@@ -101,7 +101,7 @@ Both identities must have project access. Fields are exact top-level scalar keys
 
 ## Storage, recovery and independent audit
 
-`PostgresStore(dsn, schema="abloex")` is optional; protect the DSN and use verified TLS for remote databases. Framework writes use a schema-scoped advisory transaction lock. SQLite remains the local default. There is no automatic migration, HA provisioning or worker scheduler.
+`PostgresStore(dsn, schema="airlok")` is optional; protect the DSN and use verified TLS for remote databases. Framework writes use a schema-scoped advisory transaction lock. SQLite remains the local default. There is no automatic migration, HA provisioning or worker scheduler.
 
 `service.reconcile_execution(task_owner, action_id)` leases an uncertain execution and asks the connector for read-only downstream evidence. It never re-executes or refunds budget. Missing evidence stays uncertain. Query implementations must tolerate duplicate reconciliation after lease expiry.
 
@@ -112,20 +112,20 @@ Both identities must have project access. Fields are exact top-level scalar keys
 Install `.[otel]`, then run `python -m demos.security_pipeline --otel` for real SDK console traces/logs with no network export. For an existing host SDK:
 
 ```python
-from abloex.observability import SuspiciousActivityPlugin
-from abloex.plugins.opentelemetry import OpenTelemetryPlugin
+from airlok.observability import SuspiciousActivityPlugin
+from airlok.plugins.opentelemetry import OpenTelemetryPlugin
 plugin = OpenTelemetryPlugin(tracer_provider=traces, meter_provider=metrics,
                              logger_provider=logs)
-# AbloEx(..., plugins=[SuspiciousActivityPlugin(), plugin])
+# Airlok(..., plugins=[SuspiciousActivityPlugin(), plugin])
 ```
 
 `traces`, `metrics` and `logs` are SDK providers configured by the host with its approved exporters. They are not created automatically by environment variables. For OTLP, choose a trusted endpoint and configure the [standard Python SDK exporters](https://opentelemetry.io/docs/languages/python/instrumentation/). The example [Collector configuration](../demos/security_pipeline/collector.yaml) is local-only; container bindings and TLS/authentication require deployment configuration.
 
 | Signal | Use |
 | --- | --- |
-| `abloex.<operation>` span | Trace governed lifecycle calls |
-| `abloex.security.events` counter | Counts by event, operation and outcome |
-| `abloex.operation.duration` histogram | Operation duration, seconds |
+| `airlok.<operation>` span | Trace governed lifecycle calls |
+| `airlok.security.events` counter | Counts by event, operation and outcome |
+| `airlok.operation.duration` histogram | Operation duration, seconds |
 | `SECURITY_ALERT` log | Replay, tampering, self-approval, content/disclosure blocks or repeated denials |
 | `OUTPUT_WITHHELD` log | Content unavailable; the business effect may already have succeeded |
 

@@ -24,7 +24,7 @@ class Connection:
 
 
 class PostgresStore:
-    def __init__(self, dsn, *, schema="abloex"):
+    def __init__(self, dsn, *, schema="airlok"):
         if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", schema):
             raise ValueError("Invalid database schema")
         self.dsn, self.schema = dsn, schema

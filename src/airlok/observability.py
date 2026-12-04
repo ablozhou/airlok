@@ -11,7 +11,7 @@ import time
 
 from .models import Principal, SecurityError, digest
 
-_depth = ContextVar("abloex_observation_depth", default=0)
+_depth = ContextVar("airlok_observation_depth", default=0)
 
 
 @dataclass(frozen=True)
@@ -27,12 +27,12 @@ class SecurityEvent:
     def attributes(self):
         # Deliberate allowlist: no prompts, arguments, results, raw identities or tokens.
         return {
-            "abloex.event": self.name,
-            "abloex.operation": self.operation,
-            "abloex.outcome": self.outcome,
-            "abloex.reason": self.reason,
-            "abloex.principal_hash": self.principal_hash,
-            "abloex.tenant_hash": self.tenant_hash,
+            "airlok.event": self.name,
+            "airlok.operation": self.operation,
+            "airlok.outcome": self.outcome,
+            "airlok.reason": self.reason,
+            "airlok.principal_hash": self.principal_hash,
+            "airlok.tenant_hash": self.tenant_hash,
         }
 
 

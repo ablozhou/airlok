@@ -46,6 +46,6 @@ python -m demos.security_attack --mode naive --auto
 
 ## 可选模型调用
 
-[simulation_config.toml](../demos/security_attack/simulation_config.toml) 缺省 mock，不发送模型请求。需要实验兼容端点时，显式选择 remote/local，配置端点和模型，通过 ABLOEX_DEMO_API_KEY 提供凭据。本地服务可能接受占位值，但不要把凭据写入 TOML。
+[simulation_config.toml](../demos/security_attack/simulation_config.toml) 缺省 mock，不发送模型请求。需要实验兼容端点时，显式选择 remote/local，配置端点和模型，通过 AIRLOK_DEMO_API_KEY 提供凭据。本地服务可能接受占位值，但不要把凭据写入 TOML。
 
-真实模型输出不确定，可能无法复现脚本断言。已配置提供方失败时停止运行，不会悄悄降级为 mock。请求可能携带虚构提示词和工具观察值，包括 naive 模式中的假密钥。本客户端不是受控模型网关，其模型请求不会自动经过 AbloEx 内容扫描或 OTel。离线验证不代表真实提供方兼容性验证。
+真实模型输出不确定，可能无法复现脚本断言。已配置提供方失败时停止运行，不会悄悄降级为 mock。请求可能携带虚构提示词和工具观察值，包括 naive 模式中的假密钥。本客户端不是受控模型网关，其模型请求不会自动经过 Airlok 内容扫描或 OTel。离线验证不代表真实提供方兼容性验证。

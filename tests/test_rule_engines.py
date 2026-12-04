@@ -3,9 +3,9 @@
 from copy import deepcopy
 import unittest
 
-from abloex.configuration import ConfigurationError, ConfiguredPolicy, read_config
-from abloex.models import Outcome, SecurityError
-from abloex.rule_engines import (
+from airlok.configuration import ConfigurationError, ConfiguredPolicy, read_config
+from airlok.models import Outcome, SecurityError
+from airlok.rule_engines import (
     CallableRuleEvaluator,
     CedarRuleEvaluator,
     CelConditionEvaluator,

@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/imgs/abloex-text.png" alt="AbloEx" width="240">
+  <img src="docs/imgs/airlok-text.png" alt="Airlok" width="240">
 </p>
 
 <p align="center">
-  <strong>AbloEx: Distributed Multi-Agent Zero-Trust Security Framework</strong>
+  <strong>Airlok — Zero-Trust Distributed Multi-Agent Governance Airlock</strong>
 </p>
 
 <p align="center">
@@ -17,39 +17,39 @@
 
 ---
 
-AbloEx solves the fundamental security, delegation, and governance bottlenecks when multi-agent applications operate in enterprise production environments and mission-critical workflows (such as automated treasury disbursements, infrastructure management, and governed data pipelines). It physically decouples large language model (LLM) task planning from deterministic security authorization, ensuring that every tool invocation is bounded by mathematically proven permissions, unbypassable budget ceilings, spoof-proof human-in-the-loop approvals, and single-use cryptographic permits.
+Airlok solves the fundamental security, delegation, and governance bottlenecks when multi-agent applications operate in enterprise production environments and mission-critical workflows (such as automated treasury disbursements, infrastructure management, and governed data pipelines). It physically decouples large language model (LLM) task planning from deterministic security authorization, ensuring that every tool invocation is bounded by mathematically proven permissions, unbypassable budget ceilings, spoof-proof human-in-the-loop approvals, and single-use cryptographic permits.
 
 The current implementation is a reference architecture. Supports Python native SDK, HTTP REST Gateway, Model Context Protocol (MCP), LangGraph, and Google ADK.
 
 ---
 
-## Why Enterprises Need AbloEx: Production Multi-Agent Pain Points
+## Why Enterprises Need Airlok: Production Multi-Agent Pain Points
 
 Mainstream multi-agent frameworks (such as LangGraph, AutoGen, and CrewAI) excel at prompt orchestration and autonomous task decomposition, but lack an authoritative, zero-trust security control plane. When enterprises connect autonomous agents to core backends, they face severe operational and financial vulnerabilities:
 
 1. **The Confused Deputy & Lateral Movement**
    - **The Vulnerability**: Attackers manipulate internal developer or support agents via indirect prompt injection (embedded in tickets, emails, or web content). The compromised agent weaponizes its broad corporate tools to pivot across internal network firewalls and harvest privileged credentials (as demonstrated in the historic October 2026 Binance $6B hot-wallet heist).
-   - **AbloEx Defense**: Cryptographic principal binding with immutable project scopes. An agent in `office-dev` proposing actions against `core-settlement` is rejected immediately at the kernel level with `POLICY_DENIED`, blocking lateral traversal at the root.
+   - **Airlok Defense**: Cryptographic principal binding with immutable project scopes. An agent in `office-dev` proposing actions against `core-settlement` is rejected immediately at the kernel level with `POLICY_DENIED`, blocking lateral traversal at the root.
 2. **Smurfing and Salami Slicing Attacks**
    - **The Vulnerability**: Traditional guardrails only enforce single-transaction thresholds (e.g., "require human review if amount > $1,000"). A compromised agent circumvents this by splitting a $10M drain into 5,000 automated micro-withdrawals of $1,999 each, emptying reserves in minutes without ever triggering single-action human review.
-   - **AbloEx Defense**: **Ancestral Cumulative Budget Locks (`max_units` and `max_calls`)**. Budget quotas govern the entire lifecycle of a task delegation tree. All child agent expenditures are charged atomically against ancestral ceilings; exceeding the cumulative quota triggers an immediate `BUDGET_EXCEEDED` block.
+   - **Airlok Defense**: **Ancestral Cumulative Budget Locks (`max_units` and `max_calls`)**. Budget quotas govern the entire lifecycle of a task delegation tree. All child agent expenditures are charged atomically against ancestral ceilings; exceeding the cumulative quota triggers an immediate `BUDGET_EXCEEDED` block.
 3. **Concurrency Race Conditions (TOCTOU)**
    - **The Vulnerability**: Asynchronous LLM agents fire hundreds of parallel tool requests in milliseconds. Naive database checks ("query total -> check ceiling -> insert") suffer from time-of-check to time-of-use (TOCTOU) race conditions, allowing concurrent calls to slip through before balances update.
-   - **AbloEx Defense**: In-transaction row-level serialization. Kernel dispatches execute within isolated database transactions, locking and updating ancestral budgets atomically before external side effects occur.
+   - **Airlok Defense**: In-transaction row-level serialization. Kernel dispatches execute within isolated database transactions, locking and updating ancestral budgets atomically before external side effects occur.
 4. **Approval Spoofing and Self-Approval**
    - **The Vulnerability**: Agents are coerced through prompt injection into faking approval webhook callbacks, or agents with broad roles self-approve their own high-risk actions.
-   - **AbloEx Defense**: Kernel-level **Anti-Self-Approval**. Non-human agent principals are physically prohibited from reviewing actions (`REVIEWER_REQUIRED`), ensuring separation of duties by mandating independent human sign-off in an authenticated console.
+   - **Airlok Defense**: Kernel-level **Anti-Self-Approval**. Non-human agent principals are physically prohibited from reviewing actions (`REVIEWER_REQUIRED`), ensuring separation of duties by mandating independent human sign-off in an authenticated console.
 5. **Permit Replay and Double-Spending**
    - **The Vulnerability**: Network timeouts or intercepted authorization tokens are replayed, resulting in duplicate fund disbursements or unintended duplicate operations on downstream APIs.
-   - **AbloEx Defense**: **Single-Use Signed Ed25519 Permits**. The state machine atomically transitions to `DISPATCHED` before calling external tools. Reusing an already-consumed permit triggers an instant `PERMIT_REPLAY` interception and security alert.
+   - **Airlok Defense**: **Single-Use Signed Ed25519 Permits**. The state machine atomically transitions to `DISPATCHED` before calling external tools. Reusing an already-consumed permit triggers an instant `PERMIT_REPLAY` interception and security alert.
 6. **The Compliance Black Box**
    - **The Vulnerability**: Standard application logs (JSONL/text) can be tampered with or silently truncated by privileged administrators, failing SOX, SOC2, and financial regulatory audit mandates.
-   - **AbloEx Defense**: **In-Transaction Hash-Chained Audit Trail** and external Ed25519 signed checkpoint anchoring (WORM storage), providing non-repudiable mathematical proof of historical execution integrity.
+   - **Airlok Defense**: **In-Transaction Hash-Chained Audit Trail** and external Ed25519 signed checkpoint anchoring (WORM storage), providing non-repudiable mathematical proof of historical execution integrity.
 7. **Execution Environment Escape and Host Jailbreak (Sandbox Jailbreak & Host Compromise)**
    - **The Vulnerability**: When agents execute dynamic code (Python, Bash, Node, SQL data pipelines), prompt injection exploits coerce the agent into spawning malicious system calls, performing internal network port scanning, reading host credentials (`/etc/passwd`, cloud metadata services `169.254.169.254`, K8s ServiceAccount tokens), or escaping privileged Docker containers to compromise the underlying host and enterprise infrastructure.
-   - **AbloEx Defense**: **Dual-Track Ephemeral Sandboxing & MicroVM Hardware Isolation**. Dynamic untrusted code execution is physically decoupled from the host runtime: `DockerRunner` enforces physical network disconnection (`network_disabled=True`), strict zero-bind-mount policies (no host directories, no Docker socket), immutable SHA-256 base image pinning, and cgroups resource ceilings with millisecond-level teardown; `MicroVMRunner` (Kata Containers / gVisor) provides an independent guest kernel to terminate syscall escape attempts, guarded by cryptographic `RuntimeQualification` token attestation to eliminate host jailbreak and side-channel leakage.
+   - **Airlok Defense**: **Dual-Track Ephemeral Sandboxing & MicroVM Hardware Isolation**. Dynamic untrusted code execution is physically decoupled from the host runtime: `DockerRunner` enforces physical network disconnection (`network_disabled=True`), strict zero-bind-mount policies (no host directories, no Docker socket), immutable SHA-256 base image pinning, and cgroups resource ceilings with millisecond-level teardown; `MicroVMRunner` (Kata Containers / gVisor) provides an independent guest kernel to terminate syscall escape attempts, guarded by cryptographic `RuntimeQualification` token attestation to eliminate host jailbreak and side-channel leakage.
 
-> For the full analysis of how AbloEx deterministically severs prompt injection from tool invocation, see the [Security Value & Framework Comparison Whitepaper](docs/whitepaper.md).
+> For the full analysis of how Airlok deterministically severs prompt injection from tool invocation, see the [Security Value & Framework Comparison Whitepaper](docs/whitepaper.md).
 
 ---
 
@@ -72,11 +72,11 @@ Mainstream multi-agent frameworks (such as LangGraph, AutoGen, and CrewAI) excel
 
 ## Framework Compatibility & Non-Invasive Integration
 
-Enterprises typically run established agent pipelines across diverse ecosystems. AbloEx implements **control plane decoupling and protocol transparency** for zero-friction, non-invasive deployment:
+Enterprises typically run established agent pipelines across diverse ecosystems. Airlok implements **control plane decoupling and protocol transparency** for zero-friction, non-invasive deployment:
 
 ### 1. Traditional Multi-Agent Workflow: Business & Data Planes Conflated (No Control Plane)
 
-In traditional multi-agent pipelines without AbloEx, agents handle cognitive planning while directly holding production credentials to read and write backend systems. Business logic and execution data planes are conflated; a single prompt injection compromises the entire enterprise:
+In traditional multi-agent pipelines without Airlok, agents handle cognitive planning while directly holding production credentials to read and write backend systems. Business logic and execution data planes are conflated; a single prompt injection compromises the entire enterprise:
 
 ```mermaid
 flowchart TD
@@ -106,9 +106,9 @@ flowchart TD
 
 ---
 
-### 2. AbloEx Governed Architecture: Layered Separation of Agents and Governance
+### 2. Airlok Governed Architecture: Layered Separation of Agents and Governance
 
-With AbloEx, the architecture is strictly separated into three vertical tiers, physically decoupling the **Enterprise Agent System** from the **Independent Governance & Control System**:
+With Airlok, the architecture is strictly separated into three vertical tiers, physically decoupling the **Enterprise Agent System** from the **Independent Governance & Control System**:
 
 ```mermaid
 flowchart TB
@@ -119,8 +119,8 @@ flowchart TB
         Agent -->|"Response"| User
     end
 
-    %% Layer 2: AbloEx Zero-Trust Governance & Control Plane
-    subgraph Layer2["Layer 2: AbloEx Zero-Trust Governance & Control Plane (Authoritative & Unbypassable)"]
+    %% Layer 2: Airlok Zero-Trust Governance & Control Plane
+    subgraph Layer2["Layer 2: Airlok Zero-Trust Governance & Control Plane (Authoritative & Unbypassable)"]
         direction LR
         Auth["1. Identity & Scope Admission<br/>RBAC + ABAC (CEL/Cedar/Rego)<br/>Monotonic Grant · Ancestral Budget Lock"]
         Human(["2. Independent Human Review<br/>(Anti-Self-Approval HITL)"])
@@ -169,9 +169,9 @@ flowchart TB
 
 ---
 
-## Systemic Comparison: Existing Security Paradigms vs AbloEx Unique Value
+## Systemic Comparison: Existing Security Paradigms vs Airlok Unique Value
 
-| Dimension | 1. Prompt Filters & Guardrails (Llama Guard / NeMo) | 2. API Gateways & IAM (Kong / AWS IAM / OAuth2) | 3. Framework HITL (LangGraph Interruption) | 4. Virtual Sandboxes (Docker / gVisor / E2B) | **5. AbloEx Governance Kernel** |
+| Dimension | 1. Prompt Filters & Guardrails (Llama Guard / NeMo) | 2. API Gateways & IAM (Kong / AWS IAM / OAuth2) | 3. Framework HITL (LangGraph Interruption) | 4. Virtual Sandboxes (Docker / gVisor / E2B) | **5. Airlok Governance Kernel** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Defense Nature** | Probabilistic text classifier | Static roles & long-lived tokens | In-process script logic | OS/syscall & network/fs isolation | **Deterministic authorization & state machine admission** |
 | **Jailbreak Immunity** | Vulnerable to adversarial encoding & roleplay | Ignores natural language; allows execution if token valid | Bypassed if agent modifies memory state | Isolates OS calls; does not inspect business logic | **Immune by design**: Unapproved tool execution is physically impossible without kernel permit |
@@ -180,13 +180,13 @@ flowchart TB
 | **Credential Lifecycle** | N/A | Static long-lived API keys & tokens | Stored in agent memory or env vars | Injected into container env vars; readable by agent | **Zero Credential Exposure + Single-Use Permits**: No production secrets in agent memory |
 | **Audit Trails** | Plaintext logs; tamper-vulnerable | URL/HTTP status codes only; no decision lineage | Unstructured application logs | Container stdout logs | **SHA-256 Merkle Chain**: Cryptographically tamper-evident lifecycle audit trail |
 
-> For an exhaustive architectural analysis contrasting AbloEx against legacy Guardrails, API Gateways, in-process HITL, and system sandboxes, see [Whitepaper Section 4: Comparison with Existing Security Paradigms](docs/whitepaper.md#4-comparison-with-existing-security-paradigms).
+> For an exhaustive architectural analysis contrasting Airlok against legacy Guardrails, API Gateways, in-process HITL, and system sandboxes, see [Whitepaper Section 4: Comparison with Existing Security Paradigms](docs/whitepaper.md#4-comparison-with-existing-security-paradigms).
 
 ---
 
 ## Structured Security Logging & Tamper-Proof Audit Chaining
 
-AbloEx delivers end-to-end security auditability and observability engineered for enterprise compliance (SOC 2 Type II, SOX, ISO 27001):
+Airlok delivers end-to-end security auditability and observability engineered for enterprise compliance (SOC 2 Type II, SOX, ISO 27001):
 
 1. **Structured Single-Line JSON Logging (SIEM-Native)**:
    - Formats log entries with authenticated four-tuple principals, task contexts, security event types, and metadata recursively sanitized via `safe_result`, wiping private keys to `[REDACTED]`.
@@ -215,7 +215,7 @@ demos/
 ```
 
 ### 1. Binance 10,000 BTC Attack & Defense Simulation (Recommended)
-Simulates the 2026 Binance $6B heist: comparing naive agent compromise vs. AbloEx zero-trust defense:
+Simulates the 2026 Binance $6B heist: comparing naive agent compromise vs. Airlok zero-trust defense:
 ```bash
 # Default interactive step-by-step confirmation (manually reject 10,000 BTC drain in Stage 7)
 python -m demos.security_attack
@@ -265,8 +265,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 
 # 3. Verify environment and policy rules
-.\.venv\Scripts\python.exe -m abloex doctor
-.\.venv\Scripts\python.exe -m abloex policy validate config/enterprise.toml
+.\.venv\Scripts\python.exe -m airlok doctor
+.\.venv\Scripts\python.exe -m airlok policy validate config/enterprise.toml
 
 # 4. Run the security attack simulation
 .\.venv\Scripts\python.exe -m demos.security_attack --auto
@@ -282,8 +282,8 @@ python3 -m venv .venv
 ./.venv/bin/python -m pip install -e .
 
 # 3. Verify environment and policy rules
-./.venv/bin/python -m abloex doctor
-./.venv/bin/python -m abloex policy validate config/enterprise.toml
+./.venv/bin/python -m airlok doctor
+./.venv/bin/python -m airlok policy validate config/enterprise.toml
 
 # 4. Run the security attack simulation
 ./.venv/bin/python -m demos.security_attack --auto
@@ -308,7 +308,7 @@ pip install -e '.[http,otel,identity,postgres,adk,langgraph,mcp]'
 | **[Technical Architecture & Security Specification](docs/technical_architecture.md)** | Zero-trust state machine, monotonic attenuation contracts, five-tier privilege hierarchy, and Kubernetes topologies |
 | **[Configuration Reference](docs/configuration.md)** | Standard TOML policy authoring (with native `#` comments), entity dictionaries (Domain / Project / Role / Policy) |
 | **[Ecosystem Integrations & Observability](docs/security_integrations.md)** | Google ADK / LangGraph / MCP adapters, Model Armor content safety, JWT/OIDC authentication, and OpenTelemetry |
-| **[Attack & Defense Simulation Walkthrough](docs/security_attack_demo.md)** | Technical replay of the 2026 $6B Binance heist, confused deputy exploitation, and AbloEx mitigation |
+| **[Attack & Defense Simulation Walkthrough](docs/security_attack_demo.md)** | Technical replay of the 2026 $6B Binance heist, confused deputy exploitation, and Airlok mitigation |
 
 ---
 

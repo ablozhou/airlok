@@ -8,7 +8,7 @@ from .client import main as client_main
 
 def main():
     parser = argparse.ArgumentParser(
-        description="AbloEx HTTP Remote Security Gateway & Test Client Demo"
+        description="Airlok HTTP Remote Security Gateway & Test Client Demo"
     )
     parser.add_argument(
         "--client",

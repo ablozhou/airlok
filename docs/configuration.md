@@ -15,13 +15,13 @@ Use your virtual environment's Python:
 
 ```bash
 # 1. Validate syntax and referential integrity
-python -m abloex policy validate config/enterprise.toml
+python -m airlok policy validate config/enterprise.toml
 
 # 2. Offline preview of compliance outcome (produces no side effects)
-python -m abloex policy explain config/enterprise.toml --request config/refund-request.toml
+python -m airlok policy explain config/enterprise.toml --request config/refund-request.toml
 
 # 3. Print the JSON Schema for editor auto-completion
-python -m abloex policy schema
+python -m airlok policy schema
 ```
 
 `validate` prints `valid` and the configuration digest. `schema` prints JSON Schema to stdout for editor integration. Both successful validation and successful explanation exit 0; malformed files or dangling references exit 2. An explained `DENY` or `REQUIRE_APPROVAL` is a successful evaluation and exits 0: inspect `outcome` instead of treating exit status as permission.
@@ -255,6 +255,6 @@ Required fields are identity/project/tool/resource; arguments defaults `{}`, uni
 
 The version is a digest of the complete validated snapshot with defaults included. Object key order is irrelevant; list order can change the digest even when decision semantics stay the same. Validate and restart/drain all instances consistently to apply a new snapshot. File edits do not auto-reload. PolicyRegistry supports transactional snapshot publication; see [security integrations](security_integrations.md). There is no automatic external identity synchronization. Do not switch a running application back to legacy `Policy` to recover from a denial.
 
-The demo gateway reads `ABLOEX_POLICY_FILE` at startup. Its mock connector expects tenant `local`, project `demo`, `order:1001`, tools `orders.read`/`orders.refund`, and identity aliases `owner`, `reader`, `executor`, `reviewer`. The framework itself is not restricted to those identifiers. Register real identities and connectors in your own application instead of broadening the demo's authority.
+The demo gateway reads `AIRLOK_POLICY_FILE` at startup. Its mock connector expects tenant `local`, project `demo`, `order:1001`, tools `orders.read`/`orders.refund`, and identity aliases `owner`, `reader`, `executor`, `reviewer`. The framework itself is not restricted to those identifiers. Register real identities and connectors in your own application instead of broadening the demo's authority.
 
 Disclosure rules participate in the policy version. See [data and memory integration](security_integrations.md#data-disclosure-and-memory) for identity/resource references, classification and field limitations.

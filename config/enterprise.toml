@@ -1,6 +1,6 @@
 # =============================================================================
-# AbloEx Enterprise Security Policy Configuration (TOML)
-# Native # comments, zero indentation sensitivity, validated against AbloEx schema
+# Airlok Enterprise Security Policy Configuration (TOML)
+# Native # comments, zero indentation sensitivity, validated against Airlok schema
 # =============================================================================
 
 schema_version = 1

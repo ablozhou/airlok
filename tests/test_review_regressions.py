@@ -7,13 +7,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from abloex.connectors import ExecutionContext
-from abloex.models import NoEffectError
+from airlok.connectors import ExecutionContext
+from airlok.models import NoEffectError
 
 
 class ConfigurationInputTests(unittest.TestCase):
     def test_toml_rejects_non_json_scalar_values_at_any_depth(self):
-        from abloex.configuration import ConfigurationError, read_config
+        from airlok.configuration import ConfigurationError, read_config
 
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "request.toml"
@@ -25,7 +25,7 @@ class ConfigurationInputTests(unittest.TestCase):
 
 class CompletionTests(unittest.TestCase):
     def test_result_projection_failure_does_not_erase_completion_or_repeat_effect(self):
-        from abloex import Permission
+        from airlok import Permission
         from demos.business.app import create_demo_service
 
         with tempfile.TemporaryDirectory() as directory:
@@ -108,7 +108,7 @@ class DemoBoundaryTests(unittest.TestCase):
 class HTTPBodyLimitTests(unittest.TestCase):
     def setUp(self):
         from fastapi.testclient import TestClient
-        from abloex.adapters.http import create_app
+        from airlok.adapters.http import create_app
         from demos.business.app import create_demo_service
 
         self.temp = tempfile.TemporaryDirectory()

@@ -3,7 +3,7 @@ import json
 import logging
 import unittest
 
-from abloex.security_logger import (
+from airlok.security_logger import (
     JSONSecurityFormatter,
     configure_security_logging,
     log_security_event,
@@ -43,7 +43,7 @@ class SecurityLoggerTests(unittest.TestCase):
     def test_plain_log_record(self):
         formatter = JSONSecurityFormatter()
         record = logging.LogRecord(
-            name="abloex.security",
+            name="airlok.security",
             level=logging.ERROR,
             pathname=__file__,
             lineno=10,

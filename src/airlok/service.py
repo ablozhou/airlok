@@ -35,7 +35,7 @@ def uid() -> str:
     return str(uuid4())
 
 
-class AbloEx:
+class Airlok:
     def __init__(
         self,
         store: Store,
@@ -44,7 +44,7 @@ class AbloEx:
         connectors: Iterable[Connector],
         *,
         clock: Callable[[], float] = time.time,
-        audience: str = "abloex-executor",
+        audience: str = "airlok-executor",
         plugins=(),
         input_guard=None,
         output_guard=None,
@@ -52,8 +52,8 @@ class AbloEx:
     ):
         self.store, self._policy, self.signer, self.clock = store, policy, signer, clock
         self.policy_registry = policy_registry
-        self._policy_context = ContextVar("abloex_policy_snapshot", default=None)
-        self._pending_events = ContextVar("abloex_pending_events", default=None)
+        self._policy_context = ContextVar("airlok_policy_snapshot", default=None)
+        self._pending_events = ContextVar("airlok_pending_events", default=None)
         self.audience = audience
         self.observers = PluginHost(plugins)
         self.input_guard, self.output_guard = input_guard, output_guard
@@ -656,7 +656,7 @@ class AbloEx:
                     }
             execution_id = old["id"] if old else uid()
             claims = {
-                "type": "abloex-execution-v1",
+                "type": "airlok-execution-v1",
                 "issuer": self.signer.verifier.issuer,
                 "kid": self.signer.verifier.key_id,
                 "audience": self.audience,

@@ -256,7 +256,7 @@ class MicroVMRunner(Connector):
         if context.resource != "image:" + validated["image"]:
             raise NoEffectError("IMAGE_RESOURCE_MISMATCH")
         self._runtime_info()
-        name = "abloex-vm-" + uuid4().hex
+        name = "airlok-vm-" + uuid4().hex
         environment = self._client_environment()
         output, exceeded = bytearray(), threading.Event()
         proc = None

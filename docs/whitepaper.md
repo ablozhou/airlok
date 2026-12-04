@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="imgs/abloex-text.png" alt="AbloEx" width="160">
+  <img src="imgs/airlok-text.png" alt="Airlok" width="160">
 </p>
 
-# AbloEx Core Security Value & Multi-Agent Framework Governance Whitepaper
+# Airlok Core Security Value & Multi-Agent Framework Governance Whitepaper
 
 [English](whitepaper.md) | [Simplified Chinese](whitepaper_cn.md) · [Home](../README.md) · [Architecture](technical_architecture.md) · [User Guide](user_guide.md)
 
-This document elaborates on the architectural philosophy, framework compatibility, non-invasive integration patterns, seven-stage lifecycle interventions, and comparative advantages of AbloEx over existing enterprise AI security mechanisms (Guardrails, API Gateways, Framework HITL, Sandboxes).
+This document elaborates on the architectural philosophy, framework compatibility, non-invasive integration patterns, seven-stage lifecycle interventions, and comparative advantages of Airlok over existing enterprise AI security mechanisms (Guardrails, API Gateways, Framework HITL, Sandboxes).
 
 ---
 
@@ -14,7 +14,7 @@ This document elaborates on the architectural philosophy, framework compatibilit
 
 Most existing AI security solutions operate on probabilistic defenses: relying on prompt engineering, Guardrails classification models, or vector similarity checks to detect jailbreaks and malicious intent. However, as long as Large Language Models (LLMs) exhibit probabilistic emergence, natural-language-based defenses remain vulnerable to indirect prompt injection.
 
-**AbloEx assumes the LLM can be manipulated, jailbroken, or hallucinated at any moment, and uses a deterministic, OS-grade authorization kernel to physically terminate unauthorized execution paths.**
+**Airlok assumes the LLM can be manipulated, jailbroken, or hallucinated at any moment, and uses a deterministic, OS-grade authorization kernel to physically terminate unauthorized execution paths.**
 
 ```mermaid
 flowchart LR
@@ -54,14 +54,14 @@ flowchart LR
 
 ## 2. Multi-Framework Compatibility and Non-Invasive Ingress
 
-Enterprises have built production agents using LangChain, LangGraph, CrewAI, AutoGen, Semantic Kernel, and custom internal runtimes. Rewriting existing business code is impractical. AbloEx implements **control plane decoupling and protocol transparency** for frictionless, zero-rewrite integration:
+Enterprises have built production agents using LangChain, LangGraph, CrewAI, AutoGen, Semantic Kernel, and custom internal runtimes. Rewriting existing business code is impractical. Airlok implements **control plane decoupling and protocol transparency** for frictionless, zero-rewrite integration:
 
 ### 2.1 Protocol-Level Transparency: Anthropic Model Context Protocol (MCP)
-- **Integration**: Run AbloEx directly as a standard MCP server over stdio or SSE transport.
-- **Non-Invasive Value**: Agent frameworks (Claude Desktop, Cursor, MCP-compatible agents) treat AbloEx as a standard tool provider. Agents interact with familiar tool schemas, while downstream execution is transparently redirected through kernel admission, quota locking, and credential isolation.
+- **Integration**: Run Airlok directly as a standard MCP server over stdio or SSE transport.
+- **Non-Invasive Value**: Agent frameworks (Claude Desktop, Cursor, MCP-compatible agents) treat Airlok as a standard tool provider. Agents interact with familiar tool schemas, while downstream execution is transparently redirected through kernel admission, quota locking, and credential isolation.
 
 ### 2.2 Network Boundary Ingress: Authenticated HTTP REST Security Gateway
-- **Integration**: Deploy the AbloEx HTTP Gateway between agent worker pods and enterprise backends.
+- **Integration**: Deploy the Airlok HTTP Gateway between agent worker pods and enterprise backends.
 - **Non-Invasive Value**: Non-Python agents (Go, Rust, Java, Node.js) interact via standard REST endpoints. Agent runtimes **retain zero long-lived credentials, private keys, or database connection strings**, holding only short-lived Bearer tokens.
 
 ### 2.3 Orchestration Extensions: LangGraph and Google ADK / Model Armor
@@ -72,7 +72,7 @@ Enterprises have built production agents using LangChain, LangGraph, CrewAI, Aut
 
 ## 3. Seven-Stage Microscopic Lifecycle Intervention
 
-AbloEx enforces governance not merely at tool dispatch, but across seven distinct stages of multi-agent collaboration:
+Airlok enforces governance not merely at tool dispatch, but across seven distinct stages of multi-agent collaboration:
 
 ```mermaid
 flowchart TD
@@ -102,7 +102,7 @@ flowchart TD
 - **Security Impact**: Prevents identity spoofing. Unmapped `project_ids` abort at entry with `POLICY_DENIED`, blocking lateral traversal across unrelated business domains.
 
 ### Stage 2: Downward Delegation and Monotonic Attenuation
-- **Logic**: When lead agents delegate sub-tasks, AbloEx mathematically enforces monotonic convergence:
+- **Logic**: When lead agents delegate sub-tasks, Airlok mathematically enforces monotonic convergence:
   $$\text{Child Scope} \subseteq \text{Parent Scope}, \quad \text{Child Budget} \le \text{Parent Remaining Budget}$$
 - **Security Impact**: Sub-agents coerced by malicious inputs cannot request permissions beyond their parent sponsor, terminating reverse privilege escalation.
 
@@ -133,9 +133,9 @@ flowchart TD
 
 ## 4. Comparison with Existing Security Paradigms
 
-The table below contrasts AbloEx with four mainstream security architectures:
+The table below contrasts Airlok with four mainstream security architectures:
 
-| Dimension | 1. Prompt Filters & Guardrails (Llama Guard / NeMo) | 2. API Gateways & IAM (Kong / AWS IAM / OAuth2) | 3. Framework HITL (LangGraph Interruption) | 4. Virtual Sandboxes (Docker / gVisor / E2B) | **5. AbloEx Governance Kernel** |
+| Dimension | 1. Prompt Filters & Guardrails (Llama Guard / NeMo) | 2. API Gateways & IAM (Kong / AWS IAM / OAuth2) | 3. Framework HITL (LangGraph Interruption) | 4. Virtual Sandboxes (Docker / gVisor / E2B) | **5. Airlok Governance Kernel** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Defense Nature** | Probabilistic text classifier | Static roles & long-lived tokens | In-process script logic | OS/syscall & network/fs isolation | **Deterministic authorization & state machine admission** |
 | **Jailbreak Immunity** | Vulnerable to adversarial encoding & roleplay | Ignores natural language; allows execution if token valid | Bypassed if agent modifies memory state | Isolates OS calls; does not inspect business logic | **Immune by design**: Unapproved tool execution is physically impossible without kernel permit |
@@ -148,13 +148,13 @@ The table below contrasts AbloEx with four mainstream security architectures:
 1. **Guardrails**: Regulate textual tokens, not physical actions. Once prompt injection penetrates the classifier, defenses collapse.
 2. **Traditional API Gateways / IAM**: Designed for human users and static microservices, unable to model autonomous dynamic sub-agent spawning, multi-tier delegation attenuation, or subtree budget aggregation.
 3. **Framework-Level HITL**: Operates inside the agent application process, allowing attackers to manipulate Python state or memory to forge approvals.
-4. **Standalone Sandboxes**: Prevent kernel panics and syscall crashes on the host, but cannot prevent unauthorized high-level business transactions (e.g., draining funds via approved APIs); misconfigured container sandboxes remain susceptible to network exfiltration and host mount traversal. AbloEx unifies deterministic authorization with minimal air-gapped container sandboxes and hardware-assisted MicroVM isolation.
+4. **Standalone Sandboxes**: Prevent kernel panics and syscall crashes on the host, but cannot prevent unauthorized high-level business transactions (e.g., draining funds via approved APIs); misconfigured container sandboxes remain susceptible to network exfiltration and host mount traversal. Airlok unifies deterministic authorization with minimal air-gapped container sandboxes and hardware-assisted MicroVM isolation.
 
 ---
 
 ## 5. Summary: Unique Business Value
 
-AbloEx acts as the **Trusted Execution Control Plane** for enterprise AI architectures:
+Airlok acts as the **Trusted Execution Control Plane** for enterprise AI architectures:
 
 1. **Unblocks Enterprise Deployment**: Enables financial, healthcare, and enterprise platforms to safely deploy autonomous agents with real monetary, operational, and data access capabilities.
 2. **Compliance Alignment**: Fulfills SOC 2 Type II, ISO 27001, and financial regulatory requirements for Separation of Duties (SoD), Maker-Checker verification, non-repudiation, and Principle of Least Privilege (PoLP).

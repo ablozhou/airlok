@@ -6,9 +6,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from abloex.connectors import ExecutionContext
-from abloex.models import NoEffectError, SecurityError
-from abloex.runners.docker import DockerRunner
+from airlok.connectors import ExecutionContext
+from airlok.models import NoEffectError, SecurityError
+from airlok.runners.docker import DockerRunner
 
 IMAGE = "example.invalid/runtime@sha256:" + "a" * 64
 
@@ -19,7 +19,7 @@ class DockerContractTests(unittest.TestCase):
 
     def test_hardened_command_and_no_mounts(self):
         runner = DockerRunner(executable="docker")
-        command = runner.command(self.args(), "abloex-test")
+        command = runner.command(self.args(), "airlok-test")
         for flag in (
             "--network=none",
             "--read-only",
@@ -37,8 +37,8 @@ class DockerContractTests(unittest.TestCase):
 
     def test_missing_runtime_fails_without_host_execution(self):
         with (
-            patch("abloex.runners.docker.shutil.which", return_value=None),
-            patch("abloex.runners.docker.subprocess.Popen") as popen,
+            patch("airlok.runners.docker.shutil.which", return_value=None),
+            patch("airlok.runners.docker.subprocess.Popen") as popen,
         ):
             runner = DockerRunner()
             self.assertEqual(frozenset(), runner.capabilities)
@@ -76,12 +76,12 @@ class DockerContractTests(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    shutil.which("docker") and os.environ.get("ABLOEX_TEST_IMAGE"),
-    "Real Docker qualification requires Docker and a preloaded pinned ABLOEX_TEST_IMAGE",
+    shutil.which("docker") and os.environ.get("AIRLOK_TEST_IMAGE"),
+    "Real Docker qualification requires Docker and a preloaded pinned AIRLOK_TEST_IMAGE",
 )
 class DockerIntegrationTests(unittest.TestCase):
     def setUp(self):
-        self.image = os.environ["ABLOEX_TEST_IMAGE"]
+        self.image = os.environ["AIRLOK_TEST_IMAGE"]
         self.context = ExecutionContext(
             "t", "p", "task", "action", "operation", "image:" + self.image, None
         )
@@ -116,12 +116,12 @@ class DockerIntegrationTests(unittest.TestCase):
         script = """set -eu
 test "$(id -u)" = 65534
 awk '$2 == "/" && $4 ~ /(^|,)ro(,|$)/ { found=1 } END { exit !found }' /proc/mounts
-! touch /abloex-write-test
+! touch /airlok-write-test
 test ! -e /var/run/docker.sock
 test ! -e /host
-printf '#!/bin/sh\nexit 0\n' > /tmp/abloex-noexec
-chmod +x /tmp/abloex-noexec
-! /tmp/abloex-noexec
+printf '#!/bin/sh\nexit 0\n' > /tmp/airlok-noexec
+chmod +x /tmp/airlok-noexec
+! /tmp/airlok-noexec
 echo isolation-check-passed
 """
         result = self.run_script(script)
@@ -158,12 +158,12 @@ echo limits-enforced
 
     def test_output_limit_removes_real_container(self):
         with self.assertRaises(TimeoutError):
-            self.run_script("yes abloex-output-limit", timeout=10)
+            self.run_script("yes airlok-output-limit", timeout=10)
 
     def test_approval_to_real_container_execution(self):
-        from abloex import AbloEx, Permission, Policy, Principal, Rule
-        from abloex.permits import PermitSigner
-        from abloex.store import Store
+        from airlok import Airlok, Permission, Policy, Principal, Rule
+        from airlok.permits import PermitSigner
+        from airlok.store import Store
 
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
@@ -182,7 +182,7 @@ echo limits-enforced
                     ),
                 )
             )
-            service = AbloEx(
+            service = Airlok(
                 Store(path / "state.sqlite"),
                 policy,
                 PermitSigner.load_or_create(path / "signing.key"),

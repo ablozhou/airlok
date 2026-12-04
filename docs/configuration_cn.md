@@ -15,13 +15,13 @@
 
 ```bash
 # 1. 验证策略语法与内部实体引用一致性
-python -m abloex policy validate config/enterprise.toml
+python -m airlok policy validate config/enterprise.toml
 
 # 2. 离线合规评估与决策预演 (不产生实际物理副作用)
-python -m abloex policy explain config/enterprise.toml --request config/refund-request.toml
+python -m airlok policy explain config/enterprise.toml --request config/refund-request.toml
 
 # 3. 输出配置的 JSON Schema 供编辑器集成
-python -m abloex policy schema
+python -m airlok policy schema
 ```
 
 `validate` 输出 `valid: true` 和策略版本哈希；校验和预演成功返回退出码 0，格式错误或实体引用缺失返回退出码 2。预演得到 `DENY` 或 `REQUIRE_APPROVAL` 仍表示评估成功，退出码也是 0；必须检查 `outcome`，不能把退出码当作执行许可。
@@ -255,7 +255,7 @@ identity/project_id/tool/resource 必填；arguments 默认空对象，units 默
 
 版本是完整校验后配置（包括默认值）的摘要。对象键顺序不影响摘要；数组顺序即使不改变决定语义，也可能改变版本。应用变更需校验后排空/重启所有实例，保持同一快照。文件修改不会自动重载；PolicyRegistry 支持事务化快照发布，见 [安全集成](security_integrations_cn.md)。不提供外部身份自动同步。不要为消除拒绝而退回旧 Policy 模式。
 
-演示网关从 ABLOEX_POLICY_FILE 读取配置。其模拟业务依赖租户 local、项目 demo、order:1001、orders.read/orders.refund 工具，以及 owner/reader/executor/reviewer 四个身份别名。框架本身没有这些命名限制；实际应用应注册自己的身份与连接器，而不是扩大演示网关的权限。
+演示网关从 AIRLOK_POLICY_FILE 读取配置。其模拟业务依赖租户 local、项目 demo、order:1001、orders.read/orders.refund 工具，以及 owner/reader/executor/reviewer 四个身份别名。框架本身没有这些命名限制；实际应用应注册自己的身份与连接器，而不是扩大演示网关的权限。
 
 ## 数据披露规则
 

@@ -1,4 +1,4 @@
-"""Run from the repository root after installing AbloEx: python -m demos.business."""
+"""Run from the repository root after installing Airlok: python -m demos.business."""
 
 import argparse
 import json
@@ -11,7 +11,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Simulated multi-agent read/delegate/approve/refund workflow"
     )
-    parser.add_argument("--state-dir", default=".abloex_data")
+    parser.add_argument("--state-dir", default=".airlok_data")
     parser.add_argument("--config", help="Trusted TOML/JSON authorization configuration")
     parser.add_argument(
         "--interactive", action="store_true", help="Ask before the simulated refund"

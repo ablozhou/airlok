@@ -72,7 +72,7 @@ Alice requests a refund
 
 In this design the prompt is not enforcement. Reader might invoke the refund API; Executor might change the target or amount; text saying “Bob approved” might be mistaken for approval; retries might duplicate effects; shared credentials obscure which identity acted.
 
-This is not a claim that every application without AbloEx has these defects. Applications can implement equivalent controls correctly themselves. The comparison shows how AbloEx supplies them centrally. The repository does not ship a runnable unsafe payment system; this “before” flow is illustrative.
+This is not a claim that every application without Airlok has these defects. Applications can implement equivalent controls correctly themselves. The comparison shows how Airlok supplies them centrally. The repository does not ship a runnable unsafe payment system; this “before” flow is illustrative.
 
 ## 5. After integration: where enforcement happens
 
@@ -81,7 +81,7 @@ sequenceDiagram
     participant A as Alice / trusted host
     participant R as Reader Agent
     participant E as Executor Agent
-    participant F as AbloEx
+    participant F as Airlok
     participant B as Bob / Finance
     participant O as Simulated order connector
     A->>F: Create bounded task, delegate read and refund separately
@@ -144,15 +144,15 @@ The main demo automatically exercises collaboration, approval gating, approved e
 After installation, run from the repository root. Windows PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m abloex policy validate config/enterprise.toml
-.\.venv\Scripts\python.exe -m demos.business --config config/enterprise.toml --state-dir .abloex_data/shop-demo --interactive
+.\.venv\Scripts\python.exe -m airlok policy validate config/enterprise.toml
+.\.venv\Scripts\python.exe -m demos.business --config config/enterprise.toml --state-dir .airlok_data/shop-demo --interactive
 ```
 
 macOS/Linux:
 
 ```bash
-./.venv/bin/python -m abloex policy validate config/enterprise.toml
-./.venv/bin/python -m demos.business --config config/enterprise.toml --state-dir .abloex_data/shop-demo --interactive
+./.venv/bin/python -m airlok policy validate config/enterprise.toml
+./.venv/bin/python -m demos.business --config config/enterprise.toml --state-dir .airlok_data/shop-demo --interactive
 ```
 
 Inspect the action and digest, then enter y to simulate Bob approving, or n to reject. **One local operator plays several identities in this CLI; it is not a separate finance login system.** Without --interactive the program simulates Bob's approval automatically. Independent human approval requires an authenticated reviewer interface.
@@ -173,7 +173,7 @@ The code compares both execution responses internally; it does not print a secon
 Explore the permission checks with your virtual environment's Python:
 
 ```sh
-python -m abloex policy explain config/enterprise.toml --request config/refund-request.toml
+python -m airlok policy explain config/enterprise.toml --request config/refund-request.toml
 python -m unittest tests.test_configuration -v
 python -m unittest tests.test_core.CoreTests.test_resource_version_conflict_has_no_effect tests.test_core.CoreTests.test_shared_business_unit_budget -v
 ```
@@ -199,4 +199,4 @@ Agents should access only the controlled entry point, without retaining broad di
 
 Configuration changes take effect only after validation and activation of a new startup snapshot; there is no automatic reload. Revocation prevents later dispatch, not reversal of completed refunds. Uncertain external outcomes require reconciliation instead of blind retries.
 
-Implementation: [orchestration and identities](app.py) · [business connectors](connectors.py) · [enterprise configuration](../../config/enterprise.toml) · [framework lifecycle](../../src/abloex/service.py) · [configured authorization](../../src/abloex/configuration.py).
+Implementation: [orchestration and identities](app.py) · [business connectors](connectors.py) · [enterprise configuration](../../config/enterprise.toml) · [framework lifecycle](../../src/airlok/service.py) · [configured authorization](../../src/airlok/configuration.py).

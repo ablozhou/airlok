@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
 from ..models import Permission, Principal, SecurityError
 from ..security_logger import log_security_event
-from ..service import AbloEx
+from ..service import Airlok
 from .body_limit import RequestBodyLimit
 
 
@@ -58,7 +58,7 @@ class ApprovalRequest(RequestModel):
 
 
 def create_app(
-    service: AbloEx,
+    service: Airlok,
     credentials: dict[str, Principal] | None = None,
     *,
     authenticator=None,
@@ -79,7 +79,7 @@ def create_app(
     }
     targets = dict(delegates or {})
     bearer = HTTPBearer(auto_error=False)
-    app = FastAPI(title="AbloEx development gateway", version="0.3.0")
+    app = FastAPI(title="Airlok development gateway", version="0.3.0")
     app.add_middleware(RequestBodyLimit)
 
     def authenticate(credential: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):

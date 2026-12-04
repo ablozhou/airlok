@@ -103,7 +103,7 @@ def main():
         return 2
 
     def request(role, method, path, body):
-        token = tokens[f"ABLOEX_{role.upper()}_TOKEN"]
+        token = tokens[f"AIRLOK_{role.upper()}_TOKEN"]
         req = Request(
             "http://127.0.0.1:8080" + path,
             method=method,

@@ -18,7 +18,7 @@ python -m pip check
 python -m build
 ```
 
-The root README's core-only installation runs the offline demos. Adapter tests skip when their optional dependencies are absent. The commands above enable adapter coverage; they still do not call Google Model Armor or a real IdP. Test fixtures sign JWTs locally and invoke the real ADK/OTel SDKs without model requests. Demos must remain outside `src/abloex` and packaged wheels.
+The root README's core-only installation runs the offline demos. Adapter tests skip when their optional dependencies are absent. The commands above enable adapter coverage; they still do not call Google Model Armor or a real IdP. Test fixtures sign JWTs locally and invoke the real ADK/OTel SDKs without model requests. Demos must remain outside `src/airlok` and packaged wheels.
 
 ## Optional integration tests
 
@@ -26,9 +26,9 @@ Set these variables only for a development environment you intend the tests to m
 
 | Variable | Enables | Resource behavior |
 | --- | --- | --- |
-| `ABLOEX_TEST_IMAGE` | Real Docker runner checks | Reviewed, locally available image pinned by SHA-256; tests create/remove their own containers |
-| `ABLOEX_K8S_CONTEXT` | Local Kubernetes network qualification | Also needs pinned image and kubectl; creates/removes a uniquely labeled namespace; local cluster only |
-| `ABLOEX_TEST_POSTGRES_DSN` | PostgreSQL concurrency checks | Dedicated disposable database; creates/drops unique `abloex_test_*` schemas |
+| `AIRLOK_TEST_IMAGE` | Real Docker runner checks | Reviewed, locally available image pinned by SHA-256; tests create/remove their own containers |
+| `AIRLOK_K8S_CONTEXT` | Local Kubernetes network qualification | Also needs pinned image and kubectl; creates/removes a uniquely labeled namespace; local cluster only |
+| `AIRLOK_TEST_POSTGRES_DSN` | PostgreSQL concurrency checks | Dedicated disposable database; creates/drops unique `airlok_test_*` schemas |
 
 Run `python -m unittest tests.test_postgres -v` for PostgreSQL. The test DB role must be allowed to create/drop its test schemas. Never point these tests at production. Do not put credentials in source files or commit them.
 
@@ -44,6 +44,6 @@ MicroVM tests exercise qualification contracts with mocks; they do not qualify r
 
 ## Before the first GitHub submission
 
-Run the checks above and inspect the files selected for commit. Exclude `.venv`, `.abloex_data`, `.docs`, IDE settings, generated mock vaults, databases, keys, `.env` files, logs and build artifacts. `.gitignore` covers these paths, but cannot untrack files that were already committed elsewhere. Review the staged diff for credentials and personal data.
+Run the checks above and inspect the files selected for commit. Exclude `.venv`, `.airlok_data`, `.docs`, IDE settings, generated mock vaults, databases, keys, `.env` files, logs and build artifacts. `.gitignore` covers these paths, but cannot untrack files that were already committed elsewhere. Review the staged diff for credentials and personal data.
 
-The wheel should contain `abloex` and distribution metadata, including the full Apache-2.0 license and NOTICE. A repository checkout is needed for examples. No remote URL, release tag, commit or publication is created by these instructions.
+The wheel should contain `airlok` and distribution metadata, including the full Apache-2.0 license and NOTICE. A repository checkout is needed for examples. No remote URL, release tag, commit or publication is created by these instructions.

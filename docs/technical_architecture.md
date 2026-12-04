@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="imgs/abloex.png" alt="AbloEx" width="96">
+  <img src="imgs/airlok.png" alt="Airlok" width="96">
 </p>
 
-# AbloEx Technical Architecture and Security Specification
+# Airlok Technical Architecture and Security Specification
 
 [English](technical_architecture.md) | [Simplified Chinese](technical_architecture_cn.md)
+
+[Multi-agent workflow, control-plane components and integration gaps](agent_workflow.md)
 
 Applies to the current repository implementation. This document describes implemented system behavior, mathematical security contracts, and deployment responsibilities.
 
@@ -12,9 +14,9 @@ Applies to the current repository implementation. This document describes implem
 
 ## 1. Architectural Overview and Design Philosophy
 
-AbloEx is an authoritative **zero-trust authorization, monotonic delegation attenuation, human-in-the-loop approval, and controlled execution kernel** designed for autonomous multi-agent applications in high-risk domains (such as automated fund disbursements, core infrastructure operations, and governed data flows).
+Airlok is an authoritative **zero-trust authorization, monotonic delegation attenuation, human-in-the-loop approval, and controlled execution kernel** designed for autonomous multi-agent applications in high-risk domains (such as automated fund disbursements, core infrastructure operations, and governed data flows).
 
-In multi-agent systems, large language models (LLMs) perform natural language understanding and task planning. However, **models must never serve as the root of security authorization**. AbloEx physically decouples planning from authorization: agents may propose action arguments, but whether an action is permitted, what budget limits apply, and whether qualified human sign-off is mandatory are strictly decided by the deterministic AbloEx zero-trust kernel.
+In multi-agent systems, large language models (LLMs) perform natural language understanding and task planning. However, **models must never serve as the root of security authorization**. Airlok physically decouples planning from authorization: agents may propose action arguments, but whether an action is permitted, what budget limits apply, and whether qualified human sign-off is mandatory are strictly decided by the deterministic Airlok zero-trust kernel.
 
 ```mermaid
 flowchart TD
@@ -25,7 +27,7 @@ flowchart TD
         A4["Orchestration Adapters (LangGraph / Google ADK)"]
     end
 
-    subgraph Governance["2. AbloEx Core Governance Kernel"]
+    subgraph Governance["2. Airlok Core Governance Kernel"]
         B1["Identity Resolution & Principal Binding"]
         B2["Policy Decision Engine (ConfiguredPolicy ABAC/RBAC)"]
         B3["Monotonic Delegation Attenuation Engine"]
@@ -64,11 +66,11 @@ flowchart TD
 
 ### 1.1 Multi-Agent Lifecycle & Physical Three-Plane Separation Architecture
 
-In enterprise deployments, multi-agent pipelines collaborate dynamically (lead planning, task decomposition, tool calls, and result aggregation). The fundamental architectural shift introduced by AbloEx is the **physical separation of Business Planning, Authoritative Control, and Governed Execution**:
+In enterprise deployments, multi-agent pipelines collaborate dynamically (lead planning, task decomposition, tool calls, and result aggregation). The fundamental architectural shift introduced by Airlok is the **physical separation of Business Planning, Authoritative Control, and Governed Execution**:
 
 #### Architecture Pattern 1: Traditional Multi-Agent Workflow (Conflated Business & Data Planes, No Control Plane)
 
-In traditional multi-agent systems without AbloEx, agents handle high-level task planning while directly holding production credentials to mutate backend databases and APIs. Because business planning and data execution are conflated in the same process, a single prompt injection compromises the entire enterprise:
+In traditional multi-agent systems without Airlok, agents handle high-level task planning while directly holding production credentials to mutate backend databases and APIs. Because business planning and data execution are conflated in the same process, a single prompt injection compromises the entire enterprise:
 
 ```mermaid
 flowchart TD
@@ -98,9 +100,9 @@ flowchart TD
 
 ---
 
-#### Architecture Pattern 2: AbloEx Governed Architecture: Three Planes and Lifecycle Interception Flow
+#### Architecture Pattern 2: Airlok Governed Architecture: Three Planes and Lifecycle Interception Flow
 
-With AbloEx, organizations enforce three clear operational boundaries: the **Enterprise Multi-Agent System**, the **Newly Deployed AbloEx Control Plane**, and the **Governed Execution & Isolation Sandbox Plane (MicroVM / Docker Hardware Isolation)**. Through distinct node geometries (rounded rectangles for agents, standard rectangles for kernel modules, double borders for connectors and sandboxes, and cylinders for databases) and styled arrows, the diagram concisely depicts how AbloEx intervenes across every critical step:
+With Airlok, organizations enforce three clear operational boundaries: the **Enterprise Multi-Agent System**, the **Newly Deployed Airlok Control Plane**, and the **Governed Execution & Isolation Sandbox Plane (MicroVM / Docker Hardware Isolation)**. Through distinct node geometries (rounded rectangles for agents, standard rectangles for kernel modules, double borders for connectors and sandboxes, and cylinders for databases) and styled arrows, the diagram concisely depicts how Airlok intervenes across every critical step:
 
 ```mermaid
 flowchart TD
@@ -123,8 +125,8 @@ flowchart TD
         SubAgent2 -->|"Propose tool action"| MCP
     end
 
-    %% Big Box 2: Newly Deployed AbloEx Control Plane
-    subgraph AbloExPlane["[Newly Deployed AbloEx Control Plane] (Authoritative Security Kernel)"]
+    %% Big Box 2: Newly Deployed Airlok Control Plane
+    subgraph AirlokPlane["[Newly Deployed Airlok Control Plane] (Authoritative Security Kernel)"]
         direction TB
         G1["1. Principal Identity & Scope Admission"]
         G2["2. Monotonic Attenuation (Grant)"]
@@ -159,7 +161,7 @@ flowchart TD
     SubAgent1 -->|"Report analytics"| LeadAgent
     LeadAgent -->|"Deliver response"| User
 
-    %% AbloEx Non-Invasive Interventions (Dashed Arrows)
+    %% Airlok Non-Invasive Interventions (Dashed Arrows)
     LeadAgent -.->|"Intervention 1: Register Principal"| G1
     SubAgent2 -.->|"Intervention 2: Verify monotonic Grant"| G2
     MCP -.->|"Intervention 3: Transparent ActionSpec redirect"| G3
@@ -181,22 +183,22 @@ flowchart TD
 
     %% Boundary styles
     style BizPlane fill:none,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5;
-    style AbloExPlane fill:none,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5;
+    style AirlokPlane fill:none,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5;
     style DataPlane fill:none,stroke:#ea580c,stroke-width:2px,stroke-dasharray: 5 5;
 ```
 
 > **Node Geometry & Arrow Semantics**:
 > - **Node Shape Distinction**:
->   - **Three Large Dashed Boxes**: Blue dashed boundary enclosing enterprise multi-agent workflows; Green dashed boundary enclosing the AbloEx zero-trust control plane; Orange dashed boundary enclosing governed connectors and isolation sandboxes.
+>   - **Three Large Dashed Boxes**: Blue dashed boundary enclosing enterprise multi-agent workflows; Green dashed boundary enclosing the Airlok zero-trust control plane; Orange dashed boundary enclosing governed connectors and isolation sandboxes.
 >   - **Rounded Rectangles `( ... )`**: Cognitive agents (reasoning only; zero production credentials).
->   - **Standard Rectangles `[ ... ]`**: Authoritative AbloEx kernel governance checkpoints and audit engines.
+>   - **Standard Rectangles `[ ... ]`**: Authoritative Airlok kernel governance checkpoints and audit engines.
 >   - **Double-Bordered Boxes `[[ ... ]]`**: Governed business connector (isolated key vault) and **Execution Sandbox (MicroVM / Docker hardware isolation environment)**.
 >   - **Diamonds `{ ... }`**: Policy rule decision gates (direct dispatch vs human review) and invocation routing.
 >   - **Cylinders `[( ... )]`**: Enterprise core databases and banking/cloud backends, as well as the **tamper-proof audit store (SHA-256 Merkle / WORM storage)**.
 >   - **Pill Shapes `([ ... ])`**: External systems and human actors (enterprise users, human compliance reviewers, MCP tool protocol layers, and external enterprise SIEM / SOC platforms).
 > - **Arrow Style Distinction**:
 >   - **Thin Solid Arrows (`──>`)**: Native business dataflow (natural language reasoning, sub-agent decomposition, and final response delivery).
->   - **Dashed Arrows (`┈┈>`)**: AbloEx non-invasive interception layer (transparent MCP redirection, Principal registration, safe result delivery, and asynchronous SIEM log streaming).
+>   - **Dashed Arrows (`┈┈>`)**: Airlok non-invasive interception layer (transparent MCP redirection, Principal registration, safe result delivery, and asynchronous SIEM log streaming).
 >   - **Thick Double Arrows (`══>`)**: Authoritative control plane enforcement, production/sandbox execution, and atomic in-transaction audit chaining (state machine transitions, human compliance sign-off, and permit-authorized execution).
 
 #### Key Security Intervention Checkpoints:
@@ -215,7 +217,7 @@ flowchart TD
 
 ### 2.1 The Immutable Principal Tuple
 
-In AbloEx, an agent is neither a loose session identifier nor a shared service token. Instead, it is treated as a **first-class entity bound cryptographically and verified against an immutable policy snapshot**.
+In Airlok, an agent is neither a loose session identifier nor a shared service token. Instead, it is treated as a **first-class entity bound cryptographically and verified against an immutable policy snapshot**.
 
 Every task creation, delegation, action proposal, and execution consumption must present an authoritative `Principal`:
 
@@ -245,7 +247,7 @@ Identities are loaded at startup from an immutable configuration snapshot and st
 
 ## 3. Five-Tier Privilege Hierarchy
 
-AbloEx enforces a 5-tier privilege hierarchy from physical workload profile down to invocation budgets. Permissions can only narrow monotonically at each tier:
+Airlok enforces a 5-tier privilege hierarchy from physical workload profile down to invocation budgets. Permissions can only narrow monotonically at each tier:
 
 ```mermaid
 flowchart TD
@@ -297,7 +299,7 @@ $$\text{EffectivePermissions} = \text{RoleBindings}(P) \cap \text{WorkloadCeilin
 
 ## 4. Defense Against Advanced AI Agent Attack Vectors
 
-In hot-wallet disbursements, large-scale financial transfers, and privileged DevOps operations, attackers attempt sophisticated exploitation chains. AbloEx provides five purpose-built defenses:
+In hot-wallet disbursements, large-scale financial transfers, and privileged DevOps operations, attackers attempt sophisticated exploitation chains. Airlok provides five purpose-built defenses:
 
 ```mermaid
 flowchart TD
@@ -309,7 +311,7 @@ flowchart TD
         M5["Vector 5: Stale Permit Replay<br/>Interception and replay of previously approved execution permits"]
     end
 
-    subgraph Defenses["AbloEx Purpose-Built Defenses"]
+    subgraph Defenses["Airlok Purpose-Built Defenses"]
         D1["Defense 1: Ancestral Cumulative Budget Lock (max_units)<br/>Lifecycle-wide consumption cap; excess triggers BUDGET_EXCEEDED"]
         D2["Defense 2: Strict Row-Level Transaction Serialization<br/>Atomic budget deduction across ancestors blocks concurrent race"]
         D3["Defense 3: Cryptographic Project Boundaries + Redaction<br/>Cross-zone proposals rejected; keys wiped to [REDACTED]"]
@@ -328,10 +330,10 @@ flowchart TD
 
 1. **Defense 1: Ancestral Cumulative Budget Lock (`max_units` and `max_calls`)**
    - Naive guardrails evaluate risk only on individual transactions. Attackers bypass this by issuing thousands of micro-transactions under the human-review threshold (e.g., 5,000 withdrawals of 1.99 BTC).
-   - AbloEx grants govern **the cumulative budget across the entire task lifecycle**. Sub-agents share their parent's budget quota. The moment cumulative usage reaches the ceiling, the kernel halts execution with `BUDGET_EXCEEDED`.
+   - Airlok grants govern **the cumulative budget across the entire task lifecycle**. Sub-agents share their parent's budget quota. The moment cumulative usage reaches the ceiling, the kernel halts execution with `BUDGET_EXCEEDED`.
 2. **Defense 2: In-Transaction Atomicity (Anti-TOCTOU)**
    - Systems that execute "query sum -> check -> insert" asynchronously suffer from time-of-check to time-of-use (TOCTOU) race conditions when concurrent requests hit simultaneously.
-   - AbloEx dispatches operations within strict, serialized database transactions. Ancestor budgets are locked and updated atomically, preventing concurrent balance drain.
+   - Airlok dispatches operations within strict, serialized database transactions. Ancestor budgets are locked and updated atomically, preventing concurrent balance drain.
 3. **Defense 3: Cryptographic Boundaries and Recursive Redaction**
    - Developer workstation agents in `office-dev` are strictly isolated from `core-settlement`. Cross-project action proposals fail immediately with `POLICY_DENIED`.
    - Before any tool output leaves the execution sandbox, `safe_result` recursively scrubs responses, replacing raw private keys, seed phrases, and secrets with `[REDACTED]`.
@@ -384,7 +386,7 @@ stateDiagram-v2
 
 In dynamic agent workflows, agents frequently generate and execute untrusted Python code, shell scripts, or parsing routines (e.g. data analysis, patch verification, web data processing). Executing arbitrary code directly in the agent host process or shared Pod container exposes host environment variables (cloud credentials, Kubernetes SA tokens) and risks kernel 0-day container escapes.
 
-AbloEx enforces a **dual-track governed execution boundary**:
+Airlok enforces a **dual-track governed execution boundary**:
 - **Structured Business APIs and Asset Transfers**: Dispatched through **Governed Connectors**; agents retain zero secrets in memory.
 - **Dynamic Code and Shell Execution (`sandbox.exec` / `sandbox.microvm`)**: Mandatory redirection to **Governed Isolation Sandboxes**.
 
@@ -395,7 +397,7 @@ AbloEx enforces a **dual-track governed execution boundary**:
 - **Resource Limits and Watchdog Circuit Breakers**: Strictly bounds memory, CPU cores, and execution timeouts (`timeout_seconds`), preventing infinite loops and compute denial-of-service.
 
 #### 2. Hardware-Level MicroVM Isolation (MicroVM Runner: `sandbox.microvm`)
-For multi-tenant cloud environments or mission-critical workloads, AbloEx qualifies OCI runtimes including Kata Containers (QEMU / Cloud-Hypervisor / Firecracker) and gVisor (`runsc`):
+For multi-tenant cloud environments or mission-critical workloads, Airlok qualifies OCI runtimes including Kata Containers (QEMU / Cloud-Hypervisor / Firecracker) and gVisor (`runsc`):
 - **Hardware-Assisted Virtualization (VT-x / AMD-V)**: Allocates a dedicated guest kernel per sandbox instance.
 - **Kernel-Level Escape Immunity**: Even if malicious code compromises the sandbox Linux kernel, it cannot breach the hypervisor barrier to access the host physical kernel.
 - **Operator Attestation (`RuntimeQualification`)**: Cryptographically binds daemon configurations, SHA-256 runtime digests, and expiration timestamps, preventing unauthorized runtime downgrade.
@@ -432,7 +434,7 @@ flowchart TD
     subgraph PatternA["Pattern A: Same-Pod Sidecar (Local Proxy)"]
         subgraph PodA["Agent Pod (Shared Network Namespace)"]
             AgentA["Agent Container"]
-            SidecarA["AbloEx Sidecar (Local Interceptor)"]
+            SidecarA["Airlok Sidecar (Local Interceptor)"]
             AgentA -->|127.0.0.1 / UDS Low Latency| SidecarA
         end
     end
@@ -442,7 +444,7 @@ flowchart TD
             AgentB["Agent Pods (Python / Go / Node.js)"]
         end
         subgraph SecNS["Restricted Security Namespace"]
-            GatewayB["AbloEx Gateway Cluster (Deployment + HPA)"]
+            GatewayB["Airlok Gateway Cluster (Deployment + HPA)"]
             VaultB["KMS / HashiCorp Vault (Protected Signing Key)"]
             GatewayB --- VaultB
         end
@@ -455,7 +457,7 @@ flowchart TD
         end
         subgraph SecurePool["Tainted Secure Node Pool"]
             RunnerC["Hardware Virtualization Sandbox (Kata / MicroVM)"]
-            CtrlC["AbloEx Execution Controller"]
+            CtrlC["Airlok Execution Controller"]
             CtrlC --> RunnerC
         end
         AgentC -->|Cross-Node Remote Invocation| CtrlC
@@ -486,12 +488,12 @@ flowchart TD
 
 ## 8. Security Boundaries and Non-Goals
 
-To maintain objective threat modeling, AbloEx establishes clear security boundaries:
+To maintain objective threat modeling, Airlok establishes clear security boundaries:
 
 1. **Same-Process Trust Assumptions**:
    - When using the Python SDK in a single-process application, the host process is assumed to be trusted. If malicious code achieves arbitrary memory manipulation within the host, it can bypass in-process wrappers. High-assurance environments must run agents in isolated containers behind an independent gateway.
 2. **Backend Credential Isolation**:
-   - Downstream enterprise resources (databases, third-party payment providers) must be configured to accept requests exclusively from the AbloEx gateway. Agents must not retain direct credentials to downstream systems.
+   - Downstream enterprise resources (databases, third-party payment providers) must be configured to accept requests exclusively from the Airlok gateway. Agents must not retain direct credentials to downstream systems.
 3. **Defense-in-Depth for Content Inspection**:
    - Local rule guards and remote services (e.g., Google Model Armor) provide probabilistic safety filtering. Complete security relies on the combination of strict identity boundaries, immutable budgets, and mandatory human authorization.
 4. **Administrative Audit Protections**:

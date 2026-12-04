@@ -18,7 +18,7 @@ python -m pip check
 python -m build
 ```
 
-根目录 README 的核心安装即可运行离线示例。缺少可选依赖时，相应适配器测试会跳过；上方安装命令启用适配器覆盖，但仍不会调用真实 Model Armor 或 IdP。测试本地签发 JWT，调用真实 ADK/OTel SDK，但不发送模型请求。示例应保留在 src/abloex 之外，不进入 wheel。
+根目录 README 的核心安装即可运行离线示例。缺少可选依赖时，相应适配器测试会跳过；上方安装命令启用适配器覆盖，但仍不会调用真实 Model Armor 或 IdP。测试本地签发 JWT，调用真实 ADK/OTel SDK，但不发送模型请求。示例应保留在 src/airlok 之外，不进入 wheel。
 
 ## 可选集成测试
 
@@ -26,9 +26,9 @@ python -m build
 
 | 变量 | 启用范围 | 资源行为 |
 | --- | --- | --- |
-| ABLOEX_TEST_IMAGE | 真实 Docker 执行器测试 | 已审查并在本地可用的 SHA-256 固定摘要镜像；只创建/删除测试自己的容器 |
-| ABLOEX_K8S_CONTEXT | 本地 Kubernetes 网络验收 | 同时需要固定镜像与 kubectl；创建/删除带唯一标签的命名空间，仅支持本地集群 |
-| ABLOEX_TEST_POSTGRES_DSN | PostgreSQL 并发测试 | 专用临时数据库；创建/删除唯一 abloex_test_* schema |
+| AIRLOK_TEST_IMAGE | 真实 Docker 执行器测试 | 已审查并在本地可用的 SHA-256 固定摘要镜像；只创建/删除测试自己的容器 |
+| AIRLOK_K8S_CONTEXT | 本地 Kubernetes 网络验收 | 同时需要固定镜像与 kubectl；创建/删除带唯一标签的命名空间，仅支持本地集群 |
+| AIRLOK_TEST_POSTGRES_DSN | PostgreSQL 并发测试 | 专用临时数据库；创建/删除唯一 airlok_test_* schema |
 
 PostgreSQL 单独运行 `python -m unittest tests.test_postgres -v`。测试账户需允许创建/删除测试 schema，不能指向生产数据库，不要把凭据写入源码或提交。
 
@@ -44,6 +44,6 @@ MicroVM 测试使用 mock 验证验收契约，不证明真实 Kata 硬件隔离
 
 ## 首次提交 GitHub 前
 
-执行上述检查，并审阅待提交文件。排除 .venv、.abloex_data、.docs、IDE 设置、生成的模拟目录、数据库、密钥、.env、日志和构建产物。.gitignore 已覆盖这些路径，但无法取消其他历史仓库中已经跟踪的文件；仍需检查暂存 diff 是否有凭据或个人信息。
+执行上述检查，并审阅待提交文件。排除 .venv、.airlok_data、.docs、IDE 设置、生成的模拟目录、数据库、密钥、.env、日志和构建产物。.gitignore 已覆盖这些路径，但无法取消其他历史仓库中已经跟踪的文件；仍需检查暂存 diff 是否有凭据或个人信息。
 
-Wheel 应只包含 abloex 与发行元数据，包括完整 Apache-2.0 许可和 NOTICE。运行示例需要仓库 checkout。本文不会创建远程地址、tag、commit 或发布版本。
+Wheel 应只包含 airlok 与发行元数据，包括完整 Apache-2.0 许可和 NOTICE。运行示例需要仓库 checkout。本文不会创建远程地址、tag、commit 或发布版本。

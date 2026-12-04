@@ -5,13 +5,13 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from abloex import AbloEx, Permission, Policy, Principal, Rule, SecurityError
-from abloex.connectors import ExecutionContext
-from abloex.models import NoEffectError, digest
-from abloex.permits import PermitSigner
-from abloex.runners.docker import DockerRunner
-from abloex.runners.microvm import MicroVMRunner, RuntimeQualification, detect_microvm_runtimes
-from abloex.store import Store
+from airlok import Airlok, Permission, Policy, Principal, Rule, SecurityError
+from airlok.connectors import ExecutionContext
+from airlok.models import NoEffectError, digest
+from airlok.permits import PermitSigner
+from airlok.runners.docker import DockerRunner
+from airlok.runners.microvm import MicroVMRunner, RuntimeQualification, detect_microvm_runtimes
+from airlok.store import Store
 
 IMAGE = "example.invalid/microvm-runtime@sha256:" + "b" * 64
 
@@ -33,7 +33,7 @@ class MicroVMContractTests(unittest.TestCase):
                 runtime=runtime, executable="docker", qualification=qualification, clock=lambda: 100
             )
             with patch(
-                "abloex.runners.microvm.subprocess.run",
+                "airlok.runners.microvm.subprocess.run",
                 return_value=SimpleNamespace(stdout=json.dumps(info)),
             ):
                 if runtime == "runsc":
@@ -43,7 +43,7 @@ class MicroVMContractTests(unittest.TestCase):
                     self.assertIn("hypervisor_isolation", runner.capabilities)
                 info["ID"] = "another-daemon"
                 with patch(
-                    "abloex.runners.microvm.subprocess.run",
+                    "airlok.runners.microvm.subprocess.run",
                     return_value=SimpleNamespace(stdout=json.dumps(info)),
                 ):
                     self.assertEqual(frozenset(), runner.capabilities)
@@ -55,7 +55,7 @@ class MicroVMContractTests(unittest.TestCase):
         runner = MicroVMRunner(
             runtime="kata", executable="docker", qualification=qualification, clock=lambda: 11
         )
-        with patch("abloex.runners.microvm.subprocess.Popen") as popen:
+        with patch("airlok.runners.microvm.subprocess.Popen") as popen:
             with self.assertRaisesRegex(NoEffectError, "RUNTIME_NOT_QUALIFIED"):
                 runner.execute(
                     ExecutionContext("t", "p", "t", "a", "o", "image:" + IMAGE, None), self.args()
@@ -64,7 +64,7 @@ class MicroVMContractTests(unittest.TestCase):
 
     def test_command_generation_with_microvm_runtime(self):
         runner = MicroVMRunner(runtime="kata-qemu", executable="docker")
-        cmd = runner.command(self.args(), "abloex-vm-test")
+        cmd = runner.command(self.args(), "airlok-vm-test")
         self.assertIn("--runtime=kata-qemu", cmd)
         self.assertIn("--network=none", cmd)
         self.assertIn("--read-only", cmd)
@@ -74,7 +74,7 @@ class MicroVMContractTests(unittest.TestCase):
     def test_guest_root_command_generation(self):
         runner = MicroVMRunner(runtime="kata-qemu", executable="docker", allow_guest_root=True)
         args = {**self.args(), "as_root": True}
-        cmd = runner.command(args, "abloex-vm-root-test")
+        cmd = runner.command(args, "airlok-vm-root-test")
         self.assertIn("--runtime=kata-qemu", cmd)
         self.assertIn("--user=0:0", cmd)
         self.assertIn("--security-opt=no-new-privileges:true", cmd)
@@ -86,8 +86,8 @@ class MicroVMContractTests(unittest.TestCase):
 
     def test_missing_runtime_fails_without_host_execution(self):
         with (
-            patch("abloex.runners.microvm.shutil.which", return_value=None),
-            patch("abloex.runners.microvm.subprocess.Popen") as popen,
+            patch("airlok.runners.microvm.shutil.which", return_value=None),
+            patch("airlok.runners.microvm.subprocess.Popen") as popen,
         ):
             runner = MicroVMRunner()
             self.assertEqual(frozenset(), runner.capabilities)
@@ -115,7 +115,7 @@ class MicroVMContractTests(unittest.TestCase):
             signer = PermitSigner.load_or_create(path / "signing.key")
 
             # With standard DockerRunner: CAPABILITY_UNAVAILABLE
-            service_docker = AbloEx(store, policy, signer, [docker_runner])
+            service_docker = Airlok(store, policy, signer, [docker_runner])
             owner = Principal("t", "alice", "cli")
             task = service_docker.create_task(
                 owner, "default", "HW VM test", [Permission("sandbox.exec", resource)]
@@ -133,7 +133,7 @@ class MicroVMContractTests(unittest.TestCase):
             self.assertEqual("CAPABILITY_UNAVAILABLE", err.exception.code)
 
             # Merely naming a MicroVM runtime is not qualification.
-            service_vm = AbloEx(store, policy, signer, [microvm_runner])
+            service_vm = Airlok(store, policy, signer, [microvm_runner])
             with self.assertRaisesRegex(SecurityError, "CAPABILITY_UNAVAILABLE"):
                 service_vm.propose(
                     owner,
@@ -147,7 +147,7 @@ class MicroVMContractTests(unittest.TestCase):
 
     def test_detect_microvm_runtimes_function(self):
         with patch(
-            "abloex.runners.microvm.shutil.which",
+            "airlok.runners.microvm.shutil.which",
             side_effect=lambda x: f"/usr/bin/{x}" if x in ("kata-runtime", "runsc") else None,
         ):
             detected = detect_microvm_runtimes(docker_executable=None)

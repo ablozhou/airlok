@@ -122,9 +122,9 @@ class CedarRuleEvaluator:
         principal_id = context.principal.get("subject_id", "")
         resource_id = context.resource.get("id", "")
         request = {
-            "principal": f'AbloEx::Principal::"{principal_id}"',
-            "action": f'AbloEx::Action::"{context.action}"',
-            "resource": f'AbloEx::Resource::"{resource_id}"',
+            "principal": f'Airlok::Principal::"{principal_id}"',
+            "action": f'Airlok::Action::"{context.action}"',
+            "resource": f'Airlok::Resource::"{resource_id}"',
             "context": {
                 "args": context.arguments,
                 "units": context.units,
@@ -139,12 +139,12 @@ class CedarRuleEvaluator:
         }
         entities = [
             {
-                "uid": {"type": "AbloEx::Principal", "id": principal_id},
+                "uid": {"type": "Airlok::Principal", "id": principal_id},
                 "attrs": dict(context.principal),
                 "parents": [],
             },
             {
-                "uid": {"type": "AbloEx::Resource", "id": resource_id},
+                "uid": {"type": "Airlok::Resource", "id": resource_id},
                 "attrs": dict(context.resource.get("attributes", {})),
                 "parents": [],
             },
@@ -199,10 +199,10 @@ class RegorusRuleEvaluator:
                 query = condition
             else:
                 wrapped = (
-                    f"package abloex.rule\ndefault allow := false\nallow if {{ {condition} }}\n"
+                    f"package airlok.rule\ndefault allow := false\nallow if {{ {condition} }}\n"
                 )
                 engine.add_policy(f"{rule_id}.rego", wrapped)
-                query = "data.abloex.rule.allow"
+                query = "data.airlok.rule.allow"
             engine.set_input(context.to_dict())
             result = engine.eval_query(query)
             if isinstance(result, bool):

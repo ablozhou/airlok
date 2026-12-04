@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "abloex"
+name = "airlok"
 version = "0.5.0"
 description = "Authorization, delegation and controlled execution for multi-agent applications"
 readme = "README.md"
@@ -27,11 +27,11 @@ cedar = ["cedarpy>=0.1,<1"]
 rego = ["regorus>=0.2,<1"]
 
 [project.scripts]
-abloex = "abloex.cli:main"
+airlok = "airlok.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["abloex*"]
+include = ["airlok*"]
 namespaces = false
 
 [tool.ruff]

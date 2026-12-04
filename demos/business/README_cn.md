@@ -74,7 +74,7 @@ Alice 提出退款需求
 
 在这个假设设计下，提示词无法形成强制约束：Reader 可能调用退款接口；Executor 可能改目标或金额；“Bob 已同意”的文本可能被误当成审批；网络重试可能重复产生副作用；事后难以区分具体执行身份。
 
-这不是说所有未接入 AbloEx 的系统必然有这些问题。已有应用也可以自行正确实现相同控制；下面展示的是 AbloEx 如何将这些控制集中提供。仓库未提供一个可运行的不安全支付系统，接入前流程仅用于对比。
+这不是说所有未接入 Airlok 的系统必然有这些问题。已有应用也可以自行正确实现相同控制；下面展示的是 Airlok 如何将这些控制集中提供。仓库未提供一个可运行的不安全支付系统，接入前流程仅用于对比。
 
 ## 5. 接入后，框架在哪里介入
 
@@ -83,7 +83,7 @@ sequenceDiagram
     participant A as Alice / 可信宿主
     participant R as Reader Agent
     participant E as Executor Agent
-    participant F as AbloEx
+    participant F as Airlok
     participant B as Bob / 财务
     participant O as 模拟订单连接器
     A->>F: 创建限额任务，分别委托读取和退款
@@ -146,15 +146,15 @@ sequenceDiagram
 在仓库根目录完成安装后运行。Windows PowerShell：
 
 ```powershell
-.\.venv\Scripts\python.exe -m abloex policy validate config/enterprise.toml
-.\.venv\Scripts\python.exe -m demos.business --config config/enterprise.toml --state-dir .abloex_data/shop-demo --interactive
+.\.venv\Scripts\python.exe -m airlok policy validate config/enterprise.toml
+.\.venv\Scripts\python.exe -m demos.business --config config/enterprise.toml --state-dir .airlok_data/shop-demo --interactive
 ```
 
 macOS/Linux：
 
 ```bash
-./.venv/bin/python -m abloex policy validate config/enterprise.toml
-./.venv/bin/python -m demos.business --config config/enterprise.toml --state-dir .abloex_data/shop-demo --interactive
+./.venv/bin/python -m airlok policy validate config/enterprise.toml
+./.venv/bin/python -m demos.business --config config/enterprise.toml --state-dir .airlok_data/shop-demo --interactive
 ```
 
 看到动作参数和摘要后输入 y 表示以 Bob 身份模拟批准，n 表示拒绝。**CLI 的同一个操作者在本地演示中扮演多个身份，不是独立的财务登录系统。** 不加 `--interactive` 时程序自动模拟 Bob 批准。真正独立的人类审批需接入相应认证和审批界面。
@@ -175,7 +175,7 @@ macOS/Linux：
 进一步观察权限场景（将 python 替换为你的虚拟环境路径）：
 
 ```sh
-python -m abloex policy explain config/enterprise.toml --request config/refund-request.toml
+python -m airlok policy explain config/enterprise.toml --request config/refund-request.toml
 python -m unittest tests.test_configuration -v
 python -m unittest tests.test_core.CoreTests.test_resource_version_conflict_has_no_effect tests.test_core.CoreTests.test_shared_business_unit_budget -v
 ```
@@ -201,4 +201,4 @@ Agent 应只能访问受控入口，不应继续持有可直接访问订单系�
 
 配置变更要经过校验并让服务加载新快照才生效，没有自动热加载。撤销阻止后续分发，不撤回已经完成的退款；不确定外部结果需要对账，不能盲目重试。
 
-代码入口：[编排与角色解析](app.py) · [业务连接器](connectors.py) · [企业配置](../../config/enterprise.toml) · [框架生命周期](../../src/abloex/service.py) · [配置授权实现](../../src/abloex/configuration.py)。
+代码入口：[编排与角色解析](app.py) · [业务连接器](connectors.py) · [企业配置](../../config/enterprise.toml) · [框架生命周期](../../src/airlok/service.py) · [配置授权实现](../../src/airlok/configuration.py)。

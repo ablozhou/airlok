@@ -3,14 +3,14 @@ import json
 from pathlib import Path
 import tempfile
 
-from abloex import Permission, SecurityError
-from abloex.adapters.tools import GovernedTool
-from abloex.audit_export import AuditExporter, create_checkpoint, verify_checkpoint
-from abloex.content import GuardPipeline, LocalRuleGuard
-from abloex.governance import DataExport, Destination
-from abloex.model_gateway import ModelGateway
-from abloex.observability import Plugin, PluginHost, SuspiciousActivityPlugin
-from abloex.policy_registry import PolicyRegistry
+from airlok import Permission, SecurityError
+from airlok.adapters.tools import GovernedTool
+from airlok.audit_export import AuditExporter, create_checkpoint, verify_checkpoint
+from airlok.content import GuardPipeline, LocalRuleGuard
+from airlok.governance import DataExport, Destination
+from airlok.model_gateway import ModelGateway
+from airlok.observability import Plugin, PluginHost, SuspiciousActivityPlugin
+from airlok.policy_registry import PolicyRegistry
 from demos.business.app import create_demo_service
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -162,7 +162,7 @@ def run(directory, plugins=()):
         "stale_permit": stale_reason,
         "audit_checkpoint": verified,
         "audit_export": exported,
-        "security_alerts": [e for e in capture.events if e["abloex.event"] == "SECURITY_ALERT"],
+        "security_alerts": [e for e in capture.events if e["airlok.event"] == "SECURITY_ALERT"],
     }
 
 
@@ -179,7 +179,7 @@ def main():
     providers = []
     plugins = []
     if args.otel:
-        from abloex.plugins.opentelemetry import OpenTelemetryPlugin
+        from airlok.plugins.opentelemetry import OpenTelemetryPlugin
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
         from opentelemetry.sdk._logs import LoggerProvider
@@ -199,7 +199,7 @@ def main():
             OpenTelemetryPlugin(tracer_provider=trace, logger_provider=logger, meter_provider=meter)
         ]
     try:
-        with tempfile.TemporaryDirectory(prefix="abloex-pipeline-") as directory:
+        with tempfile.TemporaryDirectory(prefix="airlok-pipeline-") as directory:
             print(json.dumps(run(directory, plugins), indent=2, ensure_ascii=False))
     finally:
         for provider in providers:

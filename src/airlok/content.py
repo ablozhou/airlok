@@ -70,7 +70,7 @@ class LocalRuleGuard:
         self._patterns = tuple(
             (identifier(name), re.compile(pattern)) for name, pattern in patterns
         )
-        self.version = digest({"rules": patterns, "redaction": "abloex-patterns-v1"})
+        self.version = digest({"rules": patterns, "redaction": "airlok-patterns-v1"})
 
     def inspect(self, text, context):
         fingerprint = digest(text)

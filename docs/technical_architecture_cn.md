@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="imgs/abloex.png" alt="AbloEx" width="96">
+  <img src="imgs/airlok.png" alt="Airlok" width="96">
 </p>
 
-# AbloEx 技术架构与安全规范
+# Airlok 技术架构与安全规范
 
 [English](technical_architecture.md) | [简体中文](technical_architecture_cn.md)
+
+[多 Agent 运行流程、授权中心组件与待完善的接入点](agent_workflow_cn.md)
 
 适用于当前仓库实现，说明已实现架构行为、安全数学契约与部署方责任。
 
@@ -12,9 +14,9 @@
 
 ## 1. 架构总览与核心设计哲学
 
-AbloEx 是面向多 Agent 协同与高危业务场景（如自动化财务出金、核心基础设施运维、受控数据处理）的**零信任授权、委托权限衰减、人机审批与受控执行内核**。
+Airlok 是面向多 Agent 协同与高危业务场景（如自动化财务出金、核心基础设施运维、受控数据处理）的**零信任授权、委托权限衰减、人机审批与受控执行内核**。
 
-在多 Agent 协同应用中，LLM 负责自然语言理解与动作规划，但**模型本身绝对不能成为安全决策的信任源**。AbloEx 将“规划思考”与“权限控制”实施物理剥离：Agent 可以提议动作参数，但谁有权执行、受何种配额限制、是否需要人工核准，完全由 AbloEx 零信任内核基于密码学与不可变策略做出裁决。
+在多 Agent 协同应用中，LLM 负责自然语言理解与动作规划，但**模型本身绝对不能成为安全决策的信任源**。Airlok 将“规划思考”与“权限控制”实施物理剥离：Agent 可以提议动作参数，但谁有权执行、受何种配额限制、是否需要人工核准，完全由 Airlok 零信任内核基于密码学与不可变策略做出裁决。
 
 ```mermaid
 flowchart TD
@@ -25,7 +27,7 @@ flowchart TD
         A4["编排框架 (LangGraph / Google ADK)"]
     end
 
-    subgraph 核心治理面["2. 核心治理面 (AbloEx Core Kernel)"]
+    subgraph 核心治理面["2. 核心治理面 (Airlok Core Kernel)"]
         B1["身份解析与绑定 (Principal Binding)"]
         B2["策略评估引擎 (ConfiguredPolicy ABAC/RBAC)"]
         B3["委托权限衰减校验 (Monotonic Attenuation)"]
@@ -64,11 +66,11 @@ flowchart TD
 
 ### 1.1 多 Agent 业务生命周期与三面物理隔离架构
 
-在企业真实场景中，多个 Agent 分工协作（主管规划、子任务派发、工具调用、结果汇报）。传统架构与 AbloEx 架构的核心差异在于**是否存在独立的、不可逾越的零信任控制面**：
+在企业真实场景中，多个 Agent 分工协作（主管规划、子任务派发、工具调用、结果汇报）。传统架构与 Airlok 架构的核心差异在于**是否存在独立的、不可逾越的零信任控制面**：
 
 #### 架构形态 1：传统多 Agent 协同（业务面与数据面混同，控制面缺失）
 
-在未引入 AbloEx 的传统架构中，Agent 既负责业务规划，又直接持有生产环境凭据读写底层系统。业务面与数据面完全混同，一旦遭遇 Prompt Injection 即全盘失守：
+在未引入 Airlok 的传统架构中，Agent 既负责业务规划，又直接持有生产环境凭据读写底层系统。业务面与数据面完全混同，一旦遭遇 Prompt Injection 即全盘失守：
 
 ```mermaid
 flowchart TD
@@ -98,9 +100,9 @@ flowchart TD
 
 ---
 
-#### 架构形态 2：AbloEx 赋能后的企业级架构：三大体系与各环节切面干涉图
+#### 架构形态 2：Airlok 赋能后的企业级架构：三大体系与各环节切面干涉图
 
-引入 AbloEx 后，系统形成三个清晰的边界：**企业现有的多 Agent 业务体系**、**新部署的 AbloEx 零信任控制面**，以及包含**受控连接器与执行沙盒（MicroVM / Docker 硬件隔离）的受控执行面**。通过不同框形（圆角框代表 Agent、矩形框代表安全模块、双边框代表连接器与执行沙盒、圆柱形代表生产系统）与不同箭头样式，直观呈现 AbloEx 在各环节的切面干涉：
+引入 Airlok 后，系统形成三个清晰的边界：**企业现有的多 Agent 业务体系**、**新部署的 Airlok 零信任控制面**，以及包含**受控连接器与执行沙盒（MicroVM / Docker 硬件隔离）的受控执行面**。通过不同框形（圆角框代表 Agent、矩形框代表安全模块、双边框代表连接器与执行沙盒、圆柱形代表生产系统）与不同箭头样式，直观呈现 Airlok 在各环节的切面干涉：
 
 ```mermaid
 flowchart TD
@@ -123,8 +125,8 @@ flowchart TD
         SubAgent2 -->|"提出工具调用意图"| MCP
     end
 
-    %% 2. 大虚框 2：新部署的 AbloEx 零信任控制面
-    subgraph AbloExPlane["【新部署 AbloEx 零信任控制面】(权威安全裁决)"]
+    %% 2. 大虚框 2：新部署的 Airlok 零信任控制面
+    subgraph AirlokPlane["【新部署 Airlok 零信任控制面】(权威安全裁决)"]
         direction TB
         G1["1. 身份与项目作用域准入 (Principal)"]
         G2["2. 委托单调权限衰减 (Grant)"]
@@ -159,7 +161,7 @@ flowchart TD
     SubAgent1 -->|"汇报分析结论"| LeadAgent
     LeadAgent -->|"交付企业响应"| User
 
-    %% AbloEx 各环节非侵入干涉与切面拦截 (虚线)
+    %% Airlok 各环节非侵入干涉与切面拦截 (虚线)
     LeadAgent -.->|"干涉 1: 注册 Principal 与根任务"| G1
     SubAgent2 -.->|"干涉 2: 校验委托票据真子集"| G2
     MCP -.->|"干涉 3: 协议层透明重定向拦截 ActionSpec"| G3
@@ -181,22 +183,22 @@ flowchart TD
 
     %% 区域边界样式
     style BizPlane fill:none,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5;
-    style AbloExPlane fill:none,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5;
+    style AirlokPlane fill:none,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5;
     style DataPlane fill:none,stroke:#ea580c,stroke-width:2px,stroke-dasharray: 5 5;
 ```
 
 > **图框样式与箭头语义说明**：
 > - **框体形状区分**：
->   - **三大虚框**：蓝色大虚线框为企业已有业务体系，绿色大虚线框为新部署的 AbloEx 零信任控制面，橙色大虚线框为受控执行与隔离沙盒面。
+>   - **三大虚框**：蓝色大虚线框为企业已有业务体系，绿色大虚线框为新部署的 Airlok 零信任控制面，橙色大虚线框为受控执行与隔离沙盒面。
 >   - **倒角圆角框 `( ... )`**：业务 Agent 智能体（仅负责思考推理，零生产凭据）。
->   - **直角矩形框 `[ ... ]`**：AbloEx 内核确定性治理模块与审计引擎。
+>   - **直角矩形框 `[ ... ]`**：Airlok 内核确定性治理模块与审计引擎。
 >   - **双边框 `[[ ... ]]`**：受控业务连接器（真实私钥受控驻留点）与**受控隔离沙盒（MicroVM / Docker 硬件级物理隔离环境）**。
 >   - **菱形框 `{ ... }`**：策略规则判定点（免审放行 vs 人机审批）与调用类型路由。
 >   - **圆柱形 `[( ... )]`**：企业核心底层生产数据库，以及**不可篡改审计链存证库（SHA-256 Merkle / WORM 存储）**。
 >   - **药丸框 `([ ... ])`**：外部系统与参与者（业务用户、人类合规主管、MCP 协议网关、企业外部 SIEM / SOC 监控平台）。
 > - **箭头样式区分**：
 >   - **细实线 (`──>`)**：业务面原生数据流（User、LLM 与各类 Agent 之间的推理派发与响应交付）。
->   - **虚线 (`┈┈>`)**：AbloEx 非侵入切面代理（MCP 拦截提议、注册 Principal、回填脱敏安全结果，以及 SIEM 异步日志流）。
+>   - **虚线 (`┈┈>`)**：Airlok 非侵入切面代理（MCP 拦截提议、注册 Principal、回填脱敏安全结果，以及 SIEM 异步日志流）。
 >   - **粗实线 (`══>`)**：控制面强约束与生产/沙盒执行（状态机跃迁、人类审批签名、携带单次许可调用生产系统、在沙箱内隔离运行，以及事务内写入不可篡改审计链）。
 
 #### 关键安全干涉点说明：
@@ -215,7 +217,7 @@ flowchart TD
 
 ### 2.1 权威四元组身份凭证（Principal）
 
-在 AbloEx 中，Agent 既不是模糊的字符串会话标识，也不是共享运行环境凭据的黑盒机器人，而是在配置快照与密码学级别强绑定的第一公民（First-Class Entity）。
+在 Airlok 中，Agent 既不是模糊的字符串会话标识，也不是共享运行环境凭据的黑盒机器人，而是在配置快照与密码学级别强绑定的第一公民（First-Class Entity）。
 
 每一次任务发起、权限委托、动作提议和执行消费，必须出示不可变的权威主体对象 `Principal`：
 
@@ -245,7 +247,7 @@ $$\text{Principal.key} = \text{SHA-256}(\text{tenant\_id} \parallel \text{subjec
 
 ## 3. 五层纵深防御权限梯度（5-Tier Privilege Hierarchy）
 
-AbloEx 对 Agent 的工具调用实施从物理形态到单次调用的 5 层收敛控制，权限在每一层只能单调收窄，绝对不可向外突破：
+Airlok 对 Agent 的工具调用实施从物理形态到单次调用的 5 层收敛控制，权限在每一层只能单调收窄，绝对不可向外突破：
 
 ```mermaid
 flowchart TD
@@ -297,7 +299,7 @@ $$\text{EffectivePermissions} = \text{RoleBindings}(P) \cap \text{WorkloadCeilin
 
 ## 4. 针对高级攻击链的五重封杀机制
 
-在热钱包、大额转账与高权限生产环境中，攻击者会利用各种漏洞试图绕过安全策略。AbloEx 内置了专门针对高危攻击链的硬核防线：
+在热钱包、大额转账与高权限生产环境中，攻击者会利用各种漏洞试图绕过安全策略。Airlok 内置了专门针对高危攻击链的硬核防线：
 
 ```mermaid
 flowchart TD
@@ -309,7 +311,7 @@ flowchart TD
         M5["手法 5：凭据回放与重放攻击 (Permit Replay)<br/>截获已核准的放行凭证进行二次提款"]
     end
 
-    subgraph AbloEx五重封杀防线["AbloEx 五重核心封杀机制"]
+    subgraph Airlok五重封杀防线["Airlok 五重核心封杀机制"]
         D1["防线 1：全祖先累计预算原子锁 (max_units)<br/>锁定任务生命周期累计消耗总额，超额即 BUDGET_EXCEEDED"]
         D2["防线 2：数据库强一致性行级锁<br/>同一事务内排队原子扣减，并发请求穿透失败"]
         D3["防线 3：项目隔离 + 递归脱敏 (safe_result)<br/>跨域判定 POLICY_DENIED，私钥强制置换 [REDACTED]"]
@@ -328,10 +330,10 @@ flowchart TD
 
 1. **防线 1：全祖先累计预算原子锁（`max_units` 与 `max_calls`）**
    - 传统风控往往只检查“单笔金额是否大于阈值”，黑客通过高频小额转账（蚂蚁搬家攻击）可在数分钟内排空资金池。
-   - AbloEx 的 Grant 机制约束的是**整棵委托子树生命周期内的累计总配额**。根任务限定总额度后，所有派生子 Agent 的消耗均实时累加到父级，一旦累计额度超限立即抛出 `BUDGET_EXCEEDED` 阻断。
+   - Airlok 的 Grant 机制约束的是**整棵委托子树生命周期内的累计总配额**。根任务限定总额度后，所有派生子 Agent 的消耗均实时累加到父级，一旦累计额度超限立即抛出 `BUDGET_EXCEEDED` 阻断。
 2. **防线 2：数据库强一致性事务锁（Anti-TOCTOU）**
    - 传统系统采用“先查询当前累计总额、再比对限额、最后执行插入”，在瞬时并发下存在读写时差漏洞。
-   - AbloEx 的 `service.dispatch()` 运行在严格排他的数据库行级事务中，在同一事务内完成整条委托链的配额校验与扣减，彻底阻断并发穿透。
+   - Airlok 的 `service.dispatch()` 运行在严格排他的数据库行级事务中，在同一事务内完成整条委托链的配额校验与扣减，彻底阻断并发穿透。
 3. **防线 3：密码学项目隔离与递归数据脱敏**
    - 开发者工作站绑定的主体仅拥有 `office-dev` 项目作用域，对属于 `core-settlement` 的热钱包签名机无权提议任何动作。
    - 即使连接器或工具调用返回了包含密钥或诊断日志的报文，`safe_result` 在报文离开沙箱前递归扫描并将全部私钥清洗为 `[REDACTED]`。
@@ -346,7 +348,7 @@ flowchart TD
 
 ## 5. 核心动作状态机与执行生命周期
 
-一个受 AbloEx 管控的工具调用遵循严格单向流转的状态机：
+一个受 Airlok 管控的工具调用遵循严格单向流转的状态机：
 
 ```mermaid
 stateDiagram-v2
@@ -384,7 +386,7 @@ stateDiagram-v2
 
 在许多复杂的 Agent 工作流中，智能体需要执行动态生成的 Python、Bash 或不可信分析脚本（例如数据分析、代码补丁验证、文本抓取解析）。如果直接在业务 Agent 宿主进程或共享 Pod 容器内运行，恶意提示词注入可诱导 Agent 读取环境变量（泄露云控制台凭据、K8s SA Token）甚至利用 Linux 内核 0day 实施容器逃逸。
 
-AbloEx 针对不可信代码执行建立了专门的**双轨受控执行边界**：
+Airlok 针对不可信代码执行建立了专门的**双轨受控执行边界**：
 - **结构化业务 API 与资产转账**：统一走**可信连接器（Connectors）**，Agent 内存零私钥驻留。
 - **动态代码与命令行执行（`sandbox.exec` / `sandbox.microvm`）**：强制重定向至**受控隔离沙盒**中运行。
 
@@ -395,7 +397,7 @@ AbloEx 针对不可信代码执行建立了专门的**双轨受控执行边界**
 - **物理配额硬限制与看门狗熔断**：严格约束容器 CPU、内存与执行超时（`timeout_seconds`），防止死循环消耗集群资源发起拒绝服务攻击。
 
 #### 2. 硬件级微虚拟机沙箱（MicroVM Runner: `sandbox.microvm`）
-针对多租户公有云或极高危金融环境，AbloEx 支持对接 Kata Containers（QEMU / Cloud-Hypervisor / Firecracker）与 gVisor（runsc）：
+针对多租户公有云或极高危金融环境，Airlok 支持对接 Kata Containers（QEMU / Cloud-Hypervisor / Firecracker）与 gVisor（runsc）：
 - **硬件虚拟化硬件级硬隔离**：利用 CPU 硬件辅助虚拟化（Intel VT-x / AMD-V），为每个沙箱实例分配专属独立的微内核 Guest OS（Guest Kernel）。
 - **彻底杜绝内核级容器逃逸**：即使执行的恶意代码攻破了沙盒内的 Linux 内核，也无法逃逸触碰宿主机物理内核。
 - **运营者资质防伪证明（`RuntimeQualification`）**：要求对宿主机安全守护进程与 MicroVM 运行时配置生成 SHA-256 摘要并绑定有效期，防止沙箱在运行时被静默替换或恶意降级。
@@ -425,14 +427,14 @@ $$\text{record\_hash} = \text{SHA-256}(\text{prev\_hash} \parallel \text{event\_
 
 ## 7. 云原生 Kubernetes 部署拓扑深度剖析
 
-在生产环境中，AbloEx 控制面组件与业务 Agent 的物理部署拓扑直接决定隔离强度与资源效率：
+在生产环境中，Airlok 控制面组件与业务 Agent 的物理部署拓扑直接决定隔离强度与资源效率：
 
 ```mermaid
 flowchart TD
     subgraph 模式A["模式 A：同 Pod 边车模式 (Same-Pod Sidecar)"]
         subgraph PodA["业务 Pod (共享 Network Namespace)"]
             AgentA["业务 Agent 容器"]
-            SidecarA["AbloEx Sidecar (本地代理)"]
+            SidecarA["Airlok Sidecar (本地代理)"]
             AgentA -->|127.0.0.1 / UDS 极低延迟| SidecarA
         end
     end
@@ -442,11 +444,11 @@ flowchart TD
             AgentB["业务 Agent Pods (Python/Go/Node.js)"]
         end
         subgraph SecNS["专有安全命名空间 (Restricted Namespace)"]
-            AbloExGateway["AbloEx 网关集群 (Deployment + HPA)"]
+            AirlokGateway["Airlok 网关集群 (Deployment + HPA)"]
             Vault["KMS / HashiCorp Vault (签名私钥集中受护)"]
-            AbloExGateway --- Vault
+            AirlokGateway --- Vault
         end
-        AgentB -->|mTLS / 集群内 DNS 服务发现| AbloExGateway
+        AgentB -->|mTLS / 集群内 DNS 服务发现| AirlokGateway
     end
 
     subgraph 模式C["模式 C：专有隔离安全节点池 (Dedicated Secure Node Pool)"]
@@ -455,10 +457,10 @@ flowchart TD
         end
         subgraph SecurePool["污点隔离专有节点池 (Tainted Nodes)"]
             RunnerC["硬件级虚拟化沙箱 (Kata Containers / MicroVM)"]
-            AbloExCtrl["AbloEx 执行控制器"]
-            AbloExCtrl --> RunnerC
+            AirlokCtrl["Airlok 执行控制器"]
+            AirlokCtrl --> RunnerC
         end
-        AgentC -->|跨节点安全调用| AbloExCtrl
+        AgentC -->|跨节点安全调用| AirlokCtrl
     end
 ```
 
@@ -491,7 +493,7 @@ flowchart TD
 1. **同进程可信边界**：
    - 当在纯 Python 单进程环境中使用 SDK 时，宿主环境被视为完全可信。若攻击者已经取得宿主进程的任意内存读写特权，可绕过进程内 SDK。需要强安全隔离的场景，必须通过独立安全网关或沙箱容器部署。
 2. **连接器凭据防绕过**：
-   - 业务后端系统（如数据库、第三方支付网关）必须在网络与认证层面强制要求“仅接收来自 AbloEx 网关的合法请求”，严禁 Agent 持有能直连后端的持久凭据。
+   - 业务后端系统（如数据库、第三方支付网关）必须在网络与认证层面强制要求“仅接收来自 Airlok 网关的合法请求”，严禁 Agent 持有能直连后端的持久凭据。
 3. **内容检测的防御纵深**：
    - 本地规则引擎与外部检测服务（如 Google Model Armor）提供高效的风险过滤，但不能保证捕获所有未知零日注入攻击。系统的绝对安全由底层的强权限隔离、预算锁与人工审批共同构成闭环防御。
 4. **特权管理员审计约束**：

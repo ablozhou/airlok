@@ -4,9 +4,9 @@ import tempfile
 import time
 import unittest
 
-from abloex import Permission, SecurityError
-from abloex.configuration import ConfiguredPolicy
-from abloex.governance import DataExport, Destination, MemoryRead, MemoryWrite
+from airlok import Permission, SecurityError
+from airlok.configuration import ConfiguredPolicy
+from airlok.governance import DataExport, Destination, MemoryRead, MemoryWrite
 from demos.business.app import create_demo_service
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +16,7 @@ class IdentityTests(unittest.TestCase):
     def setUp(self):
         try:
             import jwt
-            from abloex.plugins.identity import JWTAuthenticator
+            from airlok.plugins.identity import JWTAuthenticator
         except ImportError:
             self.skipTest("Install identity extra")
         from cryptography.hazmat.primitives.asymmetric import rsa
@@ -32,7 +32,7 @@ class IdentityTests(unittest.TestCase):
         self.jwk.update(kid="k1", alg="RS256")
         self.auth = JWTAuthenticator(
             issuer="https://issuer.example",
-            audience="abloex",
+            audience="airlok",
             jwks={"keys": [self.jwk]},
             bindings={("employee-1", "trusted-cli"): "owner"},
             policy_provider=lambda: self.service.policy,
@@ -43,7 +43,7 @@ class IdentityTests(unittest.TestCase):
         now = int(time.time())
         claims = dict(
             iss="https://issuer.example",
-            aud="abloex",
+            aud="airlok",
             sub="employee-1",
             azp="trusted-cli",
             iat=now,
@@ -98,7 +98,7 @@ class IdentityTests(unittest.TestCase):
     def test_http_authentication_with_jwt_and_revoke(self):
         try:
             from fastapi.testclient import TestClient
-            from abloex.adapters.http import create_app
+            from airlok.adapters.http import create_app
         except ImportError:
             self.skipTest("Install http,test extras")
         with TestClient(create_app(self.service, authenticator=self.auth)) as client:

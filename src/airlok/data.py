@@ -1,4 +1,4 @@
-"""Supplementary redaction helpers for the AbloEx security framework.
+"""Supplementary redaction helpers for the Airlok security framework.
 
 Covers the following secret patterns (regex-based):
   - PEM private keys (BEGIN/END PRIVATE KEY blocks)

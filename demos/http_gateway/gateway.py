@@ -5,16 +5,16 @@ import sys
 from collections.abc import Mapping
 
 import uvicorn
-from abloex.adapters.http import create_app
+from airlok.adapters.http import create_app
 from demos.business.app import create_demo_service
-from abloex.configuration import ConfigurationError
-from abloex.models import SecurityError
+from airlok.configuration import ConfigurationError
+from airlok.models import SecurityError
 
 
 TOKEN_ROLES = {
-    "ABLOEX_OWNER_TOKEN": "owner",
-    "ABLOEX_REVIEWER_TOKEN": "reviewer",
-    "ABLOEX_AGENT_TOKEN": "executor",
+    "AIRLOK_OWNER_TOKEN": "owner",
+    "AIRLOK_REVIEWER_TOKEN": "reviewer",
+    "AIRLOK_AGENT_TOKEN": "executor",
 }
 
 
@@ -50,8 +50,8 @@ def app_factory(environ: Mapping[str, str] | None = None):
     tokens = load_tokens(environ)
     try:
         service, people = create_demo_service(
-            environ.get("ABLOEX_STATE_DIR") or ".abloex_data",
-            policy_path=environ.get("ABLOEX_POLICY_FILE"),
+            environ.get("AIRLOK_STATE_DIR") or ".airlok_data",
+            policy_path=environ.get("AIRLOK_POLICY_FILE"),
         )
     except (ConfigurationError, SecurityError) as exc:
         raise GatewayConfigurationError(f"Invalid policy configuration: {exc}") from exc

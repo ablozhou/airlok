@@ -9,13 +9,13 @@ import unittest
 from urllib.parse import urlparse
 from uuid import uuid4
 
-from abloex.runners.docker import PINNED_IMAGE
+from airlok.runners.docker import PINNED_IMAGE
 
 
 @unittest.skipUnless(
     shutil.which("kubectl")
-    and os.environ.get("ABLOEX_K8S_CONTEXT")
-    and os.environ.get("ABLOEX_TEST_IMAGE"),
+    and os.environ.get("AIRLOK_K8S_CONTEXT")
+    and os.environ.get("AIRLOK_TEST_IMAGE"),
     "Local Kubernetes qualification requires explicit context and pinned test image",
 )
 class KubernetesIntegrationTests(unittest.TestCase):
@@ -32,8 +32,8 @@ class KubernetesIntegrationTests(unittest.TestCase):
         return result
 
     def setUp(self):
-        self.context = os.environ["ABLOEX_K8S_CONTEXT"]
-        self.image = os.environ["ABLOEX_TEST_IMAGE"]
+        self.context = os.environ["AIRLOK_K8S_CONTEXT"]
+        self.image = os.environ["AIRLOK_TEST_IMAGE"]
         self.assertIsNotNone(PINNED_IMAGE.fullmatch(self.image))
         endpoint = self.kubectl(
             "config", "view", "--minify", "-o", "jsonpath={.clusters[0].cluster.server}"
@@ -43,7 +43,7 @@ class KubernetesIntegrationTests(unittest.TestCase):
             {"127.0.0.1", "localhost", "::1", "kubernetes.docker.internal"},
             "This test is restricted to a local development cluster",
         )
-        self.namespace = "abloex-qualification-" + uuid4().hex[:12]
+        self.namespace = "airlok-qualification-" + uuid4().hex[:12]
         self.marker = uuid4().hex
         namespace = {
             "apiVersion": "v1",
@@ -51,7 +51,7 @@ class KubernetesIntegrationTests(unittest.TestCase):
             "metadata": {
                 "name": self.namespace,
                 "labels": {
-                    "abloex.test/run": self.marker,
+                    "airlok.test/run": self.marker,
                     "pod-security.kubernetes.io/enforce": "restricted",
                 },
             },
@@ -65,7 +65,7 @@ class KubernetesIntegrationTests(unittest.TestCase):
     def cleanup_namespace(self):
         current = json.loads(self.kubectl("get", "namespace", self.namespace, "-o", "json").stdout)
         self.assertEqual(self.namespace_uid, current["metadata"]["uid"])
-        self.assertEqual(self.marker, current["metadata"]["labels"]["abloex.test/run"])
+        self.assertEqual(self.marker, current["metadata"]["labels"]["airlok.test/run"])
         self.kubectl(
             "delete", "namespace", self.namespace, "--wait=true", "--timeout=45s", timeout=55
         )

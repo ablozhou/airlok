@@ -4,12 +4,12 @@ from pathlib import Path
 from uuid import uuid4
 
 from .connectors import DemoOrders, ReadOrder, RefundOrder
-from abloex.models import Permission, Principal, SecurityError
-from abloex.permits import PermitSigner
-from abloex.policy import Policy, Rule
-from abloex.service import AbloEx
-from abloex.store import Store
-from abloex.configuration import ConfiguredPolicy, ConfigurationError
+from airlok.models import Permission, Principal, SecurityError
+from airlok.permits import PermitSigner
+from airlok.policy import Policy, Rule
+from airlok.service import Airlok
+from airlok.store import Store
+from airlok.configuration import ConfiguredPolicy, ConfigurationError
 
 
 def create_demo_service(state_dir, *, project="demo", policy_path=None):
@@ -34,7 +34,7 @@ def create_demo_service(state_dir, *, project="demo", policy_path=None):
             Rule("orders.refund", "order:1001", approval_required=True, max_units=1000),
         )
     )
-    service = AbloEx(store, policy, signer, [ReadOrder(orders), RefundOrder(orders)])
+    service = Airlok(store, policy, signer, [ReadOrder(orders), RefundOrder(orders)])
     people = people or {
         "owner": Principal("local", "alice", "cli", project_ids=(project,), roles=("operator",)),
         "reader": Principal("local", "alice", "agent-worker", "reader", (project,), ("agent",)),

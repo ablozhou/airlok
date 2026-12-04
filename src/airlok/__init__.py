@@ -2,7 +2,7 @@
 
 from .models import Permission, Principal, SecurityError
 from .policy import Policy, Rule
-from .service import AbloEx
+from .service import Airlok
 
-__all__ = ["AbloEx", "Permission", "Policy", "Principal", "Rule", "SecurityError"]
+__all__ = ["Airlok", "Permission", "Policy", "Principal", "Rule", "SecurityError"]
 __version__ = "0.5.0"

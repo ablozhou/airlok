@@ -5,12 +5,12 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from abloex import AbloEx, Permission, SecurityError
-from abloex.content import ContentContext, GuardPipeline, LocalRuleGuard
-from abloex.observability import Plugin, PluginHost, SuspiciousActivityPlugin
-from abloex.policy_registry import PolicyRegistry
-from abloex.audit_export import AuditExporter, create_checkpoint, verify_checkpoint
-from abloex.adapters.tools import GovernedTool
+from airlok import Airlok, Permission, SecurityError
+from airlok.content import ContentContext, GuardPipeline, LocalRuleGuard
+from airlok.observability import Plugin, PluginHost, SuspiciousActivityPlugin
+from airlok.policy_registry import PolicyRegistry
+from airlok.audit_export import AuditExporter, create_checkpoint, verify_checkpoint
+from airlok.adapters.tools import GovernedTool
 from demos.business.app import create_demo_service
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,7 +72,7 @@ class Extensions(unittest.TestCase):
         document = self.service.policy.document()
         registry.publish(document, expected_revision=0, actor="administrator")
         self.service.policy_registry = registry
-        other = AbloEx(
+        other = Airlok(
             self.service.store,
             self.service.policy,
             self.service.signer,
@@ -236,7 +236,7 @@ class Extensions(unittest.TestCase):
 
     def test_real_adk_tool_context_invokes_same_core(self):
         try:
-            from abloex.adapters.adk import create_adk_tool
+            from airlok.adapters.adk import create_adk_tool
             from google.adk.tools.tool_context import ToolContext
             from google.adk.agents.invocation_context import InvocationContext
             from google.adk.sessions import Session, InMemorySessionService
@@ -267,7 +267,7 @@ class Extensions(unittest.TestCase):
 
     def test_real_otel_sdk_exports_metadata_and_alerts(self):
         try:
-            from abloex.plugins.opentelemetry import OpenTelemetryPlugin
+            from airlok.plugins.opentelemetry import OpenTelemetryPlugin
             from opentelemetry.sdk.trace import TracerProvider
             from opentelemetry.sdk.trace.export import SimpleSpanProcessor
             from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
@@ -326,7 +326,7 @@ class ContentTests(unittest.TestCase):
         self.assertNotIn("SECRET", cleaned)
 
     def test_remote_requires_explicit_egress_and_provider_failure_blocks(self):
-        from abloex.plugins.model_armor import ModelArmorGuard
+        from airlok.plugins.model_armor import ModelArmorGuard
 
         called = []
         response = {

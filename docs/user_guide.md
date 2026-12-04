@@ -1,46 +1,46 @@
 <p align="center">
-  <img src="imgs/abloex.png" alt="AbloEx" width="96">
+  <img src="imgs/airlok.png" alt="Airlok" width="96">
 </p>
 
-# AbloEx User Guide
+# Airlok User Guide
 
 [English](user_guide.md) | [Simplified Chinese](user_guide_cn.md) · [Home](../README.md) · [Configuration reference](configuration.md)
 
-Applies to the current repository implementation. This guide is designed for multi-agent application developers and enterprise platform security architects. It details how AbloEx resolves critical security challenges in autonomous agent deployments: who can execute, which resources can be affected, whether authority can be delegated downward, when human approval is strictly required, how cumulative budgets are atomically locked, and how execution results are verified with tamper-proof audit trails.
+Applies to the current repository implementation. This guide is designed for multi-agent application developers and enterprise platform security architects. It details how Airlok resolves critical security challenges in autonomous agent deployments: who can execute, which resources can be affected, whether authority can be delegated downward, when human approval is strictly required, how cumulative budgets are atomically locked, and how execution results are verified with tamper-proof audit trails.
 
 ---
 
-## 1. Enterprise Production Pain Points: Why Autonomous Multi-Agent Systems Need AbloEx
+## 1. Enterprise Production Pain Points: Why Autonomous Multi-Agent Systems Need Airlok
 
 In LLM-driven multi-agent architectures, granting raw enterprise credentials (database connection strings, payment API keys, cloud infrastructure roles) directly to autonomous agents introduces severe systemic risks. Traditional perimeter defenses (such as API gateways, WAFs, or system prompt constraints) exhibit fundamental structural vulnerabilities against self-directed agents:
 
 1. **Confused Deputy & Lateral Privilege Escalation**:
    - *Pain point*: Untrusted external inputs (customer tickets, incoming emails, retrieved web content) can deliver indirect prompt injections, hijacking internal office or customer support agents to laterally penetrate networks and invoke database mutation or signing tools.
-   - *AbloEx resolution*: The kernel strictly binds identity to an immutable four-tuple `Principal`. Regardless of how the agent is manipulated by prompt injections, any attempt to access resources outside its explicit `project_ids` scope is immediately blocked at the admission layer with `POLICY_DENIED`.
+   - *Airlok resolution*: The kernel strictly binds identity to an immutable four-tuple `Principal`. Regardless of how the agent is manipulated by prompt injections, any attempt to access resources outside its explicit `project_ids` scope is immediately blocked at the admission layer with `POLICY_DENIED`.
 2. **Smurfing and Salami Slicing Attacks**:
    - *Pain point*: Conventional threshold checks (such as requiring approval only when a single transfer exceeds \$1,000) are trivial for malicious agents to bypass. An attacker splits a large transfer into 5,000 micro-calls of \$999 each, draining the treasury in seconds.
-   - *AbloEx resolution*: **All-ancestor cumulative budget locks (`max_units` and `max_calls`)**. Quota governance covers the entire delegation subtree. Resource consumption across all child agents is aggregated and decremented in real time, immediately triggering `BUDGET_EXCEEDED` as soon as the cumulative limit is reached.
+   - *Airlok resolution*: **All-ancestor cumulative budget locks (`max_units` and `max_calls`)**. Quota governance covers the entire delegation subtree. Resource consumption across all child agents is aggregated and decremented in real time, immediately triggering `BUDGET_EXCEEDED` as soon as the cumulative limit is reached.
 3. **High-Concurrency Race Conditions (TOCTOU Exploits)**:
    - *Pain point*: Asynchronous agent pipelines can fire hundreds of concurrent tool requests simultaneously, exploiting the time gap between check and debit in traditional microservices to overspend budgets.
-   - *AbloEx resolution*: Kernel quota verification, reservation, and decrement operations run inside strict exclusive row-level database transactions, ensuring atomic concurrency safety.
+   - *Airlok resolution*: Kernel quota verification, reservation, and decrement operations run inside strict exclusive row-level database transactions, ensuring atomic concurrency safety.
 4. **Approval Forgery and Self-Approval**:
    - *Pain point*: A compromised agent may tamper with approval callback flags or call the approval endpoint directly to self-authorize its own high-risk actions.
-   - *AbloEx resolution*: **Kernel-enforced anti-self-approval**. Non-human agent identities calling the approval API are physically blocked at the kernel layer (`REVIEWER_REQUIRED`), mandating that high-risk actions must be authorized by an independent, authenticated human supervisor.
+   - *Airlok resolution*: **Kernel-enforced anti-self-approval**. Non-human agent identities calling the approval API are physically blocked at the kernel layer (`REVIEWER_REQUIRED`), mandating that high-risk actions must be authorized by an independent, authenticated human supervisor.
 5. **Permit Replay and Double Spending from Retries**:
    - *Pain point*: Downstream network timeouts cause blind retry loops, submitting previously approved credentials multiple times and leading to duplicate orders or double payments.
-   - *AbloEx resolution*: **Single-use Ed25519 cryptographic permit locks**. The state machine transitions the permit to `DISPATCHED` prior to dispatching external calls, intercepting any repeated submissions via idempotent cache or aborting with `PERMIT_REPLAY`.
+   - *Airlok resolution*: **Single-use Ed25519 cryptographic permit locks**. The state machine transitions the permit to `DISPATCHED` prior to dispatching external calls, intercepting any repeated submissions via idempotent cache or aborting with `PERMIT_REPLAY`.
 6. **Execution Environment Escape and Host Jailbreak**:
    - *Pain point*: When agents generate and execute Python, Bash, Node, or SQL scripts, prompt injections coerce malicious code into escaping application boundaries, executing system calls, probing internal ports, querying cloud metadata services (`169.254.169.254`), reading host credentials, or leveraging privileged containers to take over host infrastructure.
-   - *AbloEx resolution*: **Dual-track governed sandboxing and lightweight MicroVM hardware isolation**. Untrusted code is fully decoupled from the host: `DockerRunner` enforces physical network disconnection (`network_disabled=True`), forbids host directory mounts and socket exposure, and pins immutable image digests; high-risk tasks are routed to `MicroVMRunner` (Kata Containers / gVisor) for hardware-assisted guest kernel isolation validated by cryptographic `RuntimeQualification` tokens.
+   - *Airlok resolution*: **Dual-track governed sandboxing and lightweight MicroVM hardware isolation**. Untrusted code is fully decoupled from the host: `DockerRunner` enforces physical network disconnection (`network_disabled=True`), forbids host directory mounts and socket exposure, and pins immutable image digests; high-risk tasks are routed to `MicroVMRunner` (Kata Containers / gVisor) for hardware-assisted guest kernel isolation validated by cryptographic `RuntimeQualification` tokens.
 7. **Compliance Audit Black Holes and Repudiation**:
    - *Pain point*: Conventional application logs are plain text or mutable JSONL files that privileged administrators can modify or truncate, failing SOX, SOC2, and financial regulatory standards.
-   - *AbloEx resolution*: **In-transaction hash-chained audit trails** anchored by external Ed25519 signed checkpoints (WORM storage), delivering mathematically verifiable, non-repudiable proof of execution history.
+   - *Airlok resolution*: **In-transaction hash-chained audit trails** anchored by external Ed25519 signed checkpoints (WORM storage), delivering mathematically verifiable, non-repudiable proof of execution history.
 
 ---
 
 ## 2. Core Entities and Multi-Tier Zero-Trust Governance Model
 
-AbloEx implements a multi-tier convergent zero-trust authorization model:
+Airlok implements a multi-tier convergent zero-trust authorization model:
 
 ```mermaid
 flowchart TD
@@ -84,13 +84,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 
 # 3. Run diagnostic self-check
-.\.venv\Scripts\python.exe -m abloex doctor
+.\.venv\Scripts\python.exe -m airlok doctor
 
 # 4. Validate standard TOML policy syntax and entity references
-.\.venv\Scripts\python.exe -m abloex policy validate config/enterprise.toml
+.\.venv\Scripts\python.exe -m airlok policy validate config/enterprise.toml
 
 # 5. Offline compliance simulation and policy explanation (expected: REQUIRE_APPROVAL)
-.\.venv\Scripts\python.exe -m abloex policy explain config/enterprise.toml --request config/refund-request.toml
+.\.venv\Scripts\python.exe -m airlok policy explain config/enterprise.toml --request config/refund-request.toml
 ```
 
 *(Linux / macOS users can replace paths with `./.venv/bin/python`)*.
@@ -108,11 +108,11 @@ In multi-agent collaborative workflows, office automation agents must never late
 In [config/enterprise.toml](../config/enterprise.toml), developers are strictly scoped to the `commerce` domain or `demo` project:
 
 ```python
-from abloex import Permission, SecurityError
+from airlok import Permission, SecurityError
 from demos.business.app import create_demo_service
 
 # Initialize governance service with enterprise TOML policy
-service, people = create_demo_service(".abloex_data/guide_demo", policy_path="config/enterprise.toml")
+service, people = create_demo_service(".airlok_data/guide_demo", policy_path="config/enterprise.toml")
 alice_owner = people["owner"]
 
 # Attempt to access resources outside authorized project scope
@@ -185,7 +185,7 @@ print("Refund succeeded:", result)
 Business tools must implement the standardized connector contract and guarantee idempotency:
 
 ```python
-from abloex.connectors import Connector, ExecutionContext, NoEffectError
+from airlok.connectors import Connector, ExecutionContext, NoEffectError
 
 class SecurePaymentConnector(Connector):
     tool = "orders.refund"
@@ -213,7 +213,7 @@ class SecurePaymentConnector(Connector):
 
 ## 5. Multi-Protocol Ecosystem Ingress (HTTP Gateway, MCP, LangGraph, ADK)
 
-AbloEx provides non-invasive control plane adapters enabling agents across languages and orchestration frameworks to integrate governance:
+Airlok provides non-invasive control plane adapters enabling agents across languages and orchestration frameworks to integrate governance:
 
 ### 5.1 Authenticated HTTP REST Security Gateway (Go / Rust / Node.js)
 Provides Bearer Token authenticated governance endpoints for non-Python agents:
@@ -227,9 +227,9 @@ python -m demos.http_gateway --client
 For endpoint schemas and token configuration, see [HTTP Security Gateway Guide](../demos/http_gateway/README.md).
 
 ### 5.2 Model Context Protocol (MCP) Standard Adapter
-Exposes the AbloEx governance kernel as a standard Anthropic MCP tool server:
+Exposes the Airlok governance kernel as a standard Anthropic MCP tool server:
 ```python
-from abloex.adapters.mcp import create_stdio_server
+from airlok.adapters.mcp import create_stdio_server
 
 # Bind governance service to target agent principal and run stdio protocol
 server = create_stdio_server(service, people["executor"])
@@ -245,7 +245,7 @@ Seamlessly insert interruption and approval nodes into state graphs, and integra
 
 In many autonomous multi-agent applications, beyond invoking structured APIs, agents frequently generate and execute dynamic code (such as data transformations, automated scripting, and analytical workloads). Executing untrusted code inside the agent host process or developer container via `eval()` or `subprocess.run()` invites catastrophic host compromise upon encountering indirect prompt injection.
 
-AbloEx places physically isolated execution sandboxes (`abloex.runners`) downstream of the authorization kernel, combining minimal resource footprints with defense-in-depth isolation:
+Airlok places physically isolated execution sandboxes (`airlok.runners`) downstream of the authorization kernel, combining minimal resource footprints with defense-in-depth isolation:
 
 ### 6.1 Ephemeral Container Sandbox (DockerRunner / `sandbox.exec`)
 
@@ -258,7 +258,7 @@ For standard scripting and analytical execution tasks, `DockerRunner` implements
 
 ### 6.2 Hardware-Assisted MicroVM Isolation (MicroVMRunner / `sandbox.microvm`)
 
-For multi-tenant workloads, unverified third-party binaries, or high-risk financial code execution, AbloEx routes execution to lightweight virtual machines powered by Kata Containers or gVisor:
+For multi-tenant workloads, unverified third-party binaries, or high-risk financial code execution, Airlok routes execution to lightweight virtual machines powered by Kata Containers or gVisor:
 
 - **Dedicated Guest Kernel Boundary**: Unlike conventional containers that share the host kernel, MicroVMs assign an independent guest kernel and virtualized hypervisor boundary to each execution, eliminating shared kernel exploits and syscall escape vectors.
 - **Cryptographic Attestation (Runtime Qualification Token)**: Before dispatching tasks, the control plane audits host hardware virtualization support (VT-x / AMD-V) and issues a time-bounded `RuntimeQualification` credential. Non-attested nodes cannot accept high-risk execution.
@@ -268,15 +268,15 @@ For multi-tenant workloads, unverified third-party binaries, or high-risk financ
 
 ## 7. Structured Security Logging and Tamper-Proof Audit Chaining (SIEM & WORM Anchoring)
 
-AbloEx delivers end-to-end security auditability and observability aligned with enterprise compliance standards (SOC 2, SOX, ISO 27001):
+Airlok delivers end-to-end security auditability and observability aligned with enterprise compliance standards (SOC 2, SOX, ISO 27001):
 
 ### 7.1 Structured JSON Security Logging for SIEM
 
-The `abloex.security_logger` module outputs single-line JSON log events designed for immediate ingestion by enterprise SIEMs (Splunk, Datadog, Elasticsearch):
+The `airlok.security_logger` module outputs single-line JSON log events designed for immediate ingestion by enterprise SIEMs (Splunk, Datadog, Elasticsearch):
 
 ```python
 import logging
-from abloex.security_logger import configure_security_logging
+from airlok.security_logger import configure_security_logging
 
 # Configure structured security logging to file or standard output
 logger = configure_security_logging(
@@ -289,7 +289,7 @@ Each log entry includes ISO timestamps, log level, a distinct `security_event` i
 
 ### 7.2 Task-Level SHA-256 Merkle Chain Verification
 
-The AbloEx kernel records every task lifecycle event in an in-transaction hash-chained audit trail:
+The Airlok kernel records every task lifecycle event in an in-transaction hash-chained audit trail:
 
 ```python
 # Query complete audit events for a target task
@@ -303,10 +303,10 @@ Each record computes a SHA-256 digest over `prev_hash:event_id:timestamp:task_id
 
 ### 7.3 Cryptographic Checkpoint Anchoring on WORM Storage
 
-To prevent privileged database administrators from retroactively tampering with historical logs, AbloEx issues Ed25519-signed checkpoint tokens that can be committed to external immutable storage (WORM):
+To prevent privileged database administrators from retroactively tampering with historical logs, Airlok issues Ed25519-signed checkpoint tokens that can be committed to external immutable storage (WORM):
 
 ```python
-from abloex.audit_export import create_checkpoint, verify_checkpoint
+from airlok.audit_export import create_checkpoint, verify_checkpoint
 
 # 1. Generate an Ed25519-signed checkpoint token for the current task audit state
 checkpoint_token = create_checkpoint(service, principal, task_id)
@@ -322,7 +322,7 @@ assert verification["valid"] is True
 The `AuditExporter` employs a transactional outbox pattern to guarantee at-least-once delivery of audit events to downstream enterprise log sinks:
 
 ```python
-from abloex.audit_export import AuditExporter
+from airlok.audit_export import AuditExporter
 
 def enterprise_siem_sink(event_payload: dict):
     # Forward to SOC Kafka, Elasticsearch, or SIEM ingest endpoint

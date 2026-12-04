@@ -17,10 +17,10 @@ class GovernanceHTTPTests(unittest.TestCase):
         for profile in ("enterprise", "personal"):
             with self.subTest(profile=profile), tempfile.TemporaryDirectory() as directory:
                 credentials = {role: role * 40 for role in ("owner", "reviewer", "agent")}
-                env = {f"ABLOEX_{role.upper()}_TOKEN": value for role, value in credentials.items()}
+                env = {f"AIRLOK_{role.upper()}_TOKEN": value for role, value in credentials.items()}
                 env.update(
-                    ABLOEX_STATE_DIR=directory,
-                    ABLOEX_POLICY_FILE=str(root / f"config/{profile}.toml"),
+                    AIRLOK_STATE_DIR=directory,
+                    AIRLOK_POLICY_FILE=str(root / f"config/{profile}.toml"),
                 )
                 with TestClient(app_factory(env)) as client:
 

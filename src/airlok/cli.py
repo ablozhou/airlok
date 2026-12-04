@@ -6,7 +6,7 @@ import sys
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        prog="abloex", description="Multi-agent authorization and controlled execution"
+        prog="airlok", description="Multi-agent authorization and controlled execution"
     )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="Report optional dependencies and runner availability")

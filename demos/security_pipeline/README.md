@@ -16,7 +16,7 @@ This fictional company sells household goods. The demo extends the [order/refund
 
 The underlying enterprise fixture also defines an Executor agent and Carol. They are not used in this scenario. There are no real employees or external business accounts. The Python driver simulates Bob's review explicitly.
 
-## Before and after AbloEx
+## Before and after Airlok
 
 | Event | An unrestricted integration might do | This demo does |
 | --- | --- | --- |

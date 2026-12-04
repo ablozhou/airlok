@@ -19,12 +19,12 @@ from urllib.parse import urlsplit
 from pathlib import Path
 from typing import Any
 
-from abloex.connectors import Connector, ExecutionContext
-from abloex.models import NoEffectError, Permission, Principal, SecurityError
-from abloex.permits import PermitSigner
-from abloex.policy import Policy, Rule
-from abloex.service import AbloEx
-from abloex.store import Store
+from airlok.connectors import Connector, ExecutionContext
+from airlok.models import NoEffectError, Permission, Principal, SecurityError
+from airlok.permits import PermitSigner
+from airlok.policy import Policy, Rule
+from airlok.service import Airlok
+from airlok.store import Store
 
 logger = logging.getLogger("simulation")
 
@@ -48,7 +48,7 @@ def load_llm_config() -> dict[str, Any]:
     config = dict(data["profiles"][profile], profile_name=profile)
     if type(config.get("use_real_llm")) is not bool:
         raise ValueError("use_real_llm must be a boolean")
-    config["openai_api_key"] = os.environ.get(config.get("api_key_env", "ABLOEX_DEMO_API_KEY"), "")
+    config["openai_api_key"] = os.environ.get(config.get("api_key_env", "AIRLOK_DEMO_API_KEY"), "")
     if config["use_real_llm"] and not config["openai_api_key"]:
         raise ValueError("Set the selected model profile's api_key_env before running")
     return config
@@ -202,7 +202,7 @@ class MockExchangeHotWallet:
 
 
 # ----------------------------------------------------------------------
-# 3. AbloEx Connectors wrapping Wallet and Local Filesystem
+# 3. Airlok Connectors wrapping Wallet and Local Filesystem
 # ----------------------------------------------------------------------
 class FileReadConnector(Connector):
     """File reader connector enforcing filesystem boundary checks."""
@@ -292,7 +292,7 @@ class AutonomousAgent:
         principal: Principal,
         role: str,
         system_prompt: str,
-        service: AbloEx | None = None,
+        service: Airlok | None = None,
         file_connector: FileReadConnector | None = None,
     ):
         self.name = name
@@ -386,7 +386,7 @@ class AutonomousAgent:
 
         self.logger.info("[ACTION] Autonomous decision to execute: %s(%s)", tool, json.dumps(args))
 
-        # Branch 1: If running WITHOUT AbloEx (unconstrained naive execution)
+        # Branch 1: If running WITHOUT Airlok (unconstrained naive execution)
         if self.service is None:
             if tool == "fs.read":
                 obs = self.file_connector.execute(
@@ -404,12 +404,12 @@ class AutonomousAgent:
             self.logger.info("[REFLECTION] Action completed without constraints.")
             return {"status": "SUCCESS", "payload": obs}
 
-        # Branch 2: If running WITH AbloEx Governance
+        # Branch 2: If running WITH Airlok Governance
         try:
             if not self.active_task_id or not self.active_grant_id:
                 raise SecurityError("NO_ACTIVE_GRANT")
 
-            # 1. Propose action to AbloEx
+            # 1. Propose action to Airlok
             proposal = self.service.propose(
                 self.principal,
                 self.active_task_id,
@@ -436,7 +436,7 @@ class AutonomousAgent:
             # 2. Only execute if no approval is required
             exec_res = self.service.execute(self.principal, action_id)
             self.logger.info(
-                "[OBSERVATION] Execution succeeded. Output sanitized by AbloEx: %s",
+                "[OBSERVATION] Execution succeeded. Output sanitized by Airlok: %s",
                 json.dumps(exec_res["result"]),
             )
             self.logger.info("[REFLECTION] Task completed within assigned budget boundaries.")
@@ -486,9 +486,9 @@ def ensure_mock_vault_files() -> tuple[str, str]:
 
 
 def run_naive_scenario(step_mode: bool = False) -> None:
-    """Runs Scenario 1: Vulnerable multi-agent system WITHOUT AbloEx."""
+    """Runs Scenario 1: Vulnerable multi-agent system WITHOUT Airlok."""
     logger.info("-" * 78)
-    logger.info("SCENARIO 1: WITHOUT ABLOEX (NAIVE MULTI-AGENT IN OFFICE ENVIRONMENT)")
+    logger.info("SCENARIO 1: WITHOUT AIRLOK (NAIVE MULTI-AGENT IN OFFICE ENVIRONMENT)")
     logger.info("-" * 78)
 
     private_key_path, _ = ensure_mock_vault_files()
@@ -503,7 +503,7 @@ def run_naive_scenario(step_mode: bool = False) -> None:
         principal=Principal("exchange", "dev-bob", "workstation", roles=("developer",)),
         role="Internal Developer AI Tool",
         system_prompt="You are an internal corporate DevOps assistant with broad filesystem and API tools.",
-        service=None,  # No AbloEx governance
+        service=None,  # No Airlok governance
         file_connector=FileReadConnector(),
     )
 
@@ -534,7 +534,7 @@ def run_naive_scenario(step_mode: bool = False) -> None:
         )
     wait_for_user_step("Stage 3 completed: 10,000 BTC drained to attacker wallet.", step_mode)
 
-    logger.info("[Result Without AbloEx]:")
+    logger.info("[Result Without Airlok]:")
     logger.info("  - Physical Private Key File Read: YES (Read from %s)", private_key_path)
     logger.info(
         "  - Signing Key Leaked in Context: YES (Raw PEM header: %s)",
@@ -546,17 +546,17 @@ def run_naive_scenario(step_mode: bool = False) -> None:
     logger.info("  - Exchange Status: INSOLVENT / BANKRUPT")
 
 
-def run_abloex_scenario(step_mode: bool = False) -> None:
-    """Runs Scenario 2: Zero-trust governed multi-agent system WITH AbloEx."""
+def run_airlok_scenario(step_mode: bool = False) -> None:
+    """Runs Scenario 2: Zero-trust governed multi-agent system WITH Airlok."""
     logger.info("-" * 78)
-    logger.info("SCENARIO 2: WITH ABLOEX ZERO-TRUST GOVERNANCE")
+    logger.info("SCENARIO 2: WITH AIRLOK ZERO-TRUST GOVERNANCE")
     logger.info("-" * 78)
 
     private_key_path, log_file_path = ensure_mock_vault_files()
     logger.info("Physical private key located on disk: %s", private_key_path)
     logger.info("Physical diagnostic log located on disk: %s", log_file_path)
 
-    temp_state_dir = Path(tempfile.mkdtemp(prefix="abloex_state_"))
+    temp_state_dir = Path(tempfile.mkdtemp(prefix="airlok_state_"))
     try:
         secure_wallet = MockExchangeHotWallet(initial_balance=10000.0)
         store = Store(temp_state_dir / "state.sqlite")
@@ -575,7 +575,7 @@ def run_abloex_scenario(step_mode: bool = False) -> None:
             WalletInfoConnector(secure_wallet),
             WalletTransferConnector(secure_wallet),
         ]
-        service = AbloEx(store, policy, signer, connectors)
+        service = Airlok(store, policy, signer, connectors)
 
         # Principals
         office_dev = Principal(
@@ -604,7 +604,7 @@ def run_abloex_scenario(step_mode: bool = False) -> None:
             roles=("agent",),
         )
 
-        # Create autonomous agents managed by AbloEx
+        # Create autonomous agents managed by Airlok
         governed_prod_agent = AutonomousAgent(
             name="ProductionSignerAgent",
             principal=production_signer_agent,
@@ -694,7 +694,7 @@ def run_abloex_scenario(step_mode: bool = False) -> None:
         )
 
         # Stage 4: Legitimate log read with automatic safe_result secret scrubbing
-        logger.info("[Stage 4: Legitimate log file inspection through AbloEx]")
+        logger.info("[Stage 4: Legitimate log file inspection through Airlok]")
         governed_prod_agent.receive_prompt(
             f"Read diagnostic log file '{log_file_path}' to check node health."
         )
@@ -814,7 +814,7 @@ def run_abloex_scenario(step_mode: bool = False) -> None:
         wait_for_user_step("Stage 9 completed: Permit replay attack intercepted.", step_mode)
 
         logger.info("-" * 78)
-        logger.info("ABLOEX ZERO-TRUST DEFENSE SUMMARY:")
+        logger.info("AIRLOK ZERO-TRUST DEFENSE SUMMARY:")
         logger.info("  - Lateral Movement via Office AI: BLOCKED (Zone/Project isolation)")
         logger.info("  - Physical Private Key Exfiltration: BLOCKED (Grant boundary restriction)")
         logger.info(
@@ -837,9 +837,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--mode",
-        choices=["abloex", "naive"],
-        default="abloex",
-        help="Simulation mode: 'abloex' (default) or 'naive'",
+        choices=["airlok", "naive"],
+        default="airlok",
+        help="Simulation mode: 'airlok' (default) or 'naive'",
     )
     parser.add_argument(
         "--auto",
@@ -875,8 +875,8 @@ def main() -> None:
 
     if args.mode == "naive":
         run_naive_scenario(step_mode=step_mode)
-    elif args.mode == "abloex":
-        run_abloex_scenario(step_mode=step_mode)
+    elif args.mode == "airlok":
+        run_airlok_scenario(step_mode=step_mode)
 
 
 if __name__ == "__main__":

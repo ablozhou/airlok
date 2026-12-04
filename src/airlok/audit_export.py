@@ -67,7 +67,7 @@ def create_checkpoint(service, principal, task_id):
     events = service.audit(principal, task_id)
     head = _validate(events)
     claims = {
-        "type": "abloex-audit-checkpoint-v1",
+        "type": "airlok-audit-checkpoint-v1",
         "issuer": service.signer.verifier.issuer,
         "kid": service.signer.verifier.key_id,
         "tenant": principal.tenant_id,
@@ -91,7 +91,7 @@ def verify_checkpoint(service, principal, task_id, token, *, verifier=None):
         verifier.public_key.verify(decode(signature), raw)
         claims = json.loads(raw)
         if (
-            claims["type"] != "abloex-audit-checkpoint-v1"
+            claims["type"] != "airlok-audit-checkpoint-v1"
             or claims["kid"] != verifier.key_id
             or claims["issuer"] != verifier.issuer
             or claims["tenant"] != principal.tenant_id

@@ -5,7 +5,7 @@ import secrets
 import tempfile
 import unittest
 
-from abloex import Permission, SecurityError
+from airlok import Permission, SecurityError
 from demos.business.app import create_demo_service
 
 
@@ -43,7 +43,7 @@ class HTTPTests(AdapterFixture, unittest.TestCase):
     def setUp(self):
         super().setUp()
         from fastapi.testclient import TestClient
-        from abloex.adapters.http import create_app
+        from airlok.adapters.http import create_app
 
         self.token, self.review_token = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         self.client = TestClient(
@@ -151,7 +151,7 @@ class HTTPTests(AdapterFixture, unittest.TestCase):
 @unittest.skipUnless(importlib.util.find_spec("mcp"), "MCP extra unavailable")
 class MCPTests(AdapterFixture, unittest.TestCase):
     def test_tools_fixed_identity_and_no_approval_endpoint(self):
-        from abloex.adapters.mcp import create_stdio_server
+        from airlok.adapters.mcp import create_stdio_server
 
         server = create_stdio_server(self.service, self.owner)
         tools = asyncio.run(server.list_tools())
@@ -166,7 +166,7 @@ class MCPTests(AdapterFixture, unittest.TestCase):
         self.assertIn("SUCCEEDED", result.model_dump_json())
 
     def test_mcp_cannot_approve_mutation(self):
-        from abloex.adapters.mcp import create_stdio_server
+        from airlok.adapters.mcp import create_stdio_server
 
         server = create_stdio_server(self.service, self.owner)
         action = self.proposal()
@@ -183,7 +183,7 @@ class MCPTests(AdapterFixture, unittest.TestCase):
 @unittest.skipUnless(importlib.util.find_spec("langgraph"), "LangGraph extra unavailable")
 class LangGraphTests(AdapterFixture, unittest.TestCase):
     def test_forged_resume_is_not_approval(self):
-        from abloex.adapters.langgraph import build_action_graph
+        from airlok.adapters.langgraph import build_action_graph
         from langgraph.checkpoint.memory import InMemorySaver
         from langgraph.types import Command
 
@@ -197,7 +197,7 @@ class LangGraphTests(AdapterFixture, unittest.TestCase):
         self.assertEqual("APPROVAL_REQUIRED", raised.exception.code)
 
     def test_sqlite_checkpoint_restart_then_external_approval(self):
-        from abloex.adapters.langgraph import build_action_graph
+        from airlok.adapters.langgraph import build_action_graph
         from langgraph.checkpoint.sqlite import SqliteSaver
         from langgraph.types import Command
 

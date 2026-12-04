@@ -1,4 +1,4 @@
-"""Opt-in integration against a disposable schema in ABLOEX_TEST_POSTGRES_DSN."""
+"""Opt-in integration against a disposable schema in AIRLOK_TEST_POSTGRES_DSN."""
 
 from concurrent.futures import ThreadPoolExecutor
 import os
@@ -7,25 +7,25 @@ import tempfile
 import unittest
 from uuid import uuid4
 
-from abloex import AbloEx, Permission, SecurityError
-from abloex.configuration import ConfiguredPolicy
-from abloex.permits import PermitSigner
-from abloex.policy_registry import PolicyRegistry
-from abloex.audit_export import AuditExporter, create_checkpoint, verify_checkpoint
+from airlok import Airlok, Permission, SecurityError
+from airlok.configuration import ConfiguredPolicy
+from airlok.permits import PermitSigner
+from airlok.policy_registry import PolicyRegistry
+from airlok.audit_export import AuditExporter, create_checkpoint, verify_checkpoint
 from demos.business.connectors import DemoOrders, ReadOrder, RefundOrder
 
 
 @unittest.skipUnless(
-    os.getenv("ABLOEX_TEST_POSTGRES_DSN"), "Set ABLOEX_TEST_POSTGRES_DSN for real PostgreSQL tests"
+    os.getenv("AIRLOK_TEST_POSTGRES_DSN"), "Set AIRLOK_TEST_POSTGRES_DSN for real PostgreSQL tests"
 )
 class PostgresTests(unittest.TestCase):
     def setUp(self):
-        from abloex.postgres import PostgresStore
+        from airlok.postgres import PostgresStore
 
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.schema = "abloex_test_" + uuid4().hex
-        self.store = PostgresStore(os.environ["ABLOEX_TEST_POSTGRES_DSN"], schema=self.schema)
+        self.schema = "airlok_test_" + uuid4().hex
+        self.store = PostgresStore(os.environ["AIRLOK_TEST_POSTGRES_DSN"], schema=self.schema)
         self.addCleanup(self.drop_schema)
         policy = ConfiguredPolicy.load(
             Path(__file__).resolve().parents[1] / "config/enterprise.toml"
@@ -35,16 +35,16 @@ class PostgresTests(unittest.TestCase):
         self.signer = PermitSigner.load_or_create(Path(self.temp.name) / "key")
         orders = DemoOrders(self.store)
         orders.seed("local", "demo")
-        self.service = AbloEx(
+        self.service = Airlok(
             self.store,
             policy,
             self.signer,
             [ReadOrder(orders), RefundOrder(orders)],
             policy_registry=self.registry,
         )
-        other_store = PostgresStore(os.environ["ABLOEX_TEST_POSTGRES_DSN"], schema=self.schema)
+        other_store = PostgresStore(os.environ["AIRLOK_TEST_POSTGRES_DSN"], schema=self.schema)
         other_orders = DemoOrders(other_store)
-        self.other = AbloEx(
+        self.other = Airlok(
             other_store,
             policy,
             self.signer,
@@ -56,7 +56,7 @@ class PostgresTests(unittest.TestCase):
 
     def drop_schema(self):
         # Only the exact unique schema allocated by this test is removed.
-        if not self.schema.startswith("abloex_test_") or len(self.schema) != 44:
+        if not self.schema.startswith("airlok_test_") or len(self.schema) != 44:
             raise RuntimeError("Unexpected test schema")
         with self.store.connection() as conn:
             conn.execute(f'DROP SCHEMA "{self.schema}" CASCADE')

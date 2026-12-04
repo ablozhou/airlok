@@ -1,6 +1,6 @@
 # =============================================================================
-# AbloEx Personal Workspace Security Policy Configuration (TOML)
-# Native # comments, zero indentation sensitivity, validated against AbloEx schema
+# Airlok Personal Workspace Security Policy Configuration (TOML)
+# Native # comments, zero indentation sensitivity, validated against Airlok schema
 # =============================================================================
 
 schema_version = 1

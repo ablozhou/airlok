@@ -7,10 +7,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from abloex import Permission, SecurityError
-from abloex.cli import main
-from abloex.configuration import ConfigurationError, ConfiguredPolicy, read_json, read_config
-from abloex.models import Outcome
+from airlok import Permission, SecurityError
+from airlok.cli import main
+from airlok.configuration import ConfigurationError, ConfiguredPolicy, read_json, read_config
+from airlok.models import Outcome
 from demos.business.app import create_demo_service, run_demo
 
 ROOT = Path(__file__).resolve().parents[1]
