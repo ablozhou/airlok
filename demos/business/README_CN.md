@@ -78,32 +78,9 @@ Alice 提出退款需求
 
 ## 5. 接入后，框架在哪里介入
 
-```mermaid
-sequenceDiagram
-    participant A as Alice / 可信宿主
-    participant R as Reader Agent
-    participant E as Executor Agent
-    participant F as Airlok
-    participant B as Bob / 财务
-    participant O as 模拟订单连接器
-    A->>F: 创建限额任务，分别委托读取和退款
-    R->>F: 提议并执行 order:1001 读取
-    F->>O: 授权检查通过后读取
-    O-->>F: balance=10000, version=1
-    F-->>R: 受控读取结果
-    A->>E: 编排器传递读取所得版本
-    E->>F: 提议退款500，expected_version=1
-    E->>F: 尝试执行
-    F-->>E: APPROVAL_REQUIRED，未调用退款连接器
-    B->>F: 批准绑定该动作的审批记录
-    E->>F: 再次请求执行
-    F->>F: 重新授权、检查审批、原子消费许可与预算
-    F->>O: 使用稳定operation_id执行退款
-    O-->>F: balance=9500, version=2
-    F-->>E: SUCCEEDED
-    E->>F: 重试同一action_id
-    F-->>E: 返回原执行记录，不再次退款
-```
+![订单查询、退款审批、执行与重试时序](../../docs/imgs/refund-sequence-cn.svg)
+
+[Mermaid 源码](../../docs/mermaid/refund-sequence-cn.mmd)
 
 | 环节 | 示例调用 | 框架或连接器产生的作用 |
 | --- | --- | --- |

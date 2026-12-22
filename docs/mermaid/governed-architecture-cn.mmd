@@ -1,0 +1,23 @@
+block-beta
+    columns 11
+    Heading["Airlok 分层架构"]:6 Credentials["受控连接器持有生产凭据"]:5
+    Agents["业务层 · 任务编排<br/>员工或微服务<br/>提交业务请求或触发事件<br/>规划 Agent<br/>理解目标、拆分任务并分派<br/>执行 Agent<br/>选择工具、目标资源和参数<br/>SDK / HTTP / MCP<br/>以当前身份和任务授权提出动作"]:3
+    Step0<["提案"]>(right)
+    Airlok["控制层 · Airlok<br/>每次派发前复核<br/>身份、委托链、资源策略、参数与预算<br/>放行<br/>满足策略，核销单次许可并扣减预算<br/>待审<br/>暂停派发，人工批准后重试并复核<br/>拦截<br/>越权、超额或许可失效时拒绝派发"]:3
+    Step1<["放行后"]>(right)
+    Execution["执行层 · 按动作选择<br/>其他 Agent（A2A）<br/>限定子授权范围，由连接器交接任务 *<br/>MCP 工具<br/>由连接器调用已授权的下游工具 *<br/>业务 API 与数据库<br/>受控连接器持凭据访问目标资源<br/>代码与脚本<br/>在 Docker 或 MicroVM 中隔离运行"]:3
+    Trace["结果与审计<br/>检查并脱敏执行结果，必要时扣留内容。委托、审批、派发和执行结果写入任务审计链。"]:11
+    Summary["对应防护"]:1
+    Item0["资源权限校验"]:2
+    Item1["累计预算控制"]:2
+    Item2["独立人工审批"]:2
+    Item3["单次许可与幂等检查"]:2
+    Item4["凭据隔离与脱敏"]:2
+
+    Note["* Agent 间消息投递和下游 MCP 工具调用需接入相应连接器。普通本地计算仍由宿主调度。"]:11
+    classDef heading fill:#17364f,stroke:#17364f,color:#ffffff
+    classDef normal fill:#edf4fc,stroke:#adc6dc,color:#153d62
+    classDef focus fill:#dff6ee,stroke:#4f9d8b,color:#0d5d50
+    class Heading,Trace,Summary heading
+    class Agents,Execution normal
+    class Credentials,Airlok,Item0,Item1,Item2,Item3,Item4 focus

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="754" viewBox="0 0 1320 754" role="img" aria-labelledby="title description">
+  <title id="title">Airlok governance layers</title>
+  <desc id="description">Trusted connector holds production credentials · Business workflow → Airlok control layer → Execution options · Controls · Resource checks / Cumulative budgets / Independent review / Single-use permits / Credential isolation</desc>
+  <style>text{font-family:Arial,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}</style>
+  <rect x="0" y="0" width="1320" height="754" rx="0" fill="#f8fafc" stroke="none" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1320" height="84" rx="0" fill="#17364f" stroke="none" stroke-width="1.5"/>
+  <text x="32" y="54" fill="white" font-size="33" font-weight="700" text-anchor="start">Airlok governance layers</text>
+  <rect x="682" y="17" width="608" height="50" rx="25" fill="#e5f6f0" stroke="none" stroke-width="1.5"/>
+  <g transform="translate(712 42)" fill="none" stroke="#086b5a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="-6" cy="0" r="7"/><path d="M1 0H15V5M9 0V5"/></g>
+  <text x="1001" y="50" fill="#086b5a" font-size="22" font-weight="700" text-anchor="middle">Trusted connector holds production credentials</text>
+  <rect x="22" y="106" width="380" height="417" rx="14" fill="#ffffff" stroke="#bfcedd" stroke-width="1.5"/>
+  <g transform="translate(62 144)" stroke="#295981" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="-8" y="-17" width="16" height="11" rx="3"/><rect x="-19" y="7" width="13" height="10" rx="3"/><rect x="6" y="7" width="13" height="10" rx="3"/><path d="M0-6V1H-13V7M0 1H13V7"/></g>
+  <text x="100" y="153" fill="#295981" font-size="23" font-weight="700" text-anchor="start">Business workflow</text>
+  <path d="M39 179h346" stroke="#bfcfde" stroke-width="1.6"/>
+  <text x="41" y="212" fill="#183a56" font-size="20" font-weight="700" text-anchor="start">Employee or service</text>
+  <text x="41" y="243" fill="#3e5870" font-size="17" font-weight="400" text-anchor="start">Submits a request or triggers an event</text>
+  <path d="M40 265h344" stroke="#d9e1eb" stroke-width="1"/>
+  <text x="41" y="296" fill="#183a56" font-size="20" font-weight="700" text-anchor="start">Planning agent</text>
+  <text x="41" y="327" fill="#3e5870" font-size="17" font-weight="400" text-anchor="start">Breaks down the goal and assigns work</text>
+  <path d="M40 349h344" stroke="#d9e1eb" stroke-width="1"/>
+  <text x="41" y="380" fill="#183a56" font-size="20" font-weight="700" text-anchor="start">Worker agent</text>
+  <text x="41" y="411" fill="#3e5870" font-size="16" font-weight="400" text-anchor="start">Selects the tool, resource and arguments</text>
+  <path d="M40 433h344" stroke="#d9e1eb" stroke-width="1"/>
+  <text x="41" y="464" fill="#183a56" font-size="20" font-weight="700" text-anchor="start">SDK / HTTP / MCP</text>
+  <text x="41" y="495" fill="#3e5870" font-size="17" font-weight="400" text-anchor="start">Bind the caller and propose an action</text>
+  <text x="436" y="302" fill="#295981" font-size="14" font-weight="600" text-anchor="middle">Propose</text>
+  <path d="M413 325h45m-12-12 12 12-12 12" stroke="#527494" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="470" y="106" width="380" height="417" rx="14" fill="#e5f6f0" stroke="#83c6b4" stroke-width="1.5"/>
+  <g transform="translate(510 144)" stroke="#086b5a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M0-19L17-12V-2Q17 11 0 20Q-17 11-17-2V-12Z M-8 0L-2 6L9-6"/></g>
+  <text x="548" y="153" fill="#086b5a" font-size="23" font-weight="700" text-anchor="start">Airlok control layer</text>
+  <path d="M487 179h346" stroke="#83c6b4" stroke-width="1.6"/>
+  <text x="489" y="212" fill="#086b5a" font-size="20" font-weight="700" text-anchor="start">Check every dispatch</text>
+  <text x="489" y="243" fill="#3e5870" font-size="16" font-weight="400" text-anchor="start">Identity, grants, resource, inputs and budget</text>
+  <path d="M488 265h344" stroke="#83c6b4" stroke-width="1"/>
+  <rect x="488" y="274" width="78" height="29" rx="7" fill="#086b5a" stroke="none" stroke-width="1.5"/>
+  <text x="527" y="296" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">Allow</text>
+  <text x="489" y="327" fill="#3e5870" font-size="17" font-weight="400" text-anchor="start">Consume the permit and charge budgets</text>
+  <path d="M488 349h344" stroke="#83c6b4" stroke-width="1"/>
+  <rect x="488" y="358" width="78" height="29" rx="7" fill="#985a06" stroke="none" stroke-width="1.5"/>
+  <text x="527" y="380" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">Hold</text>
+  <text x="489" y="411" fill="#3e5870" font-size="17" font-weight="400" text-anchor="start">Pause for review and recheck on retry</text>
+  <path d="M488 433h344" stroke="#83c6b4" stroke-width="1"/>
+  <rect x="488" y="442" width="78" height="29" rx="7" fill="#a43725" stroke="none" stroke-width="1.5"/>
+  <text x="527" y="464" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">Block</text>
+  <text x="489" y="495" fill="#3e5870" font-size="16" font-weight="400" text-anchor="start">Deny on policy, budget or permit failure</text>
+  <text x="884" y="302" fill="#295981" font-size="14" font-weight="600" text-anchor="middle">Allow</text>
+  <path d="M861 325h45m-12-12 12 12-12 12" stroke="#527494" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="918" y="106" width="380" height="417" rx="14" fill="#ffffff" stroke="#bfcedd" stroke-width="1.5"/>
+  <g transform="translate(958 144)" stroke="#295981" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="-18" y="-16" width="36" height="13" rx="3"/><rect x="-18" y="3" width="36" height="13" rx="3"/><path d="M-11-10H-7M-11 10H-7M8-10H11M8 10H11"/></g>
+  <text x="996" y="153" fill="#295981" font-size="23" font-weight="700" text-anchor="start">Execution options</text>
+  <path d="M935 179h346" stroke="#bfcfde" stroke-width="1.6"/>
+  <text x="937" y="212" fill="#183a56" font-size="20" font-weight="700" text-anchor="start">Other agents (A2A)</text>
+  <text x="937" y="243" fill="#3e5870" font-size="16" font-weight="400" text-anchor="start">Narrow grants and govern task handoffs *</text>
+  <path d="M936 265h344" stroke="#d9e1eb" stroke-width="1"/>
+  <text x="937" y="296" fill="#183a56" font-size="20" font-weight="700" text-anchor="start">MCP tools</text>
+  <text x="937" y="327" fill="#3e5870" font-size="16" font-weight="400" text-anchor="start">Invoke an authorized tool via a connector *</text>
+  <path d="M936 349h344" stroke="#d9e1eb" stroke-width="1"/>
+  <text x="937" y="380" fill="#183a56" font-size="20" font-weight="700" text-anchor="start">APIs and databases</text>
+  <text x="937" y="411" fill="#3e5870" font-size="17" font-weight="400" text-anchor="start">Connectors hold production credentials</text>
+  <path d="M936 433h344" stroke="#d9e1eb" stroke-width="1"/>
+  <text x="937" y="464" fill="#183a56" font-size="20" font-weight="700" text-anchor="start">Code and scripts</text>
+  <text x="937" y="495" fill="#3e5870" font-size="17" font-weight="400" text-anchor="start">Isolate code in Docker or a MicroVM</text>
+  <rect x="22" y="543" width="1276" height="66" rx="11" fill="#17364f" stroke="none" stroke-width="1.5"/>
+  <text x="125" y="584" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">Results and audit</text>
+  <text x="238" y="584" fill="#f4f8fc" font-size="18" font-weight="400" text-anchor="start">Check, redact or withhold output. Record delegation, approval, dispatch and results in the task audit chain.</text>
+  <rect x="22" y="625" width="1276" height="64" rx="11" fill="#e5f6f0" stroke="none" stroke-width="1.5"/>
+  <text x="107" y="665" fill="#086b5a" font-size="20" font-weight="700" text-anchor="middle">Controls</text>
+  <path d="M188 644v27" stroke="#83c6b4" stroke-width="1.6"/>
+  <text x="299" y="665" fill="#086b5a" font-size="17" font-weight="500" text-anchor="middle">Resource checks</text>
+  <path d="M410 644v27" stroke="#83c6b4" stroke-width="1.6"/>
+  <text x="521" y="665" fill="#086b5a" font-size="17" font-weight="500" text-anchor="middle">Cumulative budgets</text>
+  <path d="M632 644v27" stroke="#83c6b4" stroke-width="1.6"/>
+  <text x="743" y="665" fill="#086b5a" font-size="17" font-weight="500" text-anchor="middle">Independent review</text>
+  <path d="M854 644v27" stroke="#83c6b4" stroke-width="1.6"/>
+  <text x="965" y="665" fill="#086b5a" font-size="17" font-weight="500" text-anchor="middle">Single-use permits</text>
+  <path d="M1076 644v27" stroke="#83c6b4" stroke-width="1.6"/>
+  <text x="1187" y="665" fill="#086b5a" font-size="17" font-weight="500" text-anchor="middle">Credential isolation</text>
+  <text x="26" y="730" fill="#3e5870" font-size="17" font-weight="400" text-anchor="start">* Agent message delivery and downstream MCP calls need dedicated connectors. The host still schedules local computation.</text>
+</svg>

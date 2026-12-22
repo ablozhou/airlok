@@ -1,0 +1,80 @@
+flowchart TD
+    %% External Actors and Infrastructure
+    User(["Business User / External Request"])
+    LLM{{"Foundation LLM<br/>Claude / GPT / Gemini"}}
+    HumanReviewer(["Independent Human Reviewer<br/>Compliance Console"])
+    ProdDB[("Production Enterprise Systems<br/>Core DB / Banking / Cloud APIs")]
+
+    %% Big Box 1: Enterprise Multi-Agent System
+    subgraph BizPlane["[Enterprise Multi-Agent System] (Zero Code Modification)"]
+        direction TB
+        LeadAgent("Lead Planning Agent (Supervisor / Planner)")
+        SubAgent1("Sub-Agent 1: Analyst (Reader / Investigator)")
+        SubAgent2("Sub-Agent 2: Executor (Operator / Dispatcher)")
+        MCP(["MCP Protocol Layer (Model Context Protocol)"])
+
+        LeadAgent -->|"Decompose tasks"| SubAgent1
+        LeadAgent -->|"Decompose tasks"| SubAgent2
+        SubAgent2 -->|"Propose tool action"| MCP
+    end
+
+    %% Big Box 2: Newly Deployed Airlok Control Plane
+    subgraph AirlokPlane["[Newly Deployed Airlok Control Plane] (Authoritative Security Kernel)"]
+        direction TB
+        G1["1. Principal Identity & Scope Admission"]
+        G2["2. Monotonic Attenuation (Grant)"]
+        G3["3. Ancestral Quota Lock (Anti-Smurfing)"]
+        G4{"4. Policy Evaluation: HITL Triggered?"}
+        G5["5. Single-Use Ed25519 Permit Issuer"]
+        ExecRoute{"Dispatch Routing"}
+        AuditEngine["7. In-Transaction Hash Chain Audit and Log Engine"]
+
+        G1 ==> G2 ==> G3 ==> G4
+        G4 ==>|"Standard action"| G5
+        G5 ==> ExecRoute
+    end
+
+    %% Big Box 3: Governed Execution & Isolation Sandbox Plane
+    subgraph DataPlane["[Governed Execution & Isolation Sandbox Plane] (Key Vault & Physical Isolation)"]
+        direction TB
+        Connector[["Governed Connector (Sole Holder of Production Secrets)"]]
+        Sandbox[["Execution Sandbox (MicroVM / Docker Hardware Isolation)"]]
+        Redactor["Sensitive Data Redaction Engine (Recursive Redaction)"]
+        AuditDB[("Tamper-Proof Audit Store (SHA-256 Merkle / WORM)")]
+        SIEM(["Enterprise SIEM / OpenTelemetry / SOC"])
+    end
+
+    %% Native Business Dataflow (Thin Solid Arrows)
+    User -->|"Submit request"| LeadAgent
+    LeadAgent <-->|"Planning & reasoning"| LLM
+    SubAgent1 <-->|"Data analysis"| LLM
+    SubAgent2 <-->|"Parameter deduction"| LLM
+    MCP -->|"Return safe result"| SubAgent2
+    SubAgent2 -->|"Report progress"| LeadAgent
+    SubAgent1 -->|"Report analytics"| LeadAgent
+    LeadAgent -->|"Deliver response"| User
+
+    %% Airlok Non-Invasive Interventions (Dashed Arrows)
+    LeadAgent -.->|"Intervention 1: Register Principal"| G1
+    SubAgent2 -.->|"Intervention 2: Verify monotonic Grant"| G2
+    MCP -.->|"Intervention 3: Transparent ActionSpec redirect"| G3
+    Redactor -.->|"Intervention 6: Recursive redaction (Safe Result)"| MCP
+
+    %% Authoritative Control & Production/Sandbox Dispatch (Thick Arrows)
+    G4 ==>|"Intervention 4: High-risk suspension"| HumanReviewer
+    HumanReviewer ==>|"Independent review sign-off"| G5
+    ExecRoute ==>|"Business API / Payment calls"| Connector
+    ExecRoute ==>|"Code / Script execution (sandbox.exec)"| Sandbox
+    Connector ==>|"Intervention 5: Execute with production secrets"| ProdDB
+    ProdDB ==>|"Return raw data"| Redactor
+    Sandbox ==>|"Networkless execution (No host mounts / Anti-escape)"| Redactor
+
+    %% Audit & Security Logging Lineage (Thick Double & Dashed Arrows)
+    Redactor ==>|"Execution summary and event stream"| AuditEngine
+    AuditEngine ==>|"Intervention 7: In-transaction atomic append"| AuditDB
+    AuditEngine -.->|"SIEM structured JSON log stream"| SIEM
+
+    %% Boundary styles
+    style BizPlane fill:none,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5;
+    style AirlokPlane fill:none,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5;
+    style DataPlane fill:none,stroke:#ea580c,stroke-width:2px,stroke-dasharray: 5 5;

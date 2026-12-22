@@ -16,39 +16,9 @@
 
 **Airlok 的架构哲学是：假定大语言模型随时可能被越狱、被操纵或产生幻觉，但通过底层确定性的操作系统级治理内核，彻底封死其越权和作恶的物理路径。**
 
-```mermaid
-flowchart LR
-    subgraph Cognitive["不受信任的认知空间 (Probabilistic and Untrusted)"]
-        direction TB
-        LLM("大语言模型推理与自主规划")
-        Inject(["间接提示词注入风险 (Indirect Injection)"])
-        Halluc(["幻觉失控与越狱风险 (Jailbreak / Hallucination)"])
-        Agents("多 Agent 复杂任务分拆与协同")
-    end
+![模型规划与生产系统之间的治理边界](imgs/governance-boundary-cn.svg)
 
-    subgraph Kernel["确定性的物理执行与治理内核 (Deterministic Kernel)"]
-        direction TB
-        K1["1. 身份防伪四元组 (Principal)"]
-        K2["2. 单调权限衰减律 (Monotonicity)"]
-        K3["3. 全祖先累计配额行级锁 (Anti-Smurfing)"]
-        K4{"4. 内核反自审与人机协同 (HITL)"}
-        K5["5. 单次消费 Ed25519 许可 (Anti-Replay)"]
-        K6["6. 物理断网瞬态沙盒与 MicroVM 隔离"]
-        K7["7. 事务内 Merkle 链式哈希审计 (WORM)"]
-    end
-
-    subgraph Physical["真实企业受控生产空间 (Enterprise Assets)"]
-        direction TB
-        Prod["企业核心数据库 / 金融出金支付 / 核心云基建"]
-    end
-
-    Cognitive ==>|"提议结构化参数 (ActionSpec)"| Kernel
-    Kernel ==>|"单次许可 + 零凭据受控执行"| Physical
-
-    style Cognitive fill:none,stroke:#dc2626,stroke-width:2px,stroke-dasharray: 5 5;
-    style Kernel fill:none,stroke:#16a34a,stroke-width:2px;
-    style Physical fill:none,stroke:#2563eb,stroke-width:2px;
-```
+[Mermaid 源码](mermaid/governance-boundary-cn.mmd)
 
 ---
 
@@ -74,28 +44,9 @@ flowchart LR
 
 Airlok 并不在工具执行的最后一步做简单拦截，而是在 Agent 协作的 7 个微观生命周期环节层层收敛：
 
-```mermaid
-flowchart TD
-    S1["1. 任务规划与身份准入"] --> S2["2. 任务分解与向下委托"]
-    S2 --> S3["3. 工具调用提议与参数校验"]
-    S3 --> S4["4. 配额预占与累计预算锁定"]
-    S4 --> S5{"5. 是否触发 HITL 人工审批?"}
-    S5 -- 是 --> S6["独立合规员签名审批"]
-    S5 -- 否 --> S7["内核签发单次 Ed25519 许可"]
-    S6 --> S7
-    S7 --> S8["6. 双轨受控执行与隔离沙盒"]
-    S8 --> S9["7. 事务内 Merkle 链式哈希审计归档"]
+![从任务规划到审计的七个阶段](imgs/action-stages-cn.svg)
 
-    style S1 fill:none,stroke:#2563eb,stroke-width:1.5px;
-    style S2 fill:none,stroke:#2563eb,stroke-width:1.5px;
-    style S3 fill:none,stroke:#2563eb,stroke-width:1.5px;
-    style S4 fill:none,stroke:#2563eb,stroke-width:1.5px;
-    style S5 fill:none,stroke:#ea580c,stroke-width:1.5px;
-    style S6 fill:none,stroke:#ea580c,stroke-width:1.5px;
-    style S7 fill:none,stroke:#16a34a,stroke-width:1.5px;
-    style S8 fill:none,stroke:#16a34a,stroke-width:1.5px;
-    style S9 fill:none,stroke:#16a34a,stroke-width:1.5px;
-```
+[Mermaid 源码](mermaid/action-stages-cn.mmd)
 
 ### 环节 1：任务规划与身份绑定（Intent & Task Creation）
 - **介入逻辑**：当主管 Agent 启动新任务时，必须以经认证的四元组 `Principal (Tenant, Domain, Project, Identity)` 注册根任务。

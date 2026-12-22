@@ -70,102 +70,45 @@ Mainstream multi-agent frameworks (such as LangGraph, AutoGen, and CrewAI) excel
 
 ---
 
-## Framework Compatibility & Non-Invasive Integration
+## How Airlok fits into enterprise workflows
 
-Enterprises typically run established agent pipelines across diverse ecosystems. Airlok implements **control plane decoupling and protocol transparency** for zero-friction, non-invasive deployment:
+Employees, agents and microservices can all start work. The business application chooses what happens next. At each configured boundary, Airlok checks who may act on which resources, whether approval is required and who may receive the result. Each column pairs a business activity with its controls.
+
+![Employees, agents and microservices interacting with Airlok and enterprise systems across five stages of work](docs/imgs/architecture-overview.svg)
+
+[Mermaid source](docs/mermaid/architecture-overview.mmd)
+
+For example, a service can handle an employee request itself or delegate research to an agent. Resource checks apply when reading data, independent approval gates high-risk actions, and disclosure checks run before delivery. These controls cover only calls routed through Airlok.
+
+[Agent loop and control points](docs/agent_workflow.md) · [Technical architecture](docs/technical_architecture.md) · [Security integrations](docs/security_integrations.md)
 
 ### 1. Traditional Multi-Agent Workflow: Business & Data Planes Conflated (No Control Plane)
 
-In traditional multi-agent pipelines without Airlok, agents handle cognitive planning while directly holding production credentials to read and write backend systems. Business logic and execution data planes are conflated; a single prompt injection compromises the entire enterprise:
+In this setup, the worker agent holds production credentials. If external content tricks it into selecting the wrong tool, the tool still runs with those credentials.
 
-```mermaid
-flowchart TD
-    subgraph TraditionalWorkflow["[Traditional Multi-Agent System] (Business & Data Conflated, No Control Plane)"]
-        direction TB
-        User(["External User / Untrusted Input"]) --> LeadAgent("Lead Planning Agent (Supervisor)")
-        LeadAgent -->|"Decompose & delegate tasks"| WorkerAgent("Worker Agent<br/>(Holds Production Secrets)")
-        WorkerAgent -->|"Direct tool calls / Script execution"| ToolSet["Local Tool Runtime / Scripts (No Isolation)"]
-        ToolSet -->|"Direct mutation / Fund transfers"| Production[("Production Systems<br/>Bank / Core DB / Cloud API")]
-    end
+![Traditional agent workflow and exposed credentials](docs/imgs/traditional-workflow.svg)
 
-    subgraph ThreatBox["[Critical Security Vulnerabilities] (Unprotected Execution)"]
-        direction TB
-        T1["Confused Deputy (Lateral pivot via prompt injection)"]
-        T2["Smurfing / Salami Attacks (Sub-threshold micro-calls)"]
-        T3["Self-Approval (Agent forges approval callback)"]
-        T4["Permit Replay (Network retries cause double-spending)"]
-        T5["Credential Leakage (Keys leaked in debug logs & tool errors)"]
-    end
-
-    WorkerAgent -.->|"Directly exposed to"| ThreatBox
-    ToolSet -.->|"Compromises boundary"| ThreatBox
-
-    style TraditionalWorkflow fill:none,stroke:#ef4444,stroke-width:2px,stroke-dasharray: 5 5;
-    style ThreatBox fill:none,stroke:#dc2626,stroke-width:2px,stroke-dasharray: 4 4;
-```
+[Mermaid source](docs/mermaid/traditional-workflow.mmd)
 
 ---
 
-### 2. Airlok Governed Architecture: Layered Separation of Agents and Governance
+### 2. Who decides whether an action can run?
 
-With Airlok, the architecture is strictly separated into three vertical tiers, physically decoupling the **Enterprise Agent System** from the **Independent Governance & Control System**:
+**Airlok sits on the execution path for governed actions.** It can run in-process through the SDK or behind a gateway. The application still plans and assigns work. Before each dispatch, Airlok rechecks identity, the grant chain, resource policy, approval status and budget.
 
-```mermaid
-flowchart TB
-    %% Layer 1: Enterprise Agent Business System
-    subgraph Layer1["Layer 1: Enterprise Agent Business System (Planning Only · Zero Production Secrets)"]
-        direction LR
-        User(["Business User"]) -->|"Request"| Agent("Multi-Agent Orchestration & LLM Planning<br/>(LangGraph / ADK / MCP / Custom)")
-        Agent -->|"Response"| User
-    end
+![Airlok allows, holds or blocks an action before dispatch to another agent, an MCP tool, a business API or a code sandbox](docs/imgs/governed-architecture.svg)
 
-    %% Layer 2: Airlok Zero-Trust Governance & Control Plane
-    subgraph Layer2["Layer 2: Airlok Zero-Trust Governance & Control Plane (Authoritative & Unbypassable)"]
-        direction LR
-        Auth["1. Identity & Scope Admission<br/>RBAC + ABAC (CEL/Cedar/Rego)<br/>Monotonic Grant · Ancestral Budget Lock"]
-        Human(["2. Independent Human Review<br/>(Anti-Self-Approval HITL)"])
-        Permit["3. Single-Use Ed25519 Permit<br/>& In-Transaction Merkle Audit"]
+[Mermaid source](docs/mermaid/governed-architecture.mmd)
 
-        Auth ==>|"High-risk suspension"| Human
-        Human ==>|"Sign-off"| Permit
-        Auth ==>|"Standard allow"| Permit
-    end
+- **Allow.** The kernel consumes the single-use permit, charges budgets along the grant chain and records dispatch in one transaction. The connector calls the downstream system after commit.
+- **Hold.** Execution pauses for independent review. After approval, the caller requests execution again with the same `action_id` and the kernel repeats its checks.
+- **Block.** An unauthorized action, an exhausted budget or an invalid permit stops dispatch before any downstream call.
 
-    %% Layer 3: Governed Execution Sandboxes & Production Infrastructure
-    subgraph Layer3["Layer 3: Governed Execution Sandboxes & Infrastructure (Isolated Secrets & Audit Store)"]
-        direction LR
-        Conn[["Governed Connector<br/>(Secret-Injected APIs)"]] -->|"Controlled call"| Prod[("Enterprise Production Systems")]
-        Sbox[["Isolation Sandbox<br/>(Docker / MicroVM)"]]
-        SIEM(["SIEM Logs &<br/>WORM Audit Store"])
-    end
+**Integration and execution have different roles.** LangGraph and Google ADK can use tool adapters. Other clients can use the HTTP gateway or MCP. Airlok’s MCP server exposes proposal, status and execution tools. Calling a downstream MCP tool or delivering a message to another agent requires an appropriate connector. Trusted connectors access business APIs and databases with their own credentials. Sandboxes handle code that requires isolation.
 
-    %% Cross-Layer Dataflow
-    Agent -.->|"1. Intercept ActionSpec"| Auth
-    Permit ==>|"2a. API / DB calls"| Conn
-    Permit ==>|"2b. Code / scripts"| Sbox
-    Permit -.->|"3. Structured logs & hash chain"| SIEM
-    Layer3 -.->|"4. Recursively Redacted Safe Result"| Agent
+The host controls local reasoning and calls outside Airlok. To prevent bypass, restrict direct network access to production systems and keep production credentials with connectors.
 
-    style Layer1 fill:none,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5;
-    style Layer2 fill:none,stroke:#16a34a,stroke-width:2px;
-    style Layer3 fill:none,stroke:#ea580c,stroke-width:2px,stroke-dasharray: 5 5;
-```
-
-> For the detailed entity-level interaction diagram and seven-stage lifecycle interception flow, see [Technical Architecture & Security Specification](docs/technical_architecture.md#11-multi-agent-lifecycle--physical-three-plane-separation-architecture).
-
-1. **Anthropic MCP Transparent Provider**: Runs as a standard Model Context Protocol (MCP) tool server. Agents discover tools natively while calls are redirected through kernel access controls with zero application rewrites.
-2. **HTTP REST Boundary Gateway**: Exposes Bearer-authenticated endpoints for non-Python agents. Agent environments retain **zero production API keys, connection strings, or signing secrets**.
-3. **Orchestration Extensions**: Turnkey nodes for LangGraph state machine suspension/resume and Google ADK / Model Armor prompt scanning and data redaction.
-4. **Seven-Stage Lifecycle Interception**:
-   - `Task Admission`: Authenticated `Principal` binding prevents unauthorized cross-project lateral movement.
-   - `Downward Delegation`: Monotonic attenuation guarantees child permissions and budgets never expand.
-   - `Proposal Validation`: Structured schema validation and optimistic concurrency version locking prevent in-flight tampering.
-   - `Quota Reservation`: Atomic row-level database transactions lock and aggregate all-ancestor budgets, defeating smurfing.
-   - `Human-in-the-Loop`: Kernel-enforced anti-self-approval physically blocks agents from approving actions.
-   - `Controlled Execution`: Single-use Ed25519 permits with pre-dispatch state transitions eliminate replay and double spending.
-   - `Tamper-Proof Audit`: Full-lifecycle SHA-256 Merkle chain hash records ensure forensic non-repudiation.
-
-> For the detailed execution timeline and microscopic lifecycle state transitions, see [Whitepaper Section 3: Seven-Stage Microscopic Lifecycle Intervention](docs/whitepaper.md#3-seven-stage-microscopic-lifecycle-intervention).
+[Technical architecture](docs/technical_architecture.md#11-multi-agent-lifecycle--physical-three-plane-separation-architecture) · [Action lifecycle](docs/whitepaper.md#3-seven-stage-microscopic-lifecycle-intervention)
 
 ---
 

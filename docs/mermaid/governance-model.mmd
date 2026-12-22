@@ -1,0 +1,14 @@
+flowchart TD
+    T[Tenant] --> D[Business domain]
+    D --> P[Project]
+    P --> R[Controlled resource]
+    U[Human user or service account] --> G[Group]
+    G --> B[Scoped role binding]
+    U --> B
+    B --> A[Allowed action set]
+    W[Workload capability ceiling] --> E[Effective authority]
+    A --> E
+    R --> E
+    E --> K[Task tree and ancestor grants]
+    S --> X[Single-use Ed25519 permit]
+    K --> S[Current policy and HITL conditions]

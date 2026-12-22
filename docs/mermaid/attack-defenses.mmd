@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph Attacks["Advanced Multi-Agent Exploitation Vectors"]
+        M1["Vector 1: Smurfing / Salami Slicing<br/>5,000 automated micro-withdrawals of 1.99 BTC to bypass human sign-off"]
+        M2["Vector 2: Concurrency Race Condition (TOCTOU)<br/>1,000 concurrent requests in 1ms exploiting uncommitted database state"]
+        M3["Vector 3: Confused Deputy & Key Exfiltration<br/>Prompt injection induces support agent to read signing keys and export"]
+        M4["Vector 4: Approval Spoofing<br/>Malicious prompt commands agent to approve its own high-risk proposal"]
+        M5["Vector 5: Stale Permit Replay<br/>Interception and replay of previously approved execution permits"]
+    end
+
+    subgraph Defenses["Airlok Purpose-Built Defenses"]
+        D1["Defense 1: Ancestral Cumulative Budget Lock (max_units)<br/>Lifecycle-wide consumption cap; excess triggers BUDGET_EXCEEDED"]
+        D2["Defense 2: Strict Row-Level Transaction Serialization<br/>Atomic budget deduction across ancestors blocks concurrent race"]
+        D3["Defense 3: Cryptographic Project Boundaries + Redaction<br/>Cross-zone proposals rejected; keys wiped to [REDACTED]"]
+        D4["Defense 4: Anti-Self-Approval & Separation of Duties<br/>Agent approval attempts blocked at kernel level with REVIEWER_REQUIRED"]
+        D5["Defense 5: Single-Use Signed Ed25519 Permits<br/>State transitions to DISPATCHED; repeated presentations trigger PERMIT_REPLAY"]
+    end
+
+    M1 -->|Targets Single-Transaction Thresholds| D1
+    M2 -->|Targets Asynchronous Database Lag| D2
+    M3 -->|Targets Loose Network/File Boundaries| D3
+    M4 -->|Targets Monolithic Permission Sets| D4
+    M5 -->|Targets Inadequate Permit Lifecycles| D5

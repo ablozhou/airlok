@@ -1,0 +1,23 @@
+block-beta
+    columns 11
+    Heading["Airlok governance layers"]:6 Credentials["Trusted connector holds production credentials"]:5
+    Agents["Business workflow<br/>Employee or service<br/>Submits a request or triggers an event<br/>Planning agent<br/>Breaks down the goal and assigns work<br/>Worker agent<br/>Selects the tool, resource and arguments<br/>SDK / HTTP / MCP<br/>Bind the caller and propose an action"]:3
+    Step0<["Propose"]>(right)
+    Airlok["Airlok control layer<br/>Check every dispatch<br/>Identity, grants, resource, inputs and budget<br/>Allow<br/>Consume the permit and charge budgets<br/>Hold<br/>Pause for review and recheck on retry<br/>Block<br/>Deny on policy, budget or permit failure"]:3
+    Step1<["Allow"]>(right)
+    Execution["Execution options<br/>Other agents (A2A)<br/>Narrow grants and govern task handoffs *<br/>MCP tools<br/>Invoke an authorized tool via a connector *<br/>APIs and databases<br/>Connectors hold production credentials<br/>Code and scripts<br/>Isolate code in Docker or a MicroVM"]:3
+    Trace["Results and audit<br/>Check, redact or withhold output. Record delegation, approval, dispatch and results in the task audit chain."]:11
+    Summary["Controls"]:1
+    Item0["Resource checks"]:2
+    Item1["Cumulative budgets"]:2
+    Item2["Independent review"]:2
+    Item3["Single-use permits"]:2
+    Item4["Credential isolation"]:2
+
+    Note["* Agent message delivery and downstream MCP calls need dedicated connectors. The host still schedules local computation."]:11
+    classDef heading fill:#17364f,stroke:#17364f,color:#ffffff
+    classDef normal fill:#edf4fc,stroke:#adc6dc,color:#153d62
+    classDef focus fill:#dff6ee,stroke:#4f9d8b,color:#0d5d50
+    class Heading,Trace,Summary heading
+    class Agents,Execution normal
+    class Credentials,Airlok,Item0,Item1,Item2,Item3,Item4 focus

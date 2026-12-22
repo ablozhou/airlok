@@ -16,39 +16,9 @@ Most existing AI security solutions operate on probabilistic defenses: relying o
 
 **Airlok assumes the LLM can be manipulated, jailbroken, or hallucinated at any moment, and uses a deterministic, OS-grade authorization kernel to physically terminate unauthorized execution paths.**
 
-```mermaid
-flowchart LR
-    subgraph Cognitive["Untrusted Cognitive Space (Probabilistic and Untrusted)"]
-        direction TB
-        LLM("Large Language Model Planning & Reasoning")
-        Inject(["Indirect Prompt Injection Vulnerabilities"])
-        Halluc(["Hallucinations & Jailbreak Risks"])
-        Agents("Autonomous Multi-Agent Task Decomposition")
-    end
+![Governance between model planning and production systems](imgs/governance-boundary.svg)
 
-    subgraph Kernel["Deterministic Execution & Governance Kernel"]
-        direction TB
-        K1["1. Cryptographic Principal Four-Tuple"]
-        K2["2. Monotonic Delegation Attenuation"]
-        K3["3. All-Ancestor Quota Row Locks"]
-        K4{"4. Kernel Anti-Self-Approval & HITL"}
-        K5["5. Single-Use Ed25519 Execution Permit"]
-        K6["6. Air-Gapped Sandbox & MicroVM Isolation"]
-        K7["7. In-Transaction Merkle Audit Chain"]
-    end
-
-    subgraph Physical["Controlled Enterprise Production Assets"]
-        direction TB
-        Prod["Core Enterprise Databases / Banking Rails / Cloud Infrastructure"]
-    end
-
-    Cognitive ==>|"Propose structured ActionSpec"| Kernel
-    Kernel ==>|"Single-use permit + zero-secret execution"| Physical
-
-    style Cognitive fill:none,stroke:#dc2626,stroke-width:2px,stroke-dasharray: 5 5;
-    style Kernel fill:none,stroke:#16a34a,stroke-width:2px;
-    style Physical fill:none,stroke:#2563eb,stroke-width:2px;
-```
+[Mermaid source](mermaid/governance-boundary.mmd)
 
 ---
 
@@ -74,28 +44,9 @@ Enterprises have built production agents using LangChain, LangGraph, CrewAI, Aut
 
 Airlok enforces governance not merely at tool dispatch, but across seven distinct stages of multi-agent collaboration:
 
-```mermaid
-flowchart TD
-    S1["1. Task Planning & Admission"] --> S2["2. Downward Delegation"]
-    S2 --> S3["3. Proposal & Schema Validation"]
-    S3 --> S4["4. Quota Reservation & Budget Lock"]
-    S4 --> S5{"5. Triggers HITL Review?"}
-    S5 -- Yes --> S6["Independent Compliance Sign-Off"]
-    S5 -- No --> S7["Single-Use Ed25519 Permit Issued"]
-    S6 --> S7
-    S7 --> S8["6. Dual-Track Governed Execution & Sandboxing"]
-    S8 --> S9["7. In-Transaction Merkle Chain Audit Archival"]
+![Seven stages from task planning to audit](imgs/action-stages.svg)
 
-    style S1 fill:none,stroke:#2563eb,stroke-width:1.5px;
-    style S2 fill:none,stroke:#2563eb,stroke-width:1.5px;
-    style S3 fill:none,stroke:#2563eb,stroke-width:1.5px;
-    style S4 fill:none,stroke:#2563eb,stroke-width:1.5px;
-    style S5 fill:none,stroke:#ea580c,stroke-width:1.5px;
-    style S6 fill:none,stroke:#ea580c,stroke-width:1.5px;
-    style S7 fill:none,stroke:#16a34a,stroke-width:1.5px;
-    style S8 fill:none,stroke:#16a34a,stroke-width:1.5px;
-    style S9 fill:none,stroke:#16a34a,stroke-width:1.5px;
-```
+[Mermaid source](mermaid/action-stages.mmd)
 
 ### Stage 1: Task Planning and Identity Binding (Intent & Task Creation)
 - **Logic**: Root tasks require registration by an authenticated four-tuple `Principal (Tenant, Domain, Project, Identity)`.

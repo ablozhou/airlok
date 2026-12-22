@@ -1,0 +1,34 @@
+flowchart TD
+    subgraph L1["第 1 层：工作负载物理形态分级 (Workload Kind)"]
+        W1["Human Workload (人类用户)"]
+        W2["Agent Workload (自主智能体)"]
+        W3["Service Workload (审计与系统服务)"]
+        W1 -.->|独占| P1["tasks.review (人工审批权)"]
+        W2 -.->|内核硬编码阻断| P2["严禁审批动作，配置 approver 角色也直接拦截"]
+    end
+
+    subgraph L2["第 2 层：工作负载能力上限天花板 (Workload Ceiling)"]
+        C1["只读分析类 Agent: 仅允许 orders.read"]
+        C2["执行类 Agent: 仅允许 orders.refund"]
+        C3["超限阻断: 越过该天花板的动作提议一律判定 POLICY_DENIED"]
+    end
+
+    subgraph L3["第 3 层：RBAC 三级作用域分级 (Scope Hierarchy)"]
+        S1["Tenant 租户级"] --> S2["Domain 业务领域级 (如 commerce)"] --> S3["Project 项目级 (如 demo)"]
+    end
+
+    subgraph L4["第 4 层：细粒度资源与属性策略分级 (Resource ABAC)"]
+        R1["精确匹配: 工具名 + 资源统一标识符"]
+        R2["动态前置条件: resource_attributes (如 status == active)"]
+        R3["风险阈值判定: 单次动作最大配额 max_units"]
+        R4["审批触发判定: approval_required == true"]
+    end
+
+    subgraph L5["第 5 层：动态运行期委托配额单调递减 (Delegation Attenuation)"]
+        D1["最大调用次数 (max_calls) 递减扣减"]
+        D2["业务消耗额度 (max_units) 沿祖先链原子扣减"]
+        D3["有效期 (ttl_seconds) 只能缩短，绝不可延长"]
+        D4["委托深度 (delegation_depth) 递减至 0 时禁止再分叉子任务"]
+    end
+
+    L1 --> L2 --> L3 --> L4 --> L5

@@ -1,0 +1,15 @@
+stateDiagram-v2
+    [*] --> PREPARED: propose 提议动作并绑定不可变参数摘要
+    PREPARED --> APPROVAL_REQUIRED: 策略命中需审批规则
+    PREPARED --> DISPATCHED: 免审规则直接进入调度
+    APPROVAL_REQUIRED --> APPROVED: 独立合规人工核准
+    APPROVAL_REQUIRED --> REJECTED: 审批驳回 / 策略变更使审批作废
+    REJECTED --> [*]
+    APPROVED --> DISPATCHED: 验证短期 Permit 并原子扣减祖先预算
+    DISPATCHED --> SUCCEEDED: 外部连接器报告成功并清洗输出
+    DISPATCHED --> FAILED: 连接器抛出明确无副作用异常
+    DISPATCHED --> UNKNOWN: 外部网络超时或下游状态不确定
+    UNKNOWN --> RECONCILED: 通过只读下游对账凭据消除不确定性
+    RECONCILED --> SUCCEEDED
+    SUCCEEDED --> [*]
+    FAILED --> [*]

@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph Cognitive["Untrusted Cognitive Space (Probabilistic and Untrusted)"]
+        direction LR
+        LLM("Large Language Model Planning & Reasoning")
+        Inject(["Indirect Prompt Injection Vulnerabilities"])
+        Halluc(["Hallucinations & Jailbreak Risks"])
+        Agents("Autonomous Multi-Agent Task Decomposition")
+    end
+
+    subgraph Kernel["Deterministic Execution & Governance Kernel"]
+        direction LR
+        K1["1. Cryptographic Principal Four-Tuple"]
+        K2["2. Monotonic Delegation Attenuation"]
+        K3["3. All-Ancestor Quota Row Locks"]
+        K4{"4. Kernel Anti-Self-Approval & HITL"}
+        K5["5. Single-Use Ed25519 Execution Permit"]
+        K6["6. Air-Gapped Sandbox & MicroVM Isolation"]
+        K7["7. In-Transaction Merkle Audit Chain"]
+    end
+
+    subgraph Physical["Controlled Enterprise Production Assets"]
+        direction LR
+        Prod["Core Enterprise Databases / Banking Rails / Cloud Infrastructure"]
+    end
+
+    Cognitive ==>|"Propose structured ActionSpec"| Kernel
+    Kernel ==>|"Single-use permit + zero-secret execution"| Physical
+
+    style Cognitive fill:none,stroke:#dc2626,stroke-width:2px,stroke-dasharray: 5 5;
+    style Kernel fill:none,stroke:#16a34a,stroke-width:2px;
+    style Physical fill:none,stroke:#2563eb,stroke-width:2px;

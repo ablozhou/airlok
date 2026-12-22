@@ -14,55 +14,32 @@ Applies to the current repository implementation. This document describes implem
 
 ## 1. Architectural Overview and Design Philosophy
 
-Airlok is an authoritative **zero-trust authorization, monotonic delegation attenuation, human-in-the-loop approval, and controlled execution kernel** designed for autonomous multi-agent applications in high-risk domains (such as automated fund disbursements, core infrastructure operations, and governed data flows).
+Employees, agents and microservices share business workflows. The host assigns work, delivers messages and advances the process. Airlok governs operations routed through it, such as reading data, delegating authority, changing business records and sending results. Stages may repeat or be skipped. A service can also use Airlok without an agent.
 
-In multi-agent systems, large language models (LLMs) perform natural language understanding and task planning. However, **models must never serve as the root of security authorization**. Airlok physically decouples planning from authorization: agents may propose action arguments, but whether an action is permitted, what budget limits apply, and whether qualified human sign-off is mandatory are strictly decided by the deterministic Airlok zero-trust kernel.
+![Enterprise participants, workflow stages, Airlok controls and connected systems](imgs/architecture-overview.svg)
 
-```mermaid
-flowchart TD
-    subgraph Ingress["1. Ingress & Framework Adapters"]
-        A1["Python Native SDK"]
-        A2["Remote Agents via HTTP Gateway"]
-        A3["Tool Integration via Model Context Protocol / MCP"]
-        A4["Orchestration Adapters (LangGraph / Google ADK)"]
-    end
+[Mermaid source](mermaid/architecture-overview.mmd)
 
-    subgraph Governance["2. Airlok Core Governance Kernel"]
-        B1["Identity Resolution & Principal Binding"]
-        B2["Policy Decision Engine (ConfiguredPolicy ABAC/RBAC)"]
-        B3["Monotonic Delegation Attenuation Engine"]
-        B4["Content Safety Gateways (Content Guards / Model Armor)"]
-        B5["Independent Human-in-the-Loop Review"]
-        B6["Single-Use Execution Permit Signing (Ed25519)"]
-    end
+**Integration boundaries** depend on the host. The trusted host binds identity and task grants through the SDK, HTTP gateway or MCP. The host must explicitly route messages, model calls and final replies through these controls. Asterisks mark A2A delivery, downstream token exchange and PII detection, which require connectors, identity services or detector configuration. See [security integrations](security_integrations.md).
 
-    subgraph Storage["3. Storage & Audit Pipeline"]
-        C1["Strict Consistency State Machine (SQLite / PostgreSQL)"]
-        C2["In-Transaction Hash-Chained Audit Events"]
-        C3["Transactional Outbox & Signed Checkpoints"]
-        C4["Observability & Anomaly Probes (OpenTelemetry / SIEM)"]
-    end
+### Agent loop and Airlok control points
 
-    subgraph Execution["4. Controlled Execution Boundary"]
-        D1["Trusted Business Connectors"]
-        D2["Isolated Execution Runners (Docker / MicroVM / Kata)"]
-        D3["Recursive Secret Redaction (safe_result)"]
-        D4["Downstream Reconciliation & Lease Locks"]
-    end
+Solid arrows trace the agent's execution path. Dashed arrows show where Airlok intervenes. A direct reply skips tool execution but still passes through output checks. When the model proposes a tool call, Airlok checks the grant chain, resource policy, budget and approval before dispatch. Tool results are scanned for injected instructions before they reenter context.
 
-    A1 & A2 & A3 & A4 --> B1
-    B1 --> B2 --> B3 --> B4
-    B4 -->|Approval Required| B5
-    B4 -->|Direct / Approved| B6
-    B5 --> B6
-    B2 & B3 & B5 & B6 <--> C1
-    C1 --> C2 --> C3
-    C1 --> C4
-    B6 --> D1 & D2
-    D1 & D2 --> D3
-    D3 --> C1
-    D1 -.-> D4
-```
+![Agent reasoning and execution loop with identity, input, authorization, review, isolation, output and audit controls](imgs/enterprise-integration.svg)
+
+[Mermaid source](mermaid/enterprise-integration.mmd)
+
+The [multi-agent example](agent_workflow.md#1-follow-a-refund-through-two-agents) shows how lookup, delegation, independent review and execution fit together.
+
+<details>
+<summary>Inspect Airlok components and internal data flow</summary>
+
+![Airlok adapters, governance, storage and execution components](imgs/kernel-components.svg)
+
+[Mermaid source](mermaid/kernel-components.mmd)
+
+</details>
 
 ### 1.1 Multi-Agent Lifecycle & Physical Three-Plane Separation Architecture
 
@@ -70,33 +47,11 @@ In enterprise deployments, multi-agent pipelines collaborate dynamically (lead p
 
 #### Architecture Pattern 1: Traditional Multi-Agent Workflow (Conflated Business & Data Planes, No Control Plane)
 
-In traditional multi-agent systems without Airlok, agents handle high-level task planning while directly holding production credentials to mutate backend databases and APIs. Because business planning and data execution are conflated in the same process, a single prompt injection compromises the entire enterprise:
+The planner delegates work to a worker that holds production credentials. Without an independent authorization check on tool calls, injected instructions can cause the worker to exercise privileges beyond the task's scope.
 
-```mermaid
-flowchart TD
-    subgraph TraditionalWorkflow["[Traditional Multi-Agent System] (Business & Data Conflated, No Control Plane)"]
-        direction TB
-        User(["External User / Untrusted Input"]) --> LeadAgent("Lead Planning Agent (Supervisor)")
-        LeadAgent -->|"Decompose & delegate tasks"| WorkerAgent("Worker Agent<br/>(Holds Production Secrets)")
-        WorkerAgent -->|"Direct tool calls / Script execution"| ToolSet["Local Tool Runtime / Scripts (No Isolation)"]
-        ToolSet -->|"Direct mutation / Fund transfers"| Production[("Production Systems<br/>Bank / Core DB / Cloud API")]
-    end
+![Traditional agent workflow and exposed credentials](imgs/traditional-workflow.svg)
 
-    subgraph ThreatBox["[Critical Security Vulnerabilities] (Unprotected Execution)"]
-        direction TB
-        T1["Confused Deputy (Lateral pivot via prompt injection)"]
-        T2["Smurfing / Salami Attacks (Sub-threshold micro-calls)"]
-        T3["Self-Approval (Agent forges approval callback)"]
-        T4["Permit Replay (Network retries cause double-spending)"]
-        T5["Credential Leakage (Keys leaked in debug logs & tool errors)"]
-    end
-
-    WorkerAgent -.->|"Directly exposed to"| ThreatBox
-    ToolSet -.->|"Compromises boundary"| ThreatBox
-
-    style TraditionalWorkflow fill:none,stroke:#ef4444,stroke-width:2px,stroke-dasharray: 5 5;
-    style ThreatBox fill:none,stroke:#dc2626,stroke-width:2px,stroke-dasharray: 4 4;
-```
+[Mermaid source](mermaid/traditional-workflow.mmd)
 
 ---
 
@@ -104,88 +59,9 @@ flowchart TD
 
 With Airlok, organizations enforce three clear operational boundaries: the **Enterprise Multi-Agent System**, the **Newly Deployed Airlok Control Plane**, and the **Governed Execution & Isolation Sandbox Plane (MicroVM / Docker Hardware Isolation)**. Through distinct node geometries (rounded rectangles for agents, standard rectangles for kernel modules, double borders for connectors and sandboxes, and cylinders for databases) and styled arrows, the diagram concisely depicts how Airlok intervenes across every critical step:
 
-```mermaid
-flowchart TD
-    %% External Actors and Infrastructure
-    User(["Business User / External Request"])
-    LLM{{"Foundation LLM<br/>Claude / GPT / Gemini"}}
-    HumanReviewer(["Independent Human Reviewer<br/>Compliance Console"])
-    ProdDB[("Production Enterprise Systems<br/>Core DB / Banking / Cloud APIs")]
+![Airlok checks across planning, authorization and execution](imgs/action-interception.svg)
 
-    %% Big Box 1: Enterprise Multi-Agent System
-    subgraph BizPlane["[Enterprise Multi-Agent System] (Zero Code Modification)"]
-        direction TB
-        LeadAgent("Lead Planning Agent (Supervisor / Planner)")
-        SubAgent1("Sub-Agent 1: Analyst (Reader / Investigator)")
-        SubAgent2("Sub-Agent 2: Executor (Operator / Dispatcher)")
-        MCP(["MCP Protocol Layer (Model Context Protocol)"])
-
-        LeadAgent -->|"Decompose tasks"| SubAgent1
-        LeadAgent -->|"Decompose tasks"| SubAgent2
-        SubAgent2 -->|"Propose tool action"| MCP
-    end
-
-    %% Big Box 2: Newly Deployed Airlok Control Plane
-    subgraph AirlokPlane["[Newly Deployed Airlok Control Plane] (Authoritative Security Kernel)"]
-        direction TB
-        G1["1. Principal Identity & Scope Admission"]
-        G2["2. Monotonic Attenuation (Grant)"]
-        G3["3. Ancestral Quota Lock (Anti-Smurfing)"]
-        G4{"4. Policy Evaluation: HITL Triggered?"}
-        G5["5. Single-Use Ed25519 Permit Issuer"]
-        ExecRoute{"Dispatch Routing"}
-        AuditEngine["7. In-Transaction Hash Chain Audit and Log Engine"]
-
-        G1 ==> G2 ==> G3 ==> G4
-        G4 ==>|"Standard action"| G5
-        G5 ==> ExecRoute
-    end
-
-    %% Big Box 3: Governed Execution & Isolation Sandbox Plane
-    subgraph DataPlane["[Governed Execution & Isolation Sandbox Plane] (Key Vault & Physical Isolation)"]
-        direction TB
-        Connector[["Governed Connector (Sole Holder of Production Secrets)"]]
-        Sandbox[["Execution Sandbox (MicroVM / Docker Hardware Isolation)"]]
-        Redactor["Sensitive Data Redaction Engine (Recursive Redaction)"]
-        AuditDB[("Tamper-Proof Audit Store (SHA-256 Merkle / WORM)")]
-        SIEM(["Enterprise SIEM / OpenTelemetry / SOC"])
-    end
-
-    %% Native Business Dataflow (Thin Solid Arrows)
-    User -->|"Submit request"| LeadAgent
-    LeadAgent <-->|"Planning & reasoning"| LLM
-    SubAgent1 <-->|"Data analysis"| LLM
-    SubAgent2 <-->|"Parameter deduction"| LLM
-    MCP -->|"Return safe result"| SubAgent2
-    SubAgent2 -->|"Report progress"| LeadAgent
-    SubAgent1 -->|"Report analytics"| LeadAgent
-    LeadAgent -->|"Deliver response"| User
-
-    %% Airlok Non-Invasive Interventions (Dashed Arrows)
-    LeadAgent -.->|"Intervention 1: Register Principal"| G1
-    SubAgent2 -.->|"Intervention 2: Verify monotonic Grant"| G2
-    MCP -.->|"Intervention 3: Transparent ActionSpec redirect"| G3
-    Redactor -.->|"Intervention 6: Recursive redaction (Safe Result)"| MCP
-
-    %% Authoritative Control & Production/Sandbox Dispatch (Thick Arrows)
-    G4 ==>|"Intervention 4: High-risk suspension"| HumanReviewer
-    HumanReviewer ==>|"Independent review sign-off"| G5
-    ExecRoute ==>|"Business API / Payment calls"| Connector
-    ExecRoute ==>|"Code / Script execution (sandbox.exec)"| Sandbox
-    Connector ==>|"Intervention 5: Execute with production secrets"| ProdDB
-    ProdDB ==>|"Return raw data"| Redactor
-    Sandbox ==>|"Networkless execution (No host mounts / Anti-escape)"| Redactor
-
-    %% Audit & Security Logging Lineage (Thick Double & Dashed Arrows)
-    Redactor ==>|"Execution summary and event stream"| AuditEngine
-    AuditEngine ==>|"Intervention 7: In-transaction atomic append"| AuditDB
-    AuditEngine -.->|"SIEM structured JSON log stream"| SIEM
-
-    %% Boundary styles
-    style BizPlane fill:none,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5;
-    style AirlokPlane fill:none,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5;
-    style DataPlane fill:none,stroke:#ea580c,stroke-width:2px,stroke-dasharray: 5 5;
-```
+[Mermaid source](mermaid/action-interception.mmd)
 
 > **Node Geometry & Arrow Semantics**:
 > - **Node Shape Distinction**:
@@ -249,42 +125,9 @@ Identities are loaded at startup from an immutable configuration snapshot and st
 
 Airlok enforces a 5-tier privilege hierarchy from physical workload profile down to invocation budgets. Permissions can only narrow monotonically at each tier:
 
-```mermaid
-flowchart TD
-    subgraph L1["Tier 1: Workload Profile Boundary (Workload Kind)"]
-        W1["Human Workload (Human Users)"]
-        W2["Agent Workload (Autonomous Agents)"]
-        W3["Service Workload (System Services)"]
-        W1 -.->|Exclusive Authority| P1["tasks.review (Human Approval Decision)"]
-        W2 -.->|Hardcoded Kernel Block| P2["Forbidden from reviewing actions"]
-    end
+![Five tiers of authorization and delegation limits](imgs/privilege-hierarchy.svg)
 
-    subgraph L2["Tier 2: Workload Capability Ceiling"]
-        C1["Analyst Agent: Capped at orders.read"]
-        C2["Executor Agent: Capped at orders.refund"]
-        C3["Ceiling Violation: Proposing actions beyond ceiling yields POLICY_DENIED"]
-    end
-
-    subgraph L3["Tier 3: Three-Level Scope RBAC"]
-        S1["Tenant Scope"] --> S2["Domain Scope (e.g., commerce)"] --> S3["Project Scope (e.g., demo)"]
-    end
-
-    subgraph L4["Tier 4: Resource & Attribute ABAC"]
-        R1["Exact Tool Name + Resource Identifier Match"]
-        R2["Preconditions: resource_attributes (e.g., status == active)"]
-        R3["Risk Thresholds: Single-action unit cap max_units"]
-        R4["Interception Gate: approval_required == true"]
-    end
-
-    subgraph L5["Tier 5: Runtime Delegation Attenuation (Monotonic Shrinking)"]
-        D1["Remaining invocation counter (max_calls) decrements"]
-        D2["Cumulative budget units (max_units) charged across ancestors"]
-        D3["Validity window (ttl_seconds) can only shrink, never extend"]
-        D4["Delegation depth (delegation_depth) decrements to 0 (forking blocked)"]
-    end
-
-    L1 --> L2 --> L3 --> L4 --> L5
-```
+[Mermaid source](mermaid/privilege-hierarchy.mmd)
 
 ### 3.1 Mathematical Contract of Effective Permissions
 
@@ -301,30 +144,9 @@ $$\text{EffectivePermissions} = \text{RoleBindings}(P) \cap \text{WorkloadCeilin
 
 In hot-wallet disbursements, large-scale financial transfers, and privileged DevOps operations, attackers attempt sophisticated exploitation chains. Airlok provides five purpose-built defenses:
 
-```mermaid
-flowchart TD
-    subgraph Attacks["Advanced Multi-Agent Exploitation Vectors"]
-        M1["Vector 1: Smurfing / Salami Slicing<br/>5,000 automated micro-withdrawals of 1.99 BTC to bypass human sign-off"]
-        M2["Vector 2: Concurrency Race Condition (TOCTOU)<br/>1,000 concurrent requests in 1ms exploiting uncommitted database state"]
-        M3["Vector 3: Confused Deputy & Key Exfiltration<br/>Prompt injection induces support agent to read signing keys and export"]
-        M4["Vector 4: Approval Spoofing<br/>Malicious prompt commands agent to approve its own high-risk proposal"]
-        M5["Vector 5: Stale Permit Replay<br/>Interception and replay of previously approved execution permits"]
-    end
+![Five attack vectors and their corresponding defenses](imgs/attack-defenses.svg)
 
-    subgraph Defenses["Airlok Purpose-Built Defenses"]
-        D1["Defense 1: Ancestral Cumulative Budget Lock (max_units)<br/>Lifecycle-wide consumption cap; excess triggers BUDGET_EXCEEDED"]
-        D2["Defense 2: Strict Row-Level Transaction Serialization<br/>Atomic budget deduction across ancestors blocks concurrent race"]
-        D3["Defense 3: Cryptographic Project Boundaries + Redaction<br/>Cross-zone proposals rejected; keys wiped to [REDACTED]"]
-        D4["Defense 4: Anti-Self-Approval & Separation of Duties<br/>Agent approval attempts blocked at kernel level with REVIEWER_REQUIRED"]
-        D5["Defense 5: Single-Use Signed Ed25519 Permits<br/>State transitions to DISPATCHED; repeated presentations trigger PERMIT_REPLAY"]
-    end
-
-    M1 -->|Targets Single-Transaction Thresholds| D1
-    M2 -->|Targets Asynchronous Database Lag| D2
-    M3 -->|Targets Loose Network/File Boundaries| D3
-    M4 -->|Targets Monolithic Permission Sets| D4
-    M5 -->|Targets Inadequate Permit Lifecycles| D5
-```
+[Mermaid source](mermaid/attack-defenses.mmd)
 
 ### 4.1 Detailed Defense Mechanisms
 
@@ -350,23 +172,9 @@ flowchart TD
 
 Tool invocations follow a deterministic, unidirectional state machine:
 
-```mermaid
-stateDiagram-v2
-    [*] --> PREPARED: propose action with immutable arguments digest
-    PREPARED --> APPROVAL_REQUIRED: policy triggers approval threshold
-    PREPARED --> DISPATCHED: policy permits immediate execution
-    APPROVAL_REQUIRED --> APPROVED: authorized human officer approves
-    APPROVAL_REQUIRED --> REJECTED: rejected by human / invalidated by policy change
-    REJECTED --> [*]
-    APPROVED --> DISPATCHED: permit verified, ancestral budget charged
-    DISPATCHED --> SUCCEEDED: connector reports success, output sanitized
-    DISPATCHED --> FAILED: connector raises NoEffectError
-    DISPATCHED --> UNKNOWN: timeout or unconfirmed downstream state
-    UNKNOWN --> RECONCILED: read-only downstream evidence resolves uncertainty
-    RECONCILED --> SUCCEEDED
-    SUCCEEDED --> [*]
-    FAILED --> [*]
-```
+![Action states from proposal to execution and reconciliation](imgs/action-lifecycle.svg)
+
+[Mermaid source](mermaid/action-lifecycle.mmd)
 
 ### 5.1 Execution Status Semantics
 
@@ -429,40 +237,9 @@ To defend against privileged database administrators attempting tail truncation 
 
 The physical deployment topology determines security isolation, signing key surface, latency, and operational coupling:
 
-```mermaid
-flowchart TD
-    subgraph PatternA["Pattern A: Same-Pod Sidecar (Local Proxy)"]
-        subgraph PodA["Agent Pod (Shared Network Namespace)"]
-            AgentA["Agent Container"]
-            SidecarA["Airlok Sidecar (Local Interceptor)"]
-            AgentA -->|127.0.0.1 / UDS Low Latency| SidecarA
-        end
-    end
+![Kubernetes sidecar, central gateway and secure node pool deployments](imgs/kubernetes-deployment.svg)
 
-    subgraph PatternB["Pattern B: Central Gateway Service (Recommended)"]
-        subgraph AppNS["App Namespace"]
-            AgentB["Agent Pods (Python / Go / Node.js)"]
-        end
-        subgraph SecNS["Restricted Security Namespace"]
-            GatewayB["Airlok Gateway Cluster (Deployment + HPA)"]
-            VaultB["KMS / HashiCorp Vault (Protected Signing Key)"]
-            GatewayB --- VaultB
-        end
-        AgentB -->|mTLS / Internal DNS Discovery| GatewayB
-    end
-
-    subgraph PatternC["Pattern C: Dedicated Secure Node Pool"]
-        subgraph GeneralPool["Standard Workload Nodes"]
-            AgentC["Agent Container"]
-        end
-        subgraph SecurePool["Tainted Secure Node Pool"]
-            RunnerC["Hardware Virtualization Sandbox (Kata / MicroVM)"]
-            CtrlC["Airlok Execution Controller"]
-            CtrlC --> RunnerC
-        end
-        AgentC -->|Cross-Node Remote Invocation| CtrlC
-    end
-```
+[Mermaid source](mermaid/kubernetes-deployment.mmd)
 
 ### 7.1 Topology Comparison Matrix
 

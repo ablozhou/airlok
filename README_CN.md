@@ -71,102 +71,45 @@ Airlok 专注于解决多 Agent 应用在进入企业生产环境与高危业务
 
 ---
 
-## 框架兼容性与非侵入性接入方案
+## Airlok 如何参与企业工作流
 
-企业通常已基于成熟的多 Agent 框架构建了复杂的业务流水线。Airlok 采用**控制面解耦与协议透明代理**设计，实现零摩擦、非侵入性嵌入：
+员工、Agent 或微服务都可以发起任务。业务系统决定下一步做什么，Airlok 在接入点检查谁有权操作哪些资源、是否需要审批，以及结果可以交给谁。按列阅读下图，每一列是一类业务活动及其对应的控制措施。
+
+![员工、Agent 和微服务在五个工作阶段与 Airlok 及企业系统的交互](docs/imgs/architecture-overview-cn.svg)
+
+[Mermaid 源码](docs/mermaid/architecture-overview-cn.mmd)
+
+例如，员工在业务系统发起请求，微服务可以自行处理，也可以委托 Agent 查询资料。访问数据时检查资源权限，执行高风险操作前等待独立审批，交付结果前检查敏感信息。只有接入 Airlok 的调用才经过这些检查。
+
+[Agent 运行循环与介入点](docs/agent_workflow_cn.md) · [技术架构](docs/technical_architecture_cn.md) · [安全集成](docs/security_integrations_cn.md)
 
 ### 1. 传统多 Agent 协同：业务面与数据面混同（缺乏控制面）
 
-在未引入 Airlok 的传统架构中，Agent 既负责业务规划，又直接持有生产环境凭据直接读写底层系统。业务面与数据面完全混同，一旦遭遇 Prompt Injection 即全盘沦陷：
+在这种架构中，执行 Agent 持有生产凭据。如果外部内容诱导它调用了错误的工具，工具仍会以该凭据的权限访问生产系统。
 
-```mermaid
-flowchart TD
-    subgraph TraditionalWorkflow["【传统多 Agent 协同体系】(业务面与数据面混同，控制面缺失)"]
-        direction TB
-        User(["外部用户输入 / 潜在注入载荷"]) --> LeadAgent("规划主管 Agent (Supervisor)")
-        LeadAgent -->|"派发子任务"| WorkerAgent("执行工作 Agent<br/>(持有高危生产凭据)")
-        WorkerAgent -->|"直接调用工具 / 执行脚本"| ToolSet["本地工具库 / 脚本环境 (零隔离)"]
-        ToolSet -->|"直接读写 / 划转资产"| Production[("企业核心生产系统<br/>银行出金 / 核心库 / 云控制台")]
-    end
+![传统多 Agent 工作流与凭据暴露风险](docs/imgs/traditional-workflow-cn.svg)
 
-    subgraph ThreatBox["【致命安全暴露】(缺乏控制面保护)"]
-        direction TB
-        T1["混淆代理越权 (Prompt Injection 横向穿透)"]
-        T2["蚂蚁搬家攻击 (Smurfing 拆单绕过单笔风控)"]
-        T3["自导自演自批 (Agent 伪造回调自我审批)"]
-        T4["凭据重放攻击 (网络超时重试导致双花)"]
-        T5["凭据明文泄露 (日志与报错堆栈外泄私钥)"]
-    end
-
-    WorkerAgent -.->|"高危直接暴露"| ThreatBox
-    ToolSet -.->|"直接击穿边界"| ThreatBox
-
-    style TraditionalWorkflow fill:none,stroke:#ef4444,stroke-width:2px,stroke-dasharray: 5 5;
-    style ThreatBox fill:none,stroke:#dc2626,stroke-width:2px,stroke-dasharray: 4 4;
-```
+[Mermaid 源码](docs/mermaid/traditional-workflow-cn.mmd)
 
 ---
 
-### 2. Airlok 赋能后的企业级架构：Agent 系统与监管系统分层隔离
+### 2. 接入 Airlok 后，谁决定动作能否执行？
 
-引入 Airlok 后，架构在物理上严格划分为上下三层，**企业 Agent 业务系统**与**独立安全监管系统**彻底分离：
+**Airlok 位于受控动作的执行路径中。** 它可以作为进程内 SDK 运行，也可以通过网关提供服务。业务框架继续负责规划和派工。每次向下游派发前，Airlok 都会复核身份、委托链、资源策略、审批状态和预算。
 
-```mermaid
-flowchart TB
-    %% 第一层：企业 Agent 业务系统
-    subgraph Layer1["第 1 层：企业已有 Agent 业务系统 (仅负责规划推理 · 零生产凭据)"]
-        direction LR
-        User(["业务用户"]) -->|"发起请求"| Agent("多 Agent 编排与 LLM 规划<br/>(LangGraph / ADK / MCP / 自研)")
-        Agent -->|"交付响应"| User
-    end
+![Airlok 逐次决定放行、待审或拦截，再按动作类型交给其他 Agent、MCP 工具、业务 API 或代码沙箱](docs/imgs/governed-architecture-cn.svg)
 
-    %% 第二层：Airlok 零信任监管与控制面
-    subgraph Layer2["第 2 层：Airlok 零信任监管与控制面 (独立安全裁决 · 不可旁路)"]
-        direction LR
-        Auth["1. 身份与作用域准入<br/>RBAC + ABAC (CEL/Cedar/Rego)<br/>单调衰减 · 全祖先配额锁"]
-        Human(["2. 独立人类合规审批<br/>(反自我审批 HITL)"])
-        Permit["3. 单次 Ed25519 许可签发<br/>& 事务内 Merkle 审计引擎"]
+[Mermaid 源码](docs/mermaid/governed-architecture-cn.mmd)
 
-        Auth ==>|"高危挂起推审"| Human
-        Human ==>|"核准签署"| Permit
-        Auth ==>|"常规放行"| Permit
-    end
+- **放行**时，内核在同一事务中核销单次许可、扣减委托链预算并记录派发。事务提交后，连接器才调用下游。
+- **待审**时，动作暂停。独立审核人批准后，调用方用原 `action_id` 再次请求执行，内核重新校验。
+- **拦截**时，越权、超额或许可失效的动作不会发往下游。
 
-    %% 第三层：受控执行、隔离沙盒与基础设施层
-    subgraph Layer3["第 3 层：受控执行沙盒与基础设施底座 (凭据物理隔离 · 审计存证)"]
-        direction LR
-        Conn[["受控连接器<br/>(注入私钥调生产 API)"]] -->|"受控调用"| Prod[("企业核心生产系统")]
-        Sbox[["隔离执行沙盒<br/>(Docker / MicroVM)"]]
-        SIEM(["SIEM 日志 &<br/>WORM 不可篡改存证"])
-    end
+**接入与执行有不同的职责。** LangGraph、Google ADK 等框架可通过工具适配器接入，其他客户端可使用 HTTP 网关或 MCP。Airlok 的 MCP 服务提供动作提议、状态查询和执行入口。要调用下游 MCP 工具或向其他 Agent 投递消息，宿主还需配置相应的连接器。业务 API 和数据库由持有凭据的连接器访问，只有需要隔离运行的代码才交给沙箱。
 
-    %% 跨层清晰流向
-    Agent -.->|"1. 拦截动作意图 (ActionSpec)"| Auth
-    Permit ==>|"2a. 业务 API 调用"| Conn
-    Permit ==>|"2b. 脚本 / 代码执行"| Sbox
-    Permit -.->|"3. 结构化日志 & 哈希链"| SIEM
-    Layer3 -.->|"4. 递归脱敏安全结果 (Safe Result)"| Agent
+本地推理和未接入的调用仍由宿主控制。要防止绕过检查，应限制 Agent 直连生产系统的网络权限，并将生产凭据保留在连接器一侧。
 
-    style Layer1 fill:none,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5;
-    style Layer2 fill:none,stroke:#16a34a,stroke-width:2px;
-    style Layer3 fill:none,stroke:#ea580c,stroke-width:2px,stroke-dasharray: 5 5;
-```
-
-> 完整的实体级交互关系与全链路微观拦截架构图，详见 [技术架构与安全规范](docs/technical_architecture_cn.md#11-多-agent-业务生命周期与三面物理隔离架构)。
-
-1. **Anthropic MCP 协议级透明接入**：直接作为标准的 Model Context Protocol (MCP) Server 挂载，Agent 框架视其为普通工具源，底层自动完成凭据物理隔离与权限准入。
-2. **HTTP REST 边界网关**：为非 Python 语言 Agent 提供基于 Bearer Token 的治理端点，Agent 运行环境**不注入任何生产私钥或 API Key**。
-3. **编排级原语扩展**：开箱即用支持 LangGraph 状态图中断唤醒与 Google ADK / Model Armor 内容安全过滤器。
-4. **7 阶段全生命周期微观介入**：
-   - `任务准入`：强绑定四元组 Principal，阻断未授权跨项目横向移动。
-   - `向下委托`：严格遵循权限与预算单调衰减契约，杜绝子 Agent 提权。
-   - `动作提议`：结构化参数校验与版本号绑定，防止执行前参数篡改。
-   - `配额预占`：行级事务内原子回溯全祖先累计额度，封杀 Smurfing 小额搬家攻击。
-   - `人在回路`：内核硬编码拦截非人类审批（反自我审批），强制独立人工合规签署。
-   - `受控执行`：单次 Ed25519 许可预置 `DISPATCHED` 状态，杜绝重放，结果递归脱敏。
-   - `存证对账`：全事件 SHA-256 Merkle 链式哈希归档，提供法证级不可抵赖证据链。
-
-> 关于 7 阶段全生命周期微观介入机制的详细时序推演与状态转移，详情参考 [白皮书第 3 节：全生命周期微观介入机制](docs/whitepaper_cn.md#3-全生命周期微观介入机制介入多-agent-的每个环节)。
+[技术架构与安全规范](docs/technical_architecture_cn.md#11-多-agent-业务生命周期与三面物理隔离架构) · [动作生命周期](docs/whitepaper_cn.md#3-全生命周期微观介入机制介入多-agent-的每个环节)
 
 ---
 

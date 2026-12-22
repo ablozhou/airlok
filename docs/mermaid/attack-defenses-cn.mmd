@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph 常见高级攻击链["常见高级攻击手法"]
+        M1["手法 1：化整为零 / 萨拉米香肠攻击 (Smurfing)<br/>连续发起 5000 笔 1.99 BTC 小额出金绕过单笔审核"]
+        M2["手法 2：并发竞争条件 (Race Condition / TOCTOU)<br/>1 毫秒内并发打出 1000 笔请求穿透累计阈值"]
+        M3["手法 3：混淆代理与私钥窃取 (Exfiltration)<br/>诱导运维 Agent 越权读取敏感密钥并外发"]
+        M4["手法 4：伪造审批回调 (Approval Spoofing)<br/>注入诱导 Agent 自我审批或篡改审批标记"]
+        M5["手法 5：凭据回放与重放攻击 (Permit Replay)<br/>截获已核准的放行凭证进行二次提款"]
+    end
+
+    subgraph Airlok五重封杀防线["Airlok 五重核心封杀机制"]
+        D1["防线 1：全祖先累计预算原子锁 (max_units)<br/>锁定任务生命周期累计消耗总额，超额即 BUDGET_EXCEEDED"]
+        D2["防线 2：数据库强一致性行级锁<br/>同一事务内排队原子扣减，并发请求穿透失败"]
+        D3["防线 3：项目隔离 + 递归脱敏 (safe_result)<br/>跨域判定 POLICY_DENIED，私钥强制置换 [REDACTED]"]
+        D4["防线 4：反自我审批与职责分离 (Anti-Self-Approval)<br/>Agent 主体严禁审批，必须独立人工在控制台审核"]
+        D5["防线 5：单次消费 Ed25519 许可锁 (Single-Use Permit)<br/>状态机跃迁锁定，二次出示触发 PERMIT_REPLAY 报警"]
+    end
+
+    M1 -->|针对单笔限额漏洞| D1
+    M2 -->|针对并发读写延迟| D2
+    M3 -->|针对权限边界不清| D3
+    M4 -->|针对状态判定漏洞| D4
+    M5 -->|针对凭据有效期漏洞| D5

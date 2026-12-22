@@ -1,0 +1,43 @@
+flowchart TD
+    subgraph Ingress["1. Ingress & Framework Adapters"]
+        A1["Python Native SDK"]
+        A2["Remote Agents via HTTP Gateway"]
+        A3["Tool Integration via Model Context Protocol / MCP"]
+        A4["Orchestration Adapters (LangGraph / Google ADK)"]
+    end
+
+    subgraph Governance["2. Airlok Core Governance Kernel"]
+        B1["Identity Resolution & Principal Binding"]
+        B2["Policy Decision Engine (ConfiguredPolicy ABAC/RBAC)"]
+        B3["Monotonic Delegation Attenuation Engine"]
+        B4["Content Safety Gateways (Content Guards / Model Armor)"]
+        B5["Independent Human-in-the-Loop Review"]
+        B6["Single-Use Execution Permit Signing (Ed25519)"]
+    end
+
+    subgraph Storage["3. Storage & Audit Pipeline"]
+        C1["Strict Consistency State Machine (SQLite / PostgreSQL)"]
+        C2["In-Transaction Hash-Chained Audit Events"]
+        C3["Transactional Outbox & Signed Checkpoints"]
+        C4["Observability & Anomaly Probes (OpenTelemetry / SIEM)"]
+    end
+
+    subgraph Execution["4. Controlled Execution Boundary"]
+        D1["Trusted Business Connectors"]
+        D2["Isolated Execution Runners (Docker / MicroVM / Kata)"]
+        D3["Recursive Secret Redaction (safe_result)"]
+        D4["Downstream Reconciliation & Lease Locks"]
+    end
+
+    A1 & A2 & A3 & A4 --> B1
+    B1 --> B2 --> B3 --> B4
+    B4 -->|Approval Required| B5
+    B4 -->|Direct / Approved| B6
+    B5 --> B6
+    B2 & B3 & B5 & B6 <--> C1
+    C1 --> C2 --> C3
+    C1 --> C4
+    B6 --> D1 & D2
+    D1 & D2 --> D3
+    D3 --> C1
+    D1 -.-> D4

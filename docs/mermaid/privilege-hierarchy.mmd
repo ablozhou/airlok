@@ -1,0 +1,34 @@
+flowchart TD
+    subgraph L1["Tier 1: Workload Profile Boundary (Workload Kind)"]
+        W1["Human Workload (Human Users)"]
+        W2["Agent Workload (Autonomous Agents)"]
+        W3["Service Workload (System Services)"]
+        W1 -.->|Exclusive Authority| P1["tasks.review (Human Approval Decision)"]
+        W2 -.->|Hardcoded Kernel Block| P2["Forbidden from reviewing actions"]
+    end
+
+    subgraph L2["Tier 2: Workload Capability Ceiling"]
+        C1["Analyst Agent: Capped at orders.read"]
+        C2["Executor Agent: Capped at orders.refund"]
+        C3["Ceiling Violation: Proposing actions beyond ceiling yields POLICY_DENIED"]
+    end
+
+    subgraph L3["Tier 3: Three-Level Scope RBAC"]
+        S1["Tenant Scope"] --> S2["Domain Scope (e.g., commerce)"] --> S3["Project Scope (e.g., demo)"]
+    end
+
+    subgraph L4["Tier 4: Resource & Attribute ABAC"]
+        R1["Exact Tool Name + Resource Identifier Match"]
+        R2["Preconditions: resource_attributes (e.g., status == active)"]
+        R3["Risk Thresholds: Single-action unit cap max_units"]
+        R4["Interception Gate: approval_required == true"]
+    end
+
+    subgraph L5["Tier 5: Runtime Delegation Attenuation (Monotonic Shrinking)"]
+        D1["Remaining invocation counter (max_calls) decrements"]
+        D2["Cumulative budget units (max_units) charged across ancestors"]
+        D3["Validity window (ttl_seconds) can only shrink, never extend"]
+        D4["Delegation depth (delegation_depth) decrements to 0 (forking blocked)"]
+    end
+
+    L1 --> L2 --> L3 --> L4 --> L5

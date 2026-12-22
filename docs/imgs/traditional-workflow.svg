@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="446" viewBox="0 0 1320 446" role="img" aria-labelledby="title description">
+  <title id="title">Traditional multi-agent workflow</title>
+  <desc id="description">Worker agent holds production credentials · Planning agent → Worker agent → Tools and services · Risks · Prompt injection / Split requests evade limits / Self-approval / Duplicate effects on retry / Credential leaks</desc>
+  <style>text{font-family:Arial,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}</style>
+  <rect x="0" y="0" width="1320" height="446" rx="0" fill="#f8fafc" stroke="none" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1320" height="84" rx="0" fill="#17364f" stroke="none" stroke-width="1.5"/>
+  <text x="32" y="54" fill="white" font-size="33" font-weight="700" text-anchor="start">Traditional multi-agent workflow</text>
+  <rect x="682" y="17" width="608" height="50" rx="25" fill="#fff0eb" stroke="none" stroke-width="1.5"/>
+  <g transform="translate(712 42)" fill="none" stroke="#a23b28" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="-6" cy="0" r="7"/><path d="M1 0H15V5M9 0V5"/></g>
+  <text x="1001" y="50" fill="#a23b28" font-size="22" font-weight="700" text-anchor="middle">Worker agent holds production credentials</text>
+  <rect x="30" y="111" width="380" height="223" rx="14" fill="#ffffff" stroke="#bfcedd" stroke-width="1.5"/>
+  <g transform="translate(72 152)" stroke="#295981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="-8" y="-17" width="16" height="11" rx="3"/><rect x="-19" y="7" width="13" height="10" rx="3"/><rect x="6" y="7" width="13" height="10" rx="3"/><path d="M0-6V1H-13V7M0 1H13V7"/></g>
+  <text x="109" y="159" fill="#295981" font-size="18" font-weight="700" text-anchor="start">PLANNING</text>
+  <path d="M54 187h332" stroke="#d8e1ea" stroke-width="1.4"/>
+  <text x="220" y="231" fill="#183a56" font-size="26" font-weight="700" text-anchor="middle">Planning agent</text>
+  <text x="220" y="272" fill="#3e5870" font-size="19" font-weight="400" text-anchor="middle">Reads requests and external data</text>
+  <text x="220" y="305" fill="#3e5870" font-size="18" font-weight="400" text-anchor="middle">Delegates tasks to a worker</text>
+  <path d="M422 223h34m-11-11 11 11-11 11" stroke="#537592" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="470" y="111" width="380" height="223" rx="14" fill="#fff0eb" stroke="#e9aa99" stroke-width="1.5"/>
+  <g transform="translate(512 152)" stroke="#a23b28" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="-17" y="-11" width="34" height="27" rx="7"/><path d="M0-18V-11M-7-2V3M7-2V3M-6 9H6M-21-2V7M21-2V7"/></g>
+  <text x="549" y="159" fill="#a23b28" font-size="18" font-weight="700" text-anchor="start">DIRECT CALL</text>
+  <path d="M494 187h332" stroke="#e9aa99" stroke-width="1.4"/>
+  <text x="660" y="231" fill="#a23b28" font-size="26" font-weight="700" text-anchor="middle">Worker agent</text>
+  <text x="660" y="272" fill="#3e5870" font-size="19" font-weight="400" text-anchor="middle">Selects tools and arguments</text>
+  <text x="660" y="305" fill="#3e5870" font-size="18" font-weight="400" text-anchor="middle">Calls tools with production credentials</text>
+  <path d="M862 223h34m-11-11 11 11-11 11" stroke="#537592" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="910" y="111" width="380" height="223" rx="14" fill="#ffffff" stroke="#bfcedd" stroke-width="1.5"/>
+  <g transform="translate(952 152)" stroke="#295981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="-18" y="-16" width="36" height="13" rx="3"/><rect x="-18" y="3" width="36" height="13" rx="3"/><path d="M-11-10H-7M-11 10H-7M8-10H11M8 10H11"/></g>
+  <text x="989" y="159" fill="#295981" font-size="18" font-weight="700" text-anchor="start">PRODUCTION ACCESS</text>
+  <path d="M934 187h332" stroke="#d8e1ea" stroke-width="1.4"/>
+  <text x="1100" y="231" fill="#183a56" font-size="26" font-weight="700" text-anchor="middle">Tools and services</text>
+  <text x="1100" y="272" fill="#3e5870" font-size="19" font-weight="400" text-anchor="middle">Scripts run on the host</text>
+  <text x="1100" y="305" fill="#3e5870" font-size="18" font-weight="400" text-anchor="middle">Credentials allow direct data access</text>
+  <rect x="30" y="359" width="1260" height="65" rx="11" fill="#fff0eb" stroke="none" stroke-width="1.5"/>
+  <text x="109" y="400" fill="#a23b28" font-size="21" font-weight="700" text-anchor="middle">Risks</text>
+  <path d="M188 378v27" stroke="#e9aa99" stroke-width="1.6"/>
+  <text x="298" y="399" fill="#a23b28" font-size="17" font-weight="500" text-anchor="middle">Prompt injection</text>
+  <path d="M408 378v27" stroke="#e9aa99" stroke-width="1.6"/>
+  <text x="518" y="399" fill="#a23b28" font-size="17" font-weight="500" text-anchor="middle">Split requests evade limits</text>
+  <path d="M628 378v27" stroke="#e9aa99" stroke-width="1.6"/>
+  <text x="738" y="399" fill="#a23b28" font-size="17" font-weight="500" text-anchor="middle">Self-approval</text>
+  <path d="M848 378v27" stroke="#e9aa99" stroke-width="1.6"/>
+  <text x="958" y="399" fill="#a23b28" font-size="17" font-weight="500" text-anchor="middle">Duplicate effects on retry</text>
+  <path d="M1068 378v27" stroke="#e9aa99" stroke-width="1.6"/>
+  <text x="1178" y="399" fill="#a23b28" font-size="17" font-weight="500" text-anchor="middle">Credential leaks</text>
+</svg>

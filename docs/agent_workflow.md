@@ -2,6 +2,16 @@
 
 [中文图解](agent_workflow_cn.md) · [Technical architecture](technical_architecture.md)
 
+## Where Airlok intervenes in the agent lifecycle
+
+Follow the solid arrows through the agent loop. Dashed arrows show where Airlok intervenes. Even if a malicious instruction slips past input checks, each proposed call still needs authorization. Tool results are checked before they reenter context, and direct replies also pass through output checks.
+
+![Agent reasoning and execution loop with Airlok input checks, authorization, human review, isolation, output checks and auditing](imgs/enterprise-integration.svg)
+
+[Mermaid source](mermaid/enterprise-integration.mmd)
+
+An asterisk marks additional integration or configuration. The host routes messages, model calls and final replies through the checks. Airlok verifies delegated authority, while A2A message delivery requires a governed connector. Downstream token exchange uses an enterprise identity service and is separate from Airlok’s single-use execution permit. Detecting personally identifiable information (PII) requires configured patterns or a detector model. See [security integrations](security_integrations.md).
+
 ## 1. Follow a refund through two agents
 
 The host schedules the work. The task owner delegates separate grants for reading order 1001 and refunding it. The reader's result supplies the expected order version for the refund. Each agent acts under its own identity. [Workflow diagram in Chinese](imgs/agent-workflow-cn.svg) · [Enterprise policy](../config/enterprise.toml) · [Business demo](../demos/business/app.py)

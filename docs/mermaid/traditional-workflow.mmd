@@ -1,0 +1,21 @@
+block-beta
+    columns 11
+    Heading["Traditional multi-agent workflow"]:6 Credentials["Worker agent holds production credentials"]:5
+    Planner["PLANNING<br/>Planning agent<br/>Reads requests and external data<br/>Delegates tasks to a worker"]:3
+    Step0<[" "]>(right)
+    Worker["DIRECT CALL<br/>Worker agent<br/>Selects tools and arguments<br/>Calls tools with production credentials"]:3
+    Step1<[" "]>(right)
+    Production["PRODUCTION ACCESS<br/>Tools and services<br/>Scripts run on the host<br/>Credentials allow direct data access"]:3
+    Summary["Risks"]:1
+    Item0["Prompt injection"]:2
+    Item1["Split requests evade limits"]:2
+    Item2["Self-approval"]:2
+    Item3["Duplicate effects on retry"]:2
+    Item4["Credential leaks"]:2
+
+    classDef heading fill:#17364f,stroke:#17364f,color:#ffffff
+    classDef normal fill:#edf4fc,stroke:#adc6dc,color:#153d62
+    classDef focus fill:#fff0ec,stroke:#cc7660,color:#963c29
+    class Heading,Summary heading
+    class Planner,Production normal
+    class Credentials,Worker,Item0,Item1,Item2,Item3,Item4 focus

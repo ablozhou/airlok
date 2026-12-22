@@ -42,22 +42,9 @@
 
 Airlok 采用多层次收敛的零信任授权模型：
 
-```mermaid
-flowchart TD
-    T[租户 Tenant] --> D[业务域 Domain]
-    D --> P[项目 Project]
-    P --> R[受控资源 Resource]
-    U[人类用户或服务账户] --> G[用户组 Group]
-    G --> B[基于作用域的角色绑定 Binding]
-    U --> B
-    B --> A[作用域内允许动作集]
-    W[工作负载权限天花板 Workload] --> E[有效业务权限 Effective]
-    A --> E
-    R --> E
-    E --> K[任务树及全祖先委托配额 Grant Lineage]
-    K --> S[当前策略规则与人类审批条件 Policy]
-    S --> X[单次 Ed25519 许可与受控执行 Permit]
-```
+![作用域、角色与授权如何决定执行权限](imgs/governance-model-cn.svg)
+
+[Mermaid 源码](mermaid/governance-model-cn.mmd)
 
 - **租户（Tenant）**：系统最外层物理隔离边界，一个配置快照管理一个独立租户。
 - **业务域（Domain）**：组织关联业务的逻辑域（如 `commerce` 商业域、`research` 研发域）。

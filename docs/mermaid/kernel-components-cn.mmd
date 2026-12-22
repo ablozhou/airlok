@@ -1,0 +1,43 @@
+flowchart TD
+    subgraph 接入面["1. 接入面 (Multi-Framework Adapters)"]
+        A1["Python 原生应用 (SDK)"]
+        A2["多语言远程 Agent (HTTP Gateway)"]
+        A3["工具服务调用 (Model Context Protocol / MCP)"]
+        A4["编排框架 (LangGraph / Google ADK)"]
+    end
+
+    subgraph 核心治理面["2. 核心治理面 (Airlok Core Kernel)"]
+        B1["身份解析与绑定 (Principal Binding)"]
+        B2["策略评估引擎 (ConfiguredPolicy ABAC/RBAC)"]
+        B3["委托权限衰减校验 (Monotonic Attenuation)"]
+        B4["内容安全门禁 (Content Guards / Model Armor)"]
+        B5["独立合规审查 (Human-in-the-Loop Review)"]
+        B6["单次消费签名放行 (Ed25519 Permit)"]
+    end
+
+    subgraph 存储与审计面["3. 存储与审计面 (Storage & Audit Trail)"]
+        C1["强一致性状态机 (SQLite / PostgreSQL)"]
+        C2["事务内哈希审计链 (Hash-Chained Audit Events)"]
+        C3["事务发件箱与独立签名检查点 (Outbox & Checkpoints)"]
+        C4["可观测性与异常告警 (OpenTelemetry / SIEM)"]
+    end
+
+    subgraph 执行与受控隔离面["4. 受控执行面 (Controlled Execution Boundary)"]
+        D1["可信业务连接器 (Business Connectors)"]
+        D2["安全隔离运行器 (Docker / MicroVM / Kata)"]
+        D3["输出结果递归脱敏 (Recursive Redaction)"]
+        D4["业务下游对账与租约对齐 (Reconciliation)"]
+    end
+
+    A1 & A2 & A3 & A4 --> B1
+    B1 --> B2 --> B3 --> B4
+    B4 -->|需要审批| B5
+    B4 -->|免审/已批准| B6
+    B5 --> B6
+    B2 & B3 & B5 & B6 <--> C1
+    C1 --> C2 --> C3
+    C1 --> C4
+    B6 --> D1 & D2
+    D1 & D2 --> D3
+    D3 --> C1
+    D1 -.-> D4

@@ -1,0 +1,20 @@
+flowchart TD
+    S1["1. 任务规划与身份准入"] --> S2["2. 任务分解与向下委托"]
+    S2 --> S3["3. 工具调用提议与参数校验"]
+    S3 --> S4["4. 配额预占与累计预算锁定"]
+    S4 --> S5{"5. 是否触发 HITL 人工审批?"}
+    S5 -- 是 --> S6["独立合规员签名审批"]
+    S5 -- 否 --> S7["内核签发单次 Ed25519 许可"]
+    S6 --> S7
+    S7 --> S8["6. 双轨受控执行与隔离沙盒"]
+    S8 --> S9["7. 事务内 Merkle 链式哈希审计归档"]
+
+    style S1 fill:none,stroke:#2563eb,stroke-width:1.5px;
+    style S2 fill:none,stroke:#2563eb,stroke-width:1.5px;
+    style S3 fill:none,stroke:#2563eb,stroke-width:1.5px;
+    style S4 fill:none,stroke:#2563eb,stroke-width:1.5px;
+    style S5 fill:none,stroke:#ea580c,stroke-width:1.5px;
+    style S6 fill:none,stroke:#ea580c,stroke-width:1.5px;
+    style S7 fill:none,stroke:#16a34a,stroke-width:1.5px;
+    style S8 fill:none,stroke:#16a34a,stroke-width:1.5px;
+    style S9 fill:none,stroke:#16a34a,stroke-width:1.5px;

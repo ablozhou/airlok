@@ -76,32 +76,9 @@ This is not a claim that every application without Airlok has these defects. App
 
 ## 5. After integration: where enforcement happens
 
-```mermaid
-sequenceDiagram
-    participant A as Alice / trusted host
-    participant R as Reader Agent
-    participant E as Executor Agent
-    participant F as Airlok
-    participant B as Bob / Finance
-    participant O as Simulated order connector
-    A->>F: Create bounded task, delegate read and refund separately
-    R->>F: Propose and execute order:1001 read
-    F->>O: Read after authorization
-    O-->>F: balance=10000, version=1
-    F-->>R: Controlled read result
-    A->>E: Orchestrator supplies the read version
-    E->>F: Propose refund 500, expected_version=1
-    E->>F: Attempt execution
-    F-->>E: APPROVAL_REQUIRED; refund connector not called
-    B->>F: Approve the record bound to this action
-    E->>F: Request execution again
-    F->>F: Reauthorize, check approval, consume permit and budgets atomically
-    F->>O: Refund with stable operation_id
-    O-->>F: balance=9500, version=2
-    F-->>E: SUCCEEDED
-    E->>F: Retry the same action_id
-    F-->>E: Return existing execution; no second refund
-```
+![Order lookup, refund approval, execution and retry](../../docs/imgs/refund-sequence.svg)
+
+[Mermaid source](../../docs/mermaid/refund-sequence.mmd)
 
 | Stage | Example call | Framework or connector responsibility |
 | --- | --- | --- |

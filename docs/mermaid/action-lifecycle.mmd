@@ -1,0 +1,15 @@
+stateDiagram-v2
+    [*] --> PREPARED: propose action with immutable arguments digest
+    PREPARED --> APPROVAL_REQUIRED: policy triggers approval threshold
+    PREPARED --> DISPATCHED: policy permits immediate execution
+    APPROVAL_REQUIRED --> APPROVED: authorized human officer approves
+    APPROVAL_REQUIRED --> REJECTED: rejected by human / invalidated by policy change
+    REJECTED --> [*]
+    APPROVED --> DISPATCHED: permit verified, ancestral budget charged
+    DISPATCHED --> SUCCEEDED: connector reports success, output sanitized
+    DISPATCHED --> FAILED: connector raises NoEffectError
+    DISPATCHED --> UNKNOWN: timeout or unconfirmed downstream state
+    UNKNOWN --> RECONCILED: read-only downstream evidence resolves uncertainty
+    RECONCILED --> SUCCEEDED
+    SUCCEEDED --> [*]
+    FAILED --> [*]

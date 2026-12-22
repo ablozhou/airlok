@@ -14,55 +14,32 @@
 
 ## 1. 架构总览与核心设计哲学
 
-Airlok 是面向多 Agent 协同与高危业务场景（如自动化财务出金、核心基础设施运维、受控数据处理）的**零信任授权、委托权限衰减、人机审批与受控执行内核**。
+企业工作流由员工、Agent 和微服务共同完成。业务系统负责派工、传递消息和推进流程。Airlok 只对接入的操作实施控制，例如读取资料、向另一主体委托权限、修改业务数据和对外发送结果。各阶段可重复或跳过，纯微服务流程也可以直接接入。
 
-在多 Agent 协同应用中，LLM 负责自然语言理解与动作规划，但**模型本身绝对不能成为安全决策的信任源**。Airlok 将“规划思考”与“权限控制”实施物理剥离：Agent 可以提议动作参数，但谁有权执行、受何种配额限制、是否需要人工核准，完全由 Airlok 零信任内核基于密码学与不可变策略做出裁决。
+![企业参与者、工作阶段、Airlok 控制措施与交互系统](imgs/architecture-overview-cn.svg)
 
-```mermaid
-flowchart TD
-    subgraph 接入面["1. 接入面 (Multi-Framework Adapters)"]
-        A1["Python 原生应用 (SDK)"]
-        A2["多语言远程 Agent (HTTP Gateway)"]
-        A3["工具服务调用 (Model Context Protocol / MCP)"]
-        A4["编排框架 (LangGraph / Google ADK)"]
-    end
+[Mermaid 源码](mermaid/architecture-overview-cn.mmd)
 
-    subgraph 核心治理面["2. 核心治理面 (Airlok Core Kernel)"]
-        B1["身份解析与绑定 (Principal Binding)"]
-        B2["策略评估引擎 (ConfiguredPolicy ABAC/RBAC)"]
-        B3["委托权限衰减校验 (Monotonic Attenuation)"]
-        B4["内容安全门禁 (Content Guards / Model Armor)"]
-        B5["独立合规审查 (Human-in-the-Loop Review)"]
-        B6["单次消费签名放行 (Ed25519 Permit)"]
-    end
+**接入边界由宿主决定**。可信宿主通过 SDK、HTTP 网关或 MCP 绑定调用身份和任务授权。普通消息、模型调用和最终答复需要宿主显式接入。星号标出的 A2A 消息投递、下游 Token 置换和个人信息检测需要额外的连接器、身份服务或检测规则。详见[安全集成](security_integrations_cn.md)。
 
-    subgraph 存储与审计面["3. 存储与审计面 (Storage & Audit Trail)"]
-        C1["强一致性状态机 (SQLite / PostgreSQL)"]
-        C2["事务内哈希审计链 (Hash-Chained Audit Events)"]
-        C3["事务发件箱与独立签名检查点 (Outbox & Checkpoints)"]
-        C4["可观测性与异常告警 (OpenTelemetry / SIEM)"]
-    end
+### Agent 运行循环与 Airlok 介入点
 
-    subgraph 执行与受控隔离面["4. 受控执行面 (Controlled Execution Boundary)"]
-        D1["可信业务连接器 (Business Connectors)"]
-        D2["安全隔离运行器 (Docker / MicroVM / Kata)"]
-        D3["输出结果递归脱敏 (Recursive Redaction)"]
-        D4["业务下游对账与租约对齐 (Reconciliation)"]
-    end
+实线表示 Agent 的执行路径，虚线箭头指向 Airlok 的介入点。模型直接答复时可以跳过工具调用，仍需经过输出检查。模型提议调用工具时，Airlok 会在派发前复核授权链、资源策略、预算和审批状态。工具结果回到上下文前，还要检查其中是否夹带了恶意指令。
 
-    A1 & A2 & A3 & A4 --> B1
-    B1 --> B2 --> B3 --> B4
-    B4 -->|需要审批| B5
-    B4 -->|免审/已批准| B6
-    B5 --> B6
-    B2 & B3 & B5 & B6 <--> C1
-    C1 --> C2 --> C3
-    C1 --> C4
-    B6 --> D1 & D2
-    D1 & D2 --> D3
-    D3 --> C1
-    D1 -.-> D4
-```
+![Agent 推理与执行循环中的身份、输入、授权、审批、隔离执行、输出检查和审计](imgs/enterprise-integration-cn.svg)
+
+[Mermaid 源码](mermaid/enterprise-integration-cn.mmd)
+
+[多 Agent 工作流示例](agent_workflow_cn.md#1-一笔退款经过哪些-agent)展示了查询、委托、独立审批和执行如何衔接。
+
+<details>
+<summary>查看 Airlok 内部组件与数据流</summary>
+
+![Airlok 接入、治理、存储与执行组件](imgs/kernel-components-cn.svg)
+
+[Mermaid 源码](mermaid/kernel-components-cn.mmd)
+
+</details>
 
 ### 1.1 多 Agent 业务生命周期与三面物理隔离架构
 
@@ -70,33 +47,11 @@ flowchart TD
 
 #### 架构形态 1：传统多 Agent 协同（业务面与数据面混同，控制面缺失）
 
-在未引入 Airlok 的传统架构中，Agent 既负责业务规划，又直接持有生产环境凭据读写底层系统。业务面与数据面完全混同，一旦遭遇 Prompt Injection 即全盘失守：
+在这种架构中，规划 Agent 分派任务，执行 Agent 持有生产凭据。工具调用缺少独立的授权检查，恶意指令可能诱导执行 Agent 使用超出当前任务所需的权限。
 
-```mermaid
-flowchart TD
-    subgraph TraditionalWorkflow["【传统多 Agent 协同体系】(业务面与数据面混同，控制面缺失)"]
-        direction TB
-        User(["外部用户输入 / 潜在注入载荷"]) --> LeadAgent("规划主管 Agent (Supervisor)")
-        LeadAgent -->|"派发子任务"| WorkerAgent("执行工作 Agent<br/>(持有高危生产凭据)")
-        WorkerAgent -->|"直接调用工具 / 执行脚本"| ToolSet["本地工具库 / 脚本环境 (零隔离)"]
-        ToolSet -->|"直接读写 / 划转资产"| Production[("企业核心生产系统<br/>银行出金 / 核心库 / 云控制台")]
-    end
+![传统多 Agent 工作流与凭据暴露风险](imgs/traditional-workflow-cn.svg)
 
-    subgraph ThreatBox["【致命安全暴露】(缺乏控制面保护)"]
-        direction TB
-        T1["混淆代理越权 (Prompt Injection 横向穿透)"]
-        T2["蚂蚁搬家攻击 (Smurfing 拆单绕过单笔风控)"]
-        T3["自导自演自批 (Agent 伪造回调自我审批)"]
-        T4["凭据重放攻击 (网络超时重试导致双花)"]
-        T5["凭据明文泄露 (日志与报错堆栈外泄私钥)"]
-    end
-
-    WorkerAgent -.->|"高危直接暴露"| ThreatBox
-    ToolSet -.->|"直接击穿边界"| ThreatBox
-
-    style TraditionalWorkflow fill:none,stroke:#ef4444,stroke-width:2px,stroke-dasharray: 5 5;
-    style ThreatBox fill:none,stroke:#dc2626,stroke-width:2px,stroke-dasharray: 4 4;
-```
+[Mermaid 源码](mermaid/traditional-workflow-cn.mmd)
 
 ---
 
@@ -104,88 +59,9 @@ flowchart TD
 
 引入 Airlok 后，系统形成三个清晰的边界：**企业现有的多 Agent 业务体系**、**新部署的 Airlok 零信任控制面**，以及包含**受控连接器与执行沙盒（MicroVM / Docker 硬件隔离）的受控执行面**。通过不同框形（圆角框代表 Agent、矩形框代表安全模块、双边框代表连接器与执行沙盒、圆柱形代表生产系统）与不同箭头样式，直观呈现 Airlok 在各环节的切面干涉：
 
-```mermaid
-flowchart TD
-    %% 外部参与者与基础设施
-    User(["业务用户 / 外部系统"])
-    LLM{{"底层大语言模型 LLM<br/>Claude / GPT / Gemini"}}
-    HumanReviewer(["独立人类合规审批员<br/>认证合规控制台"])
-    ProdDB[("企业核心生产系统<br/>银行出金 / 核心库 / 云设施")]
+![Airlok 在规划、授权与执行中的介入点](imgs/action-interception-cn.svg)
 
-    %% 1. 大虚框 1：企业现有多 Agent 业务体系
-    subgraph BizPlane["【企业已有 Agent 业务体系】(零业务代码改造)"]
-        direction TB
-        LeadAgent("主管规划 Agent (Supervisor / Planner)")
-        SubAgent1("只读分析 Agent 1 (Reader / Analyst)")
-        SubAgent2("执行操作 Agent 2 (Executor / Operator)")
-        MCP(["MCP 工具协议层 (Model Context Protocol)"])
-
-        LeadAgent -->|"分解派发任务"| SubAgent1
-        LeadAgent -->|"分解派发任务"| SubAgent2
-        SubAgent2 -->|"提出工具调用意图"| MCP
-    end
-
-    %% 2. 大虚框 2：新部署的 Airlok 零信任控制面
-    subgraph AirlokPlane["【新部署 Airlok 零信任控制面】(权威安全裁决)"]
-        direction TB
-        G1["1. 身份与项目作用域准入 (Principal)"]
-        G2["2. 委托单调权限衰减 (Grant)"]
-        G3["3. 全祖先累计配额行级锁 (Anti-Smurfing)"]
-        G4{"4. 策略判定：是否触发高危审批?"}
-        G5["5. 单次消费 Ed25519 许可签发"]
-        ExecRoute{"调用分发路由"}
-        AuditEngine["7. 事务内哈希链审计与日志引擎 (Audit and Security Logger)"]
-
-        G1 ==> G2 ==> G3 ==> G4
-        G4 ==>|"常规动作放行"| G5
-        G5 ==> ExecRoute
-    end
-
-    %% 3. 大虚框 3：受控执行与隔离沙盒面
-    subgraph DataPlane["【受控执行与隔离沙盒面】(凭据受控 & 物理沙盒隔离)"]
-        direction TB
-        Connector[["受控业务连接器 (驻留真实生产 API Key/私钥)"]]
-        Sandbox[["受控隔离沙盒 (MicroVM / Docker 硬件级强隔离)"]]
-        Redactor["敏感数据递归脱敏引擎 (Recursive Redaction)"]
-        AuditDB[("不可篡改审计链存证 (SHA-256 Merkle / WORM)")]
-        SIEM(["企业 SIEM / OpenTelemetry / SOC"])
-    end
-
-    %% 原生业务数据流 (细实线)
-    User -->|"发起业务请求"| LeadAgent
-    LeadAgent <-->|"推理思考"| LLM
-    SubAgent1 <-->|"数据分析"| LLM
-    SubAgent2 <-->|"动作推演"| LLM
-    MCP -->|"回填安全结果"| SubAgent2
-    SubAgent2 -->|"汇报执行结果"| LeadAgent
-    SubAgent1 -->|"汇报分析结论"| LeadAgent
-    LeadAgent -->|"交付企业响应"| User
-
-    %% Airlok 各环节非侵入干涉与切面拦截 (虚线)
-    LeadAgent -.->|"干涉 1: 注册 Principal 与根任务"| G1
-    SubAgent2 -.->|"干涉 2: 校验委托票据真子集"| G2
-    MCP -.->|"干涉 3: 协议层透明重定向拦截 ActionSpec"| G3
-    Redactor -.->|"干涉 6: 敏感数据递归脱敏 (Safe Result)"| MCP
-
-    %% 控制面强约束流与生产/沙箱执行 (粗实线)
-    G4 ==>|"干涉 4: 高危挂起推审"| HumanReviewer
-    HumanReviewer ==>|"独立控制台核准签署"| G5
-    ExecRoute ==>|"业务 API / 支付调用"| Connector
-    ExecRoute ==>|"代码 / 脚本执行 (sandbox.exec)"| Sandbox
-    Connector ==>|"干涉 5: 携带单次许可注入私钥执行"| ProdDB
-    ProdDB ==>|"返回生产数据"| Redactor
-    Sandbox ==>|"受限物理断网计算 (防逃逸/无宿主挂载)"| Redactor
-
-    %% 审计与安全日志链路 (粗双实线与虚线)
-    Redactor ==>|"执行摘要与审计事件"| AuditEngine
-    AuditEngine ==>|"干涉 7: 事务内原子记录"| AuditDB
-    AuditEngine -.->|"SIEM 结构化日志上报"| SIEM
-
-    %% 区域边界样式
-    style BizPlane fill:none,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5;
-    style AirlokPlane fill:none,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5;
-    style DataPlane fill:none,stroke:#ea580c,stroke-width:2px,stroke-dasharray: 5 5;
-```
+[Mermaid 源码](mermaid/action-interception-cn.mmd)
 
 > **图框样式与箭头语义说明**：
 > - **框体形状区分**：
@@ -249,42 +125,9 @@ $$\text{Principal.key} = \text{SHA-256}(\text{tenant\_id} \parallel \text{subjec
 
 Airlok 对 Agent 的工具调用实施从物理形态到单次调用的 5 层收敛控制，权限在每一层只能单调收窄，绝对不可向外突破：
 
-```mermaid
-flowchart TD
-    subgraph L1["第 1 层：工作负载物理形态分级 (Workload Kind)"]
-        W1["Human Workload (人类用户)"]
-        W2["Agent Workload (自主智能体)"]
-        W3["Service Workload (审计与系统服务)"]
-        W1 -.->|独占| P1["tasks.review (人工审批权)"]
-        W2 -.->|内核硬编码阻断| P2["严禁审批动作，配置 approver 角色也直接拦截"]
-    end
+![五层权限与委托限制](imgs/privilege-hierarchy-cn.svg)
 
-    subgraph L2["第 2 层：工作负载能力上限天花板 (Workload Ceiling)"]
-        C1["只读分析类 Agent: 仅允许 orders.read"]
-        C2["执行类 Agent: 仅允许 orders.refund"]
-        C3["超限阻断: 越过该天花板的动作提议一律判定 POLICY_DENIED"]
-    end
-
-    subgraph L3["第 3 层：RBAC 三级作用域分级 (Scope Hierarchy)"]
-        S1["Tenant 租户级"] --> S2["Domain 业务领域级 (如 commerce)"] --> S3["Project 项目级 (如 demo)"]
-    end
-
-    subgraph L4["第 4 层：细粒度资源与属性策略分级 (Resource ABAC)"]
-        R1["精确匹配: 工具名 + 资源统一标识符"]
-        R2["动态前置条件: resource_attributes (如 status == active)"]
-        R3["风险阈值判定: 单次动作最大配额 max_units"]
-        R4["审批触发判定: approval_required == true"]
-    end
-
-    subgraph L5["第 5 层：动态运行期委托配额单调递减 (Delegation Attenuation)"]
-        D1["最大调用次数 (max_calls) 递减扣减"]
-        D2["业务消耗额度 (max_units) 沿祖先链原子扣减"]
-        D3["有效期 (ttl_seconds) 只能缩短，绝不可延长"]
-        D4["委托深度 (delegation_depth) 递减至 0 时禁止再分叉子任务"]
-    end
-
-    L1 --> L2 --> L3 --> L4 --> L5
-```
+[Mermaid 源码](mermaid/privilege-hierarchy-cn.mmd)
 
 ### 3.1 权限计算的数学契约
 
@@ -301,30 +144,9 @@ $$\text{EffectivePermissions} = \text{RoleBindings}(P) \cap \text{WorkloadCeilin
 
 在热钱包、大额转账与高权限生产环境中，攻击者会利用各种漏洞试图绕过安全策略。Airlok 内置了专门针对高危攻击链的硬核防线：
 
-```mermaid
-flowchart TD
-    subgraph 常见高级攻击链["常见高级攻击手法"]
-        M1["手法 1：化整为零 / 萨拉米香肠攻击 (Smurfing)<br/>连续发起 5000 笔 1.99 BTC 小额出金绕过单笔审核"]
-        M2["手法 2：并发竞争条件 (Race Condition / TOCTOU)<br/>1 毫秒内并发打出 1000 笔请求穿透累计阈值"]
-        M3["手法 3：混淆代理与私钥窃取 (Exfiltration)<br/>诱导运维 Agent 越权读取敏感密钥并外发"]
-        M4["手法 4：伪造审批回调 (Approval Spoofing)<br/>注入诱导 Agent 自我审批或篡改审批标记"]
-        M5["手法 5：凭据回放与重放攻击 (Permit Replay)<br/>截获已核准的放行凭证进行二次提款"]
-    end
+![五类攻击手法与对应防御措施](imgs/attack-defenses-cn.svg)
 
-    subgraph Airlok五重封杀防线["Airlok 五重核心封杀机制"]
-        D1["防线 1：全祖先累计预算原子锁 (max_units)<br/>锁定任务生命周期累计消耗总额，超额即 BUDGET_EXCEEDED"]
-        D2["防线 2：数据库强一致性行级锁<br/>同一事务内排队原子扣减，并发请求穿透失败"]
-        D3["防线 3：项目隔离 + 递归脱敏 (safe_result)<br/>跨域判定 POLICY_DENIED，私钥强制置换 [REDACTED]"]
-        D4["防线 4：反自我审批与职责分离 (Anti-Self-Approval)<br/>Agent 主体严禁审批，必须独立人工在控制台审核"]
-        D5["防线 5：单次消费 Ed25519 许可锁 (Single-Use Permit)<br/>状态机跃迁锁定，二次出示触发 PERMIT_REPLAY 报警"]
-    end
-
-    M1 -->|针对单笔限额漏洞| D1
-    M2 -->|针对并发读写延迟| D2
-    M3 -->|针对权限边界不清| D3
-    M4 -->|针对状态判定漏洞| D4
-    M5 -->|针对凭据有效期漏洞| D5
-```
+[Mermaid 源码](mermaid/attack-defenses-cn.mmd)
 
 ### 4.1 防线详解
 
@@ -350,23 +172,9 @@ flowchart TD
 
 一个受 Airlok 管控的工具调用遵循严格单向流转的状态机：
 
-```mermaid
-stateDiagram-v2
-    [*] --> PREPARED: propose 提议动作并绑定不可变参数摘要
-    PREPARED --> APPROVAL_REQUIRED: 策略命中需审批规则
-    PREPARED --> DISPATCHED: 免审规则直接进入调度
-    APPROVAL_REQUIRED --> APPROVED: 独立合规人工核准
-    APPROVAL_REQUIRED --> REJECTED: 审批驳回 / 策略变更使审批作废
-    REJECTED --> [*]
-    APPROVED --> DISPATCHED: 验证短期 Permit 并原子扣减祖先预算
-    DISPATCHED --> SUCCEEDED: 外部连接器报告成功并清洗输出
-    DISPATCHED --> FAILED: 连接器抛出明确无副作用异常
-    DISPATCHED --> UNKNOWN: 外部网络超时或下游状态不确定
-    UNKNOWN --> RECONCILED: 通过只读下游对账凭据消除不确定性
-    RECONCILED --> SUCCEEDED
-    SUCCEEDED --> [*]
-    FAILED --> [*]
-```
+![动作从提议到执行与对账的状态转换](imgs/action-lifecycle-cn.svg)
+
+[Mermaid 源码](mermaid/action-lifecycle-cn.mmd)
 
 ### 5.1 执行状态定义与幂等保障
 
@@ -429,40 +237,9 @@ $$\text{record\_hash} = \text{SHA-256}(\text{prev\_hash} \parallel \text{event\_
 
 在生产环境中，Airlok 控制面组件与业务 Agent 的物理部署拓扑直接决定隔离强度与资源效率：
 
-```mermaid
-flowchart TD
-    subgraph 模式A["模式 A：同 Pod 边车模式 (Same-Pod Sidecar)"]
-        subgraph PodA["业务 Pod (共享 Network Namespace)"]
-            AgentA["业务 Agent 容器"]
-            SidecarA["Airlok Sidecar (本地代理)"]
-            AgentA -->|127.0.0.1 / UDS 极低延迟| SidecarA
-        end
-    end
+![Kubernetes 边车、集中网关和安全节点池部署方式](imgs/kubernetes-deployment-cn.svg)
 
-    subgraph 模式B["模式 B：独立集群服务网关 (Central Gateway Service) - 推荐"]
-        subgraph AppNS["业务应用命名空间 (App Namespace)"]
-            AgentB["业务 Agent Pods (Python/Go/Node.js)"]
-        end
-        subgraph SecNS["专有安全命名空间 (Restricted Namespace)"]
-            AirlokGateway["Airlok 网关集群 (Deployment + HPA)"]
-            Vault["KMS / HashiCorp Vault (签名私钥集中受护)"]
-            AirlokGateway --- Vault
-        end
-        AgentB -->|mTLS / 集群内 DNS 服务发现| AirlokGateway
-    end
-
-    subgraph 模式C["模式 C：专有隔离安全节点池 (Dedicated Secure Node Pool)"]
-        subgraph GeneralPool["通用业务节点池"]
-            AgentC["业务 Agent 容器"]
-        end
-        subgraph SecurePool["污点隔离专有节点池 (Tainted Nodes)"]
-            RunnerC["硬件级虚拟化沙箱 (Kata Containers / MicroVM)"]
-            AirlokCtrl["Airlok 执行控制器"]
-            AirlokCtrl --> RunnerC
-        end
-        AgentC -->|跨节点安全调用| AirlokCtrl
-    end
-```
+[Mermaid 源码](mermaid/kubernetes-deployment-cn.mmd)
 
 ### 7.1 三种部署形态全方位对比矩阵
 

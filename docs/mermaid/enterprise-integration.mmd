@@ -1,0 +1,55 @@
+flowchart TB
+    accTitle: Agent lifecycle and Airlok control points
+    accDescr: Solid arrows show the agent workflow. Dashed arrows show where Airlok intervenes. Results may feed another model turn. Direct answers also pass through output checks. * Requires integration or configuration. The host must route messages, model calls and final output through the controls.
+
+    subgraph Agent["Agent workflow"]
+        Task["Accept a task<br/>User request or system event"]
+        Context["Build context<br/>Prompt, retrieved data, prior results"]
+        Plan["Plan with the model<br/>Choose an action or reply directly"]
+        Propose["Propose an action<br/>Target, resource and arguments"]
+        Dispatch["Request execution<br/>Wait for approval or stop"]
+        Call["Invoke a service or agent<br/>API, MCP or agent-to-agent call"]
+        Code["Run generated code<br/>Scripts or compute tasks"]
+        Result["Receive results<br/>Update context or prepare a reply"]
+        Reply["Send the final response<br/>User or downstream system"]
+
+        Task --> Context --> Plan
+        Plan --> Propose --> Dispatch
+        Dispatch --> Call --> Result
+        Dispatch --> Code --> Result
+        Result --> Reply
+        Result -->|"Next turn"| Context
+        Plan -->|"Direct reply"| Reply
+    end
+
+    subgraph Airlok["Airlok controls"]
+        Identity["Identity and authority<br/>Verify the caller, agent role, project and delegation chain"]
+        Input["Prompt injection checks<br/>Scan user input, retrieved documents and tool results"]
+        Model["Model access<br/>Check destination and data classification in ModelGateway"]
+        Policy["Call permissions and resource policy<br/>Check API, MCP tool, resource and argument permissions<br/>Verify A2A recipients and narrow delegated permissions *"]
+        Review["Pause high-risk actions for human review (HITL)<br/>Recheck grants and approval, spend the permit and debit budgets"]
+        Credentials["Connector credentials<br/>Exchange tokens for a specific audience, scope and lifetime *"]
+        Isolation["MicroVM isolation<br/>Verify the runtime and restrict networking, mounts and resource use"]
+        Output["Tool output checks<br/>Recheck for injection, redact secrets and withhold unsafe results"]
+        Disclosure["PII and disclosure checks *<br/>Find PII with regex or a small model, then redact or block as needed"]
+    end
+
+    Identity -.-> Task
+    Input -.-> Context
+    Model -.-> Plan
+    Policy -.-> Propose
+    Review -.-> Dispatch
+    Credentials -.-> Call
+    Isolation -.-> Code
+    Output -.-> Result
+    Disclosure -.-> Reply
+
+    Audit[("Audit and monitoring<br/>Record grants, reviews, dispatch and results in the task audit chain<br/>Route denials and scan alerts to monitoring or a SIEM")]
+    Identity & Input & Model & Policy & Review & Credentials & Isolation & Output & Disclosure -.- Audit
+
+    classDef step fill:#edf4fc,stroke:#9bbbd7,color:#143758
+    classDef check fill:#eaf7f3,stroke:#76bda9,color:#11574e
+    class Task,Context,Plan,Propose,Dispatch,Call,Code,Result,Reply step
+    class Identity,Input,Model,Policy,Review,Credentials,Isolation,Output,Disclosure check
+    style Review fill:#fff5df,stroke:#c79341,color:#714911
+    style Audit fill:#173952,stroke:#173952,color:#ffffff

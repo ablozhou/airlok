@@ -1,0 +1,20 @@
+flowchart TD
+    S1["1. Task Planning & Admission"] --> S2["2. Downward Delegation"]
+    S2 --> S3["3. Proposal & Schema Validation"]
+    S3 --> S4["4. Quota Reservation & Budget Lock"]
+    S4 --> S5{"5. Triggers HITL Review?"}
+    S5 -- Yes --> S6["Independent Compliance Sign-Off"]
+    S5 -- No --> S7["Single-Use Ed25519 Permit Issued"]
+    S6 --> S7
+    S7 --> S8["6. Dual-Track Governed Execution & Sandboxing"]
+    S8 --> S9["7. In-Transaction Merkle Chain Audit Archival"]
+
+    style S1 fill:none,stroke:#2563eb,stroke-width:1.5px;
+    style S2 fill:none,stroke:#2563eb,stroke-width:1.5px;
+    style S3 fill:none,stroke:#2563eb,stroke-width:1.5px;
+    style S4 fill:none,stroke:#2563eb,stroke-width:1.5px;
+    style S5 fill:none,stroke:#ea580c,stroke-width:1.5px;
+    style S6 fill:none,stroke:#ea580c,stroke-width:1.5px;
+    style S7 fill:none,stroke:#16a34a,stroke-width:1.5px;
+    style S8 fill:none,stroke:#16a34a,stroke-width:1.5px;
+    style S9 fill:none,stroke:#16a34a,stroke-width:1.5px;

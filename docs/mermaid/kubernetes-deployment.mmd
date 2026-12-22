@@ -1,0 +1,45 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 0
+      bottom: 16
+---
+flowchart TD
+    subgraph PatternA["Pattern A: Same-Pod Sidecar (Local Proxy)"]
+        direction LR
+        subgraph PodA["Agent Pod (Shared Network Namespace)"]
+            direction LR
+            AgentA["Agent Container"]
+            SidecarA["Airlok Sidecar (Local Interceptor)"]
+            AgentA -->|127.0.0.1 / UDS Low Latency| SidecarA
+        end
+    end
+
+    subgraph PatternB["Pattern B: Central Gateway Service (Recommended)"]
+        direction LR
+        subgraph AppNS["App Namespace"]
+            AgentB["Agent Pods (Python / Go / Node.js)"]
+        end
+        subgraph SecNS["Restricted Security Namespace"]
+            GatewayB["Airlok Gateway Cluster (Deployment + HPA)"]
+            VaultB["KMS / HashiCorp Vault (Protected Signing Key)"]
+            GatewayB --- VaultB
+        end
+        AgentB -->|mTLS / Internal DNS Discovery| GatewayB
+    end
+
+    subgraph PatternC["Pattern C: Dedicated Secure Node Pool"]
+        direction LR
+        subgraph GeneralPool["Standard Workload Nodes"]
+            AgentC["Agent Container"]
+        end
+        subgraph SecurePool["Tainted Secure Node Pool"]
+            RunnerC["Hardware Virtualization Sandbox (Kata / MicroVM)"]
+            CtrlC["Airlok Execution Controller"]
+            CtrlC --> RunnerC
+        end
+        AgentC -->|Cross-Node Remote Invocation| CtrlC
+    end
+
+    PatternA ~~~ PatternB ~~~ PatternC

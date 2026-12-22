@@ -42,22 +42,9 @@ In LLM-driven multi-agent architectures, granting raw enterprise credentials (da
 
 Airlok implements a multi-tier convergent zero-trust authorization model:
 
-```mermaid
-flowchart TD
-    T[Tenant] --> D[Business domain]
-    D --> P[Project]
-    P --> R[Controlled resource]
-    U[Human user or service account] --> G[Group]
-    G --> B[Scoped role binding]
-    U --> B
-    B --> A[Allowed action set]
-    W[Workload capability ceiling] --> E[Effective authority]
-    A --> E
-    R --> E
-    E --> K[Task tree and ancestor grants]
-    S --> X[Single-use Ed25519 permit]
-    K --> S[Current policy and HITL conditions]
-```
+![How scope, roles and grants determine execution authority](imgs/governance-model.svg)
+
+[Mermaid source](mermaid/governance-model.mmd)
 
 - **Tenant**: The outermost physical isolation boundary. One configuration snapshot governs one independent tenant.
 - **Business Domain**: Logical grouping of related business concerns (for example, `commerce` or `research`).

@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1264" viewBox="0 0 1200 1264" role="img" aria-labelledby="title desc">
+  <title id="title">Agent lifecycle and Airlok control points</title>
+  <desc id="desc">Solid arrows show the agent workflow. Dashed arrows show where Airlok intervenes. Results may feed another model turn. Direct answers also pass through output checks.</desc>
+  <defs>
+    <marker id="flow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 0 7Z" fill="#2e5983"/></marker>
+    <marker id="check" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 0 7Z" fill="#087569"/></marker>
+    <style>text{font-family:Arial,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}</style>
+  </defs>
+  <rect x="0" y="0" width="1200" height="1264" rx="0" fill="#fcfdff" stroke="none" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1200" height="72" rx="0" fill="#16364e" stroke="none" stroke-width="1.5"/>
+  <text x="29" y="46" font-size="31" font-weight="700" fill="#ffffff" text-anchor="start" >Airlok</text>
+  <path d="M151 36 H202" fill="none" stroke="#c0daf5" stroke-width="2.5"/>
+<path d="M201 30 l11 6 -11 6 Z" fill="#c0daf5"/>
+  <text x="228" y="43" font-size="20" font-weight="500" fill="#f1f7ff" text-anchor="start" >Execution</text>
+  <path d="M501 36 H445" fill="none" stroke="#73e3cb" stroke-width="2.5" stroke-dasharray="7 5"/>
+<path d="M445 30 l-11 6 11 6 Z" fill="#73e3cb"/>
+  <text x="515" y="43" font-size="20" font-weight="500" fill="#f1f7ff" text-anchor="start" >Airlok intervention</text>
+  <path d="M840 36 H895" fill="none" stroke="#d1baf3" stroke-width="2.5" stroke-dasharray="3 4"/>
+  <circle cx="868" cy="36" r="5" fill="#d1baf3" stroke="none" stroke-width="2"/>
+  <text x="910" y="43" font-size="20" font-weight="500" fill="#f1f7ff" text-anchor="start" >Audit and monitoring</text>
+  <text x="111" y="116" font-size="26" font-weight="700" fill="#163f66" text-anchor="start" >Agent workflow</text>
+  <text x="568" y="116" font-size="26" font-weight="700" fill="#086b60" text-anchor="start" >Airlok controls</text>
+  <path d="M1161 172 V1118" fill="none" stroke="#7454a4" stroke-width="2.5" stroke-dasharray="3 4"/>
+  <path d="M111 946 H73 Q59 946 59 932 V294 Q59 280 73 280 H109" fill="none" stroke="#2e5983" stroke-width="2.5" marker-end="url(#flow)"/>
+  <path d="M111 388 H39 Q20 388 20 407 V1035 Q20 1054 39 1054 H111" fill="none" stroke="#fcfdff" stroke-width="9"/>
+  <path d="M111 388 H39 Q20 388 20 407 V1035 Q20 1054 39 1054 H109" fill="none" stroke="#2e5983" stroke-width="2.5" marker-end="url(#flow)"/>
+  <rect x="5" y="665" width="30" height="118" rx="10" fill="#fcfdff" stroke="none" stroke-width="1.5"/>
+  <text x="26" y="724" font-size="17" font-weight="600" fill="#2e5983" text-anchor="middle" transform="rotate(-90 20 724)">Direct reply</text>
+  <rect x="44" y="556" width="30" height="118" rx="10" fill="#fcfdff" stroke="none" stroke-width="1.5"/>
+  <text x="65" y="615" font-size="17" font-weight="600" fill="#2e5983" text-anchor="middle" transform="rotate(-90 59 615)">Next turn</text>
+  <rect x="111" y="131" width="370" height="82" rx="10" fill="#ecf4ff" stroke="#a6c4e1" stroke-width="1.5"/>
+  <rect x="125" y="153" width="50" height="38" rx="9" fill="#2e5983" stroke="none" stroke-width="1.5"/>
+  <text x="150" y="178" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" >01</text>
+  <text x="190" y="167" font-size="21" font-weight="700" fill="#163d63" text-anchor="start" >Accept a task</text>
+  <text x="190" y="194" font-size="17" font-weight="400" fill="#405e79" text-anchor="start" >User request or system event</text>
+  <path d="M567 172 H485" fill="none" stroke="#087569" stroke-width="3" marker-end="url(#check)" stroke-dasharray="9 6"/>
+  <rect x="568" y="131" width="557" height="82" rx="10" fill="#eaf8f4" stroke="#9ccfc1" stroke-width="1.5"/>
+  <text x="586" y="167" font-size="20" font-weight="700" fill="#0a6357" text-anchor="start" >Identity and authority</text>
+  <text x="586" y="194" font-size="17" font-weight="400" fill="#274f4a" text-anchor="start" >Verify the caller, agent role, project and delegation chain</text>
+  <path d="M1126 172 H1161" fill="none" stroke="#7454a4" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="1161" cy="172" r="5" fill="#fcfdff" stroke="#7454a4" stroke-width="2"/>
+  <path d="M296 213 V236" fill="none" stroke="#2e5983" stroke-width="2.5" marker-end="url(#flow)"/>
+  <rect x="111" y="239" width="370" height="82" rx="10" fill="#ecf4ff" stroke="#a6c4e1" stroke-width="1.5"/>
+  <rect x="125" y="261" width="50" height="38" rx="9" fill="#2e5983" stroke="none" stroke-width="1.5"/>
+  <text x="150" y="286" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" >02</text>
+  <text x="190" y="275" font-size="21" font-weight="700" fill="#163d63" text-anchor="start" >Build context</text>
+  <text x="190" y="302" font-size="17" font-weight="400" fill="#405e79" text-anchor="start" >Prompt, retrieved data, prior results</text>
+  <path d="M567 280 H485" fill="none" stroke="#087569" stroke-width="3" marker-end="url(#check)" stroke-dasharray="9 6"/>
+  <rect x="568" y="239" width="557" height="82" rx="10" fill="#eaf8f4" stroke="#9ccfc1" stroke-width="1.5"/>
+  <text x="586" y="275" font-size="20" font-weight="700" fill="#0a6357" text-anchor="start" >Prompt injection checks</text>
+  <text x="586" y="302" font-size="17" font-weight="400" fill="#274f4a" text-anchor="start" >Scan user input, retrieved documents and tool results</text>
+  <path d="M1126 280 H1161" fill="none" stroke="#7454a4" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="1161" cy="280" r="5" fill="#fcfdff" stroke="#7454a4" stroke-width="2"/>
+  <path d="M296 321 V344" fill="none" stroke="#2e5983" stroke-width="2.5" marker-end="url(#flow)"/>
+  <rect x="111" y="347" width="370" height="82" rx="10" fill="#ecf4ff" stroke="#a6c4e1" stroke-width="1.5"/>
+  <rect x="125" y="369" width="50" height="38" rx="9" fill="#2e5983" stroke="none" stroke-width="1.5"/>
+  <text x="150" y="394" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" >03</text>
+  <text x="190" y="383" font-size="21" font-weight="700" fill="#163d63" text-anchor="start" >Plan with the model</text>
+  <text x="190" y="410" font-size="17" font-weight="400" fill="#405e79" text-anchor="start" >Choose an action or reply directly</text>
+  <path d="M567 388 H485" fill="none" stroke="#087569" stroke-width="3" marker-end="url(#check)" stroke-dasharray="9 6"/>
+  <rect x="568" y="347" width="557" height="82" rx="10" fill="#eaf8f4" stroke="#9ccfc1" stroke-width="1.5"/>
+  <text x="586" y="383" font-size="20" font-weight="700" fill="#0a6357" text-anchor="start" >Model access</text>
+  <text x="586" y="410" font-size="17" font-weight="400" fill="#274f4a" text-anchor="start" >Check destination and data classification in ModelGateway</text>
+  <path d="M1126 388 H1161" fill="none" stroke="#7454a4" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="1161" cy="388" r="5" fill="#fcfdff" stroke="#7454a4" stroke-width="2"/>
+  <path d="M296 429 V461" fill="none" stroke="#2e5983" stroke-width="2.5" marker-end="url(#flow)"/>
+  <rect x="111" y="464" width="370" height="82" rx="10" fill="#ecf4ff" stroke="#a6c4e1" stroke-width="1.5"/>
+  <rect x="125" y="486" width="50" height="38" rx="9" fill="#2e5983" stroke="none" stroke-width="1.5"/>
+  <text x="150" y="511" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" >04</text>
+  <text x="190" y="500" font-size="21" font-weight="700" fill="#163d63" text-anchor="start" >Propose an action</text>
+  <text x="190" y="527" font-size="17" font-weight="400" fill="#405e79" text-anchor="start" >Target, resource and arguments</text>
+  <path d="M567 505 H485" fill="none" stroke="#087569" stroke-width="3" marker-end="url(#check)" stroke-dasharray="9 6"/>
+  <rect x="568" y="455" width="557" height="100" rx="10" fill="#eaf8f4" stroke="#9ccfc1" stroke-width="1.5"/>
+  <text x="586" y="485" font-size="20" font-weight="700" fill="#0a6357" text-anchor="start" >Call permissions and resource policy</text>
+  <text x="586" y="511" font-size="17" font-weight="400" fill="#274f4a" text-anchor="start" >Check API, MCP tool, resource and argument permissions</text>
+  <text x="586" y="536" font-size="17" font-weight="400" fill="#274f4a" text-anchor="start" >Verify A2A recipients and narrow delegated permissions *</text>
+  <path d="M1126 505 H1161" fill="none" stroke="#7454a4" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="1161" cy="505" r="5" fill="#fcfdff" stroke="#7454a4" stroke-width="2"/>
+  <path d="M296 546 V578" fill="none" stroke="#2e5983" stroke-width="2.5" marker-end="url(#flow)"/>
+  <rect x="111" y="581" width="370" height="82" rx="10" fill="#ecf4ff" stroke="#a6c4e1" stroke-width="1.5"/>
+  <rect x="125" y="603" width="50" height="38" rx="9" fill="#2e5983" stroke="none" stroke-width="1.5"/>
+  <text x="150" y="628" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" >05</text>
+  <text x="190" y="617" font-size="21" font-weight="700" fill="#163d63" text-anchor="start" >Request execution</text>
+  <text x="190" y="644" font-size="17" font-weight="400" fill="#405e79" text-anchor="start" >Wait for approval or stop</text>
+  <path d="M567 622 H485" fill="none" stroke="#087569" stroke-width="3" marker-end="url(#check)" stroke-dasharray="9 6"/>
+  <rect x="568" y="581" width="557" height="82" rx="10" fill="#fff6df" stroke="#e0b65d" stroke-width="1.5"/>
+  <text x="586" y="617" font-size="20" font-weight="700" fill="#81520c" text-anchor="start" >Pause high-risk actions for human review (HITL)</text>
+  <text x="586" y="644" font-size="16" font-weight="400" fill="#715016" text-anchor="start" >Recheck grants and approval, spend the permit and debit budgets</text>
+  <path d="M1126 622 H1161" fill="none" stroke="#7454a4" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="1161" cy="622" r="5" fill="#fcfdff" stroke="#7454a4" stroke-width="2"/>
+  <path d="M296 663 V686" fill="none" stroke="#2e5983" stroke-width="2.5" marker-end="url(#flow)"/>
+  <rect x="111" y="689" width="370" height="190" rx="10" fill="#ecf4ff" stroke="#a6c4e1" stroke-width="1.5"/>
+  <rect x="125" y="711" width="50" height="38" rx="9" fill="#2e5983" stroke="none" stroke-width="1.5"/>
+  <text x="150" y="736" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" >06A</text>
+  <text x="190" y="725" font-size="21" font-weight="700" fill="#163d63" text-anchor="start" >Invoke a service or agent</text>
+  <text x="190" y="752" font-size="17" font-weight="400" fill="#405e79" text-anchor="start" >API, MCP or agent-to-agent call</text>
+  <path d="M567 730 H485" fill="none" stroke="#087569" stroke-width="3" marker-end="url(#check)" stroke-dasharray="9 6"/>
+  <rect x="568" y="689" width="557" height="82" rx="10" fill="#eaf8f4" stroke="#9ccfc1" stroke-width="1.5"/>
+  <text x="586" y="725" font-size="20" font-weight="700" fill="#0a6357" text-anchor="start" >Connector credentials</text>
+  <text x="586" y="752" font-size="16" font-weight="400" fill="#274f4a" text-anchor="start" >Exchange tokens for a specific audience, scope and lifetime *</text>
+  <path d="M1126 730 H1161" fill="none" stroke="#7454a4" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="1161" cy="730" r="5" fill="#fcfdff" stroke="#7454a4" stroke-width="2"/>
+  <path d="M125 784 H245 M347 784 H466" fill="none" stroke="#9ab8d5" stroke-width="1.5"/>
+  <text x="296" y="790" font-size="16" font-weight="700" fill="#2e5983" text-anchor="middle" >OR</text>
+  <rect x="125" y="819" width="50" height="38" rx="9" fill="#2e5983" stroke="none" stroke-width="1.5"/>
+  <text x="150" y="844" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" >06B</text>
+  <text x="190" y="833" font-size="21" font-weight="700" fill="#163d63" text-anchor="start" >Run generated code</text>
+  <text x="190" y="860" font-size="17" font-weight="400" fill="#405e79" text-anchor="start" >Scripts or compute tasks</text>
+  <path d="M567 838 H485" fill="none" stroke="#087569" stroke-width="3" marker-end="url(#check)" stroke-dasharray="9 6"/>
+  <rect x="568" y="797" width="557" height="82" rx="10" fill="#eaf8f4" stroke="#9ccfc1" stroke-width="1.5"/>
+  <text x="586" y="833" font-size="20" font-weight="700" fill="#0a6357" text-anchor="start" >MicroVM isolation</text>
+  <text x="586" y="860" font-size="16" font-weight="400" fill="#274f4a" text-anchor="start" >Verify the runtime and restrict networking, mounts and resource use</text>
+  <path d="M1126 838 H1161" fill="none" stroke="#7454a4" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="1161" cy="838" r="5" fill="#fcfdff" stroke="#7454a4" stroke-width="2"/>
+  <path d="M296 879 V902" fill="none" stroke="#2e5983" stroke-width="2.5" marker-end="url(#flow)"/>
+  <rect x="111" y="905" width="370" height="82" rx="10" fill="#ecf4ff" stroke="#a6c4e1" stroke-width="1.5"/>
+  <rect x="125" y="927" width="50" height="38" rx="9" fill="#2e5983" stroke="none" stroke-width="1.5"/>
+  <text x="150" y="952" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" >07</text>
+  <text x="190" y="941" font-size="21" font-weight="700" fill="#163d63" text-anchor="start" >Receive results</text>
+  <text x="190" y="968" font-size="17" font-weight="400" fill="#405e79" text-anchor="start" >Update context or prepare a reply</text>
+  <path d="M567 946 H485" fill="none" stroke="#087569" stroke-width="3" marker-end="url(#check)" stroke-dasharray="9 6"/>
+  <rect x="568" y="905" width="557" height="82" rx="10" fill="#eaf8f4" stroke="#9ccfc1" stroke-width="1.5"/>
+  <text x="586" y="941" font-size="20" font-weight="700" fill="#0a6357" text-anchor="start" >Tool output checks</text>
+  <text x="586" y="968" font-size="16" font-weight="400" fill="#274f4a" text-anchor="start" >Recheck for injection, redact secrets and withhold unsafe results</text>
+  <path d="M1126 946 H1161" fill="none" stroke="#7454a4" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="1161" cy="946" r="5" fill="#fcfdff" stroke="#7454a4" stroke-width="2"/>
+  <path d="M296 987 V1010" fill="none" stroke="#2e5983" stroke-width="2.5" marker-end="url(#flow)"/>
+  <rect x="111" y="1013" width="370" height="82" rx="10" fill="#ecf4ff" stroke="#a6c4e1" stroke-width="1.5"/>
+  <rect x="125" y="1035" width="50" height="38" rx="9" fill="#2e5983" stroke="none" stroke-width="1.5"/>
+  <text x="150" y="1060" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" >08</text>
+  <text x="190" y="1049" font-size="21" font-weight="700" fill="#163d63" text-anchor="start" >Send the final response</text>
+  <text x="190" y="1076" font-size="17" font-weight="400" fill="#405e79" text-anchor="start" >User or downstream system</text>
+  <path d="M567 1054 H485" fill="none" stroke="#087569" stroke-width="3" marker-end="url(#check)" stroke-dasharray="9 6"/>
+  <rect x="568" y="1013" width="557" height="82" rx="10" fill="#eaf8f4" stroke="#9ccfc1" stroke-width="1.5"/>
+  <text x="586" y="1049" font-size="20" font-weight="700" fill="#0a6357" text-anchor="start" >PII and disclosure checks *</text>
+  <text x="586" y="1076" font-size="16" font-weight="400" fill="#274f4a" text-anchor="start" >Find PII with regex or a small model, then redact or block as needed</text>
+  <path d="M1126 1054 H1161" fill="none" stroke="#7454a4" stroke-width="2" stroke-dasharray="3 4"/>
+  <circle cx="1161" cy="1054" r="5" fill="#fcfdff" stroke="#7454a4" stroke-width="2"/>
+  <rect x="20" y="1118" width="1160" height="94" rx="12" fill="#17364f" stroke="none" stroke-width="1.5"/>
+  <text x="45" y="1173" font-size="23" font-weight="700" fill="#fff" text-anchor="start" >Audit and monitoring</text>
+  <path d="M304 1136 V1194" fill="none" stroke="#648197" stroke-width="1.5"/>
+  <circle cx="335" cy="1151" r="4" fill="#7ee0cf" stroke="none" stroke-width="2"/>
+  <text x="350" y="1158" font-size="19" font-weight="400" fill="#f4f9ff" text-anchor="start" >Record grants, reviews, dispatch and results in the task audit chain</text>
+  <circle cx="335" cy="1180" r="4" fill="#cebbef" stroke="none" stroke-width="2"/>
+  <text x="350" y="1187" font-size="19" font-weight="400" fill="#f4f9ff" text-anchor="start" >Route denials and scan alerts to monitoring or a SIEM</text>
+  <text x="26" y="1246" font-size="17" font-weight="400" fill="#51677e" text-anchor="start" >* Requires integration or configuration. The host must route messages, model calls and final output through the controls.</text>
+</svg>

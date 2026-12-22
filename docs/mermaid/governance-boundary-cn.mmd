@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph Cognitive["不受信任的认知空间 (Probabilistic and Untrusted)"]
+        direction LR
+        LLM("大语言模型推理与自主规划")
+        Inject(["间接提示词注入风险 (Indirect Injection)"])
+        Halluc(["幻觉失控与越狱风险 (Jailbreak / Hallucination)"])
+        Agents("多 Agent 复杂任务分拆与协同")
+    end
+
+    subgraph Kernel["确定性的物理执行与治理内核 (Deterministic Kernel)"]
+        direction LR
+        K1["1. 身份防伪四元组 (Principal)"]
+        K2["2. 单调权限衰减律 (Monotonicity)"]
+        K3["3. 全祖先累计配额行级锁 (Anti-Smurfing)"]
+        K4{"4. 内核反自审与人机协同 (HITL)"}
+        K5["5. 单次消费 Ed25519 许可 (Anti-Replay)"]
+        K6["6. 物理断网瞬态沙盒与 MicroVM 隔离"]
+        K7["7. 事务内 Merkle 链式哈希审计 (WORM)"]
+    end
+
+    subgraph Physical["真实企业受控生产空间 (Enterprise Assets)"]
+        direction LR
+        Prod["企业核心数据库 / 金融出金支付 / 核心云基建"]
+    end
+
+    Cognitive ==>|"提议结构化参数 (ActionSpec)"| Kernel
+    Kernel ==>|"单次许可 + 零凭据受控执行"| Physical
+
+    style Cognitive fill:none,stroke:#dc2626,stroke-width:2px,stroke-dasharray: 5 5;
+    style Kernel fill:none,stroke:#16a34a,stroke-width:2px;
+    style Physical fill:none,stroke:#2563eb,stroke-width:2px;
