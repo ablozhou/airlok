@@ -66,6 +66,28 @@ class GatewayConfigurationTests(unittest.TestCase):
         self.assertIn("README.md", output.getvalue())
         self.assertNotIn("Traceback", output.getvalue())
 
+    def test_container_host_and_port_environment_are_used(self):
+        from demos.http_gateway import main
+
+        tokens = self.tokens()
+        with (
+            patch.dict(
+                "os.environ",
+                {
+                    **tokens,
+                    "AIRLOK_HOST": "0.0.0.0",
+                    "AIRLOK_PORT": "18080",
+                    "AIRLOK_STATE_DIR": tempfile.mkdtemp(),
+                },
+                clear=True,
+            ),
+            patch("demos.http_gateway.uvicorn.run") as run,
+        ):
+            self.assertEqual(0, main())
+        run.assert_called_once()
+        self.assertEqual("0.0.0.0", run.call_args.kwargs["host"])
+        self.assertEqual(18080, run.call_args.kwargs["port"])
+
     @unittest.skipUnless(importlib.util.find_spec("httpx"), "HTTP test client unavailable")
     def test_configured_gateway_preserves_role_separation(self):
         from fastapi.testclient import TestClient

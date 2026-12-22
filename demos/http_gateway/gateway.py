@@ -70,7 +70,16 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
-    uvicorn.run(app, host="127.0.0.1", port=8080)
+    host = os.environ.get("AIRLOK_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    try:
+        port = int(os.environ.get("AIRLOK_PORT", "8080"))
+    except ValueError:
+        print("Gateway configuration error: AIRLOK_PORT must be an integer", file=sys.stderr)
+        return 2
+    if not 1 <= port <= 65535:
+        print("Gateway configuration error: AIRLOK_PORT must be between 1 and 65535", file=sys.stderr)
+        return 2
+    uvicorn.run(app, host=host, port=port)
     return 0
 
 

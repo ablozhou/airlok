@@ -43,3 +43,5 @@ The server binds `127.0.0.1:8080`. In a second terminal, securely copy/inherit t
 The client reads an order, delegates a refund, observes APPROVAL_REQUIRED, simulates Bob's approval, executes once and checks the cached result. No payment service is contacted. Repeated runs use the order's current version and reduce only the mock balance.
 
 Missing variables produce a configuration error. `.env` is not automatically loaded; set variables in the launching process. For production identity, TLS, policy publication and deployment boundaries, see [security integrations](../../docs/security_integrations.md). The HTTP adapter limits actual request bytes to 1 MiB, including chunked requests; ingress must separately bound request rate and read time.
+
+Container deployments may set `AIRLOK_HOST=0.0.0.0` and `AIRLOK_PORT=8080`; direct local execution continues to default to `127.0.0.1:8080`. See the root [Docker and Kubernetes deployment instructions](../../README.md#docker-deployment).

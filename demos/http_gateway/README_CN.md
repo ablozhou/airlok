@@ -43,3 +43,5 @@ Windows CMD 可用 `set AIRLOK_OWNER_TOKEN=...` 等命令设置已生成的值�
 客户端依次读订单、委托退款、确认 APPROVAL_REQUIRED、模拟 Bob 审批、执行一次并检查缓存结果。不连接支付服务。重复运行使用订单当前版本，只减少模拟余额。
 
 缺少变量时返回配置错误，不会自动加载 .env，必须在实际启动进程环境中设置。生产身份、TLS、策略发布和部署边界见 [安全集成](../../docs/security_integrations_cn.md)。HTTP 适配器限制实际请求体为 1 MiB，包括分块请求；入口还需单独限制请求速率和读取时间。
+
+容器部署可以设置 `AIRLOK_HOST=0.0.0.0` 和 `AIRLOK_PORT=8080`；本地直接运行时默认仍监听 `127.0.0.1:8080`。容器或 Kubernetes 示例见仓库根目录的 [Docker 和 Kubernetes 部署说明](../../README_CN.md#docker-部署)。

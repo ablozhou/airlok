@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airlok-gateway
+  namespace: airlok
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: airlok-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: airlok-gateway
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gateway
+          image: airlok:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: AIRLOK_HOST
+              value: "0.0.0.0"
+            - name: AIRLOK_PORT
+              value: "8080"
+            - name: AIRLOK_POLICY_FILE
+              value: "/app/config/enterprise.toml"
+            - name: AIRLOK_STATE_DIR
+              value: "/var/lib/airlok"
+            - name: AIRLOK_OWNER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: airlok-tokens
+                  key: owner
+            - name: AIRLOK_REVIEWER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: airlok-tokens
+                  key: reviewer
+            - name: AIRLOK_AGENT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: airlok-tokens
+                  key: executor
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/airlok
+            - name: policy
+              mountPath: /app/config/enterprise.toml
+              subPath: enterprise.toml
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /docs
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /docs
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: airlok-state
+        - name: policy
+          configMap:
+            name: airlok-policy
+        - name: tmp
+          emptyDir: {}

@@ -243,6 +243,56 @@ pip install -e '.[http,otel,identity,postgres,adk,langgraph,mcp]'
 
 ---
 
+## Docker 部署
+
+仓库提供了生产网关镜像示例。状态数据存放在持久卷中，策略文件只读挂载：
+
+```bash
+# 生成三个互不相同的长期运行令牌
+export AIRLOK_OWNER_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export AIRLOK_REVIEWER_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export AIRLOK_AGENT_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+
+docker compose up --build -d
+curl http://127.0.0.1:8080/docs
+docker compose logs -f airlok
+```
+
+停止容器并保留数据：
+
+```bash
+docker compose down
+```
+
+示例使用 SQLite 单实例持久化；不要运行多个副本。生产身份、TLS 和高可用数据库应在替换静态 Bearer 配置后另行接入。
+
+## Kubernetes 部署
+
+部署清单位于 `deploy/kubernetes/`。先在目标集群创建策略 ConfigMap 和三个 Bearer Secret：
+
+```bash
+# 本地集群示例：先构建镜像，并按集群类型加载镜像
+docker build -t airlok:local .
+# kind load docker-image airlok:local
+# minikube image load airlok:local
+
+kubectl create namespace airlok
+kubectl -n airlok create configmap airlok-policy \
+  --from-file=enterprise.toml=config/enterprise.toml
+kubectl -n airlok create secret generic airlok-tokens \
+  --from-literal=owner="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" \
+  --from-literal=reviewer="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" \
+  --from-literal=executor="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+
+kubectl apply -f deploy/kubernetes/
+kubectl -n airlok rollout status deployment/airlok-gateway
+kubectl -n airlok get service airlok-gateway
+```
+
+清单固定为 1 个副本，使用持久卷保存 SQLite、只读策略挂载、非 root 容器、只读根文件系统和默认拒绝外部网络策略。集群外访问请通过受管 Ingress 或负载均衡器，并启用 TLS。
+
+---
+
 ## 文档导航
 
 | 文档模块 | 重点内容与业务价值 |

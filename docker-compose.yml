@@ -1,0 +1,40 @@
+services:
+  airlok:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRLOK_OWNER_TOKEN: "${AIRLOK_OWNER_TOKEN:?Set AIRLOK_OWNER_TOKEN}"
+      AIRLOK_REVIEWER_TOKEN: "${AIRLOK_REVIEWER_TOKEN:?Set AIRLOK_REVIEWER_TOKEN}"
+      AIRLOK_AGENT_TOKEN: "${AIRLOK_AGENT_TOKEN:?Set AIRLOK_AGENT_TOKEN}"
+      AIRLOK_HOST: "0.0.0.0"
+      AIRLOK_PORT: "8080"
+      AIRLOK_POLICY_FILE: "/app/config/enterprise.toml"
+      AIRLOK_STATE_DIR: "/var/lib/airlok"
+    volumes:
+      - airlok-state:/var/lib/airlok
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/docs', timeout=3)"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  airlok-state:

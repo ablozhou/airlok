@@ -242,6 +242,55 @@ pip install -e '.[http,otel,identity,postgres,adk,langgraph,mcp]'
 
 ---
 
+## Docker deployment
+
+The repository includes a container image and Compose definition for the HTTP gateway:
+
+```bash
+export AIRLOK_OWNER_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export AIRLOK_REVIEWER_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export AIRLOK_AGENT_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+
+docker compose up --build -d
+curl http://127.0.0.1:8080/docs
+docker compose logs -f airlok
+```
+
+Stop containers while retaining the persistent state volume:
+
+```bash
+docker compose down
+```
+
+The example uses one SQLite instance and must not run multiple replicas. Production identity, TLS, and a highly available database require additional integration.
+
+## Kubernetes deployment
+
+Manifests are provided in `deploy/kubernetes/`. Create the policy ConfigMap and bearer Secret before applying them:
+
+```bash
+# Local-cluster example: build the image and load it into the cluster
+docker build -t airlok:local .
+# kind load docker-image airlok:local
+# minikube image load airlok:local
+
+kubectl create namespace airlok
+kubectl -n airlok create configmap airlok-policy \
+  --from-file=enterprise.toml=config/enterprise.toml
+kubectl -n airlok create secret generic airlok-tokens \
+  --from-literal=owner="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" \
+  --from-literal=reviewer="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" \
+  --from-literal=executor="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+
+kubectl apply -f deploy/kubernetes/
+kubectl -n airlok rollout status deployment/airlok-gateway
+kubectl -n airlok get service airlok-gateway
+```
+
+The manifests run one replica, persist SQLite data on a volume, mount policy read-only, and use a non-root restricted container. Expose the service through a TLS-enabled Ingress or load balancer for external access.
+
+---
+
 ## Documentation Navigation
 
 | Document | Primary Focus & Value |
