@@ -6,17 +6,17 @@
 
 沿左侧实线看 Agent 如何从接收任务走到回复。右侧虚线箭头指向 Airlok 的介入点。即使注入的指令绕过了输入检测，Agent 提议的每次调用仍需单独授权。工具结果回到上下文时要再次检查，直接答复也要经过输出检查。
 
-![Agent 推理与执行循环，以及 Airlok 在输入、授权、审批、隔离执行、输出和审计环节的介入点](imgs/enterprise-integration-cn.svg)
+![Agent 推理与执行循环，以及 Airlok 在输入、授权、审批、隔离执行、输出和审计环节的介入点](imgs/enterprise-integration.svg)
 
-[Mermaid 源码](mermaid/enterprise-integration-cn.mmd)
+[Mermaid 源码](mermaid/enterprise-integration.mmd)
 
-图中星号表示需要额外接入或配置。宿主负责把消息、模型调用和最终答复接入检查流程。Agent 间的授权委托由 Airlok 校验，A2A 消息投递需接入受控连接器。下游 Token 置换需对接企业身份服务，与 Airlok 内部的单次执行许可分开。识别个人信息（PII）需配置正则规则或接入检测模型。详见[安全集成](security_integrations_cn.md)。
+图中星号表示需要额外接入或配置。宿主负责把消息、模型调用和最终答复接入检查流程。Agent 间的授权委托由 Airlok 校验，A2A 消息投递需接入受控连接器。下游令牌可由[内置或企业 STS](iam_cn.md)签发，与 Airlok 内部的单次执行许可分开。识别个人信息（PII）需配置正则规则或接入检测模型。详见[安全集成](security_integrations_cn.md)。
 
 ## 1. 一笔退款经过哪些 Agent
 
 用户要求为订单 1001 退款。业务框架负责派工、交接查询结果、等待审核和回复用户。宿主以任务所有者 `owner` 的身份向 airlok 申请两个子 Grant。查询 Agent `reader` 取得的订单版本是退款提案的输入；执行 Agent `executor` 的权限来自根 Grant。两个 Agent 可以先后处理同一份订单，各自保留独立的身份和权限范围。
 
-![退款工作流、授权动作与放行条件](imgs/agent-workflow-cn.svg)
+![退款工作流、授权动作与放行条件](imgs/agent-workflow.svg)
 
 图中角色和规则来自企业配置。业务 Demo 在读取订单前就建好两个子 Grant；HTTP Demo 则由 owner 读订单，再委托 executor。两个 Demo 均使用模拟订单和审核人。企业配置还支持按项目和资源属性作决定，例如冻结订单命中拒绝规则。[企业配置](../config/enterprise.toml) · [多 Agent Demo](../demos/business/app.py) · [HTTP 客户端](../demos/http_gateway/client.py)
 
@@ -29,7 +29,7 @@
 
 ## 2. 网关、授权中心和后端服务如何连接
 
-![编排框架、网关、策略决策、属性读取、受控执行与安全监管](imgs/agent-control-plane-cn.svg)
+![编排框架、网关、策略决策、属性读取、受控执行与安全监管](imgs/agent-control-plane.svg)
 
 图中框表示职责，现有授权中心可作为一个服务部署。业务微服务通过 Connector 接入，机密凭据由受信的连接器运行环境持有。SDK、LangGraph、ADK 和 MCP 提供工具接入点。需要监管的模型调用应显式注册并走 ModelGateway；框架自身的模型、普通消息和最终答复需要宿主接线。
 

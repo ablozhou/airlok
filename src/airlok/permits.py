@@ -78,39 +78,43 @@ class PermitSigner:
 
     @classmethod
     def load_or_create(cls, path: str | Path):
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.exists():
-            key = Ed25519PrivateKey.generate()
-            raw = key.private_bytes(
-                serialization.Encoding.Raw,
-                serialization.PrivateFormat.Raw,
-                serialization.NoEncryption(),
-            )
-            fd, temp_path = tempfile.mkstemp(prefix=".key-", dir=path.parent)
-            try:
-                with os.fdopen(fd, "wb") as stream:
-                    stream.write(raw)
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                try:
-                    # Publish a fully written key without replacing a concurrent creator's key.
-                    if os.name == "nt":
-                        os.rename(temp_path, path)  # Windows refuses to replace an existing target.
-                    else:
-                        os.link(temp_path, path)
-                except FileExistsError:
-                    pass
-            finally:
-                if os.path.exists(temp_path):
-                    os.unlink(temp_path)
-        if os.name != "nt":
-            if path.stat().st_mode & 0o077:
-                raise SecurityError("INSECURE_KEY_PERMISSIONS")
-        else:
-            _check_windows_key_permissions(path)
-        return cls(Ed25519PrivateKey.from_private_bytes(path.read_bytes()))
+        return cls(load_or_create_key(path))
 
     def sign(self, claims: dict) -> str:
         raw = canonical(claims).encode("utf-8")
         return encode(raw) + "." + encode(self._key.sign(raw))
+
+
+def load_or_create_key(path: str | Path) -> Ed25519PrivateKey:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        key = Ed25519PrivateKey.generate()
+        raw = key.private_bytes(
+            serialization.Encoding.Raw,
+            serialization.PrivateFormat.Raw,
+            serialization.NoEncryption(),
+        )
+        fd, temp_path = tempfile.mkstemp(prefix=".key-", dir=path.parent)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            try:
+                # Publish a fully written key without replacing a concurrent creator's key.
+                if os.name == "nt":
+                    os.rename(temp_path, path)  # Windows refuses to replace an existing target.
+                else:
+                    os.link(temp_path, path)
+            except FileExistsError:
+                pass
+        finally:
+            if os.path.exists(temp_path):
+                os.unlink(temp_path)
+    if os.name != "nt":
+        if path.stat().st_mode & 0o077:
+            raise SecurityError("INSECURE_KEY_PERMISSIONS")
+    else:
+        _check_windows_key_permissions(path)
+    return Ed25519PrivateKey.from_private_bytes(path.read_bytes())

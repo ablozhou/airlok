@@ -1,0 +1,14 @@
+[instrumentation]
+policy = "enterprise.toml"
+project = "demo"
+identity = "reader"
+
+[instrumentation.actions]
+"orders.read" = "order:{order_id}"
+
+[[instrumentation.targets]]
+module = "demos.instrumentation.orders"
+class = "OrderService"
+method = "read"
+action = "orders.read"
+resource = "order:{order_id}"

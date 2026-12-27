@@ -1,0 +1,21 @@
+# Standalone identity bindings. Values name environment variables, not credentials.
+version = 1
+delegates = ["reader", "executor"]
+
+[local_tokens]
+owner = "AIRLOK_OWNER_TOKEN"
+reader = "AIRLOK_READER_TOKEN"
+executor = "AIRLOK_AGENT_TOKEN"
+reviewer = "AIRLOK_REVIEWER_TOKEN"
+
+[sts]
+provider = "local"
+max_lifetime = 60
+
+[sts.local]
+issuer = "https://airlok.example.org"
+key_file = "sts.key"
+
+[sts.routes."orders.read"]
+audience = "orders-service"
+scopes = ["orders.read"]

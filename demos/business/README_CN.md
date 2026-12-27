@@ -78,9 +78,9 @@ Alice 提出退款需求
 
 ## 5. 接入后，框架在哪里介入
 
-![订单查询、退款审批、执行与重试时序](../../docs/imgs/refund-sequence-cn.svg)
+![订单查询、退款审批、执行与重试时序](../../docs/imgs/refund-sequence.svg)
 
-[Mermaid 源码](../../docs/mermaid/refund-sequence-cn.mmd)
+[Mermaid 源码](../../docs/mermaid/refund-sequence.mmd)
 
 | 环节 | 示例调用 | 框架或连接器产生的作用 |
 | --- | --- | --- |

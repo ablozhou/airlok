@@ -77,7 +77,7 @@ app = create_app(service, authenticator=identity)
 # identity.revoke(token_jti, expires=token_expiry)
 ```
 
-Token 缺省最长 900 秒。密钥轮换必须通过固定 IdP 的可信管理渠道，新旧密钥重叠由管理员决定。持久撤销会拒绝之后的认证，不会取消已准入操作。不包含自动刷新 JWKS、目录同步或撤销记录清理。部署时应启用 TLS 和入口限制。
+Token 缺省最长 900 秒。密钥轮换必须通过固定 IdP 的可信管理渠道，新旧密钥重叠由管理员决定。持久撤销会拒绝之后的认证，不会取消已准入操作。[配置化 IAM 适配器](iam_cn.md)支持自动刷新 JWKS。直接使用验证器时仍需手动更新。目录同步和撤销记录清理由外部管理。部署时应启用 TLS 和入口限制。
 
 `PolicyRegistry(store, tenant_id).publish(document, expected_revision=N, actor=admin_id)` 验证并原子激活不可变快照。初始 revision 为 0，竞争发布中的旧 revision 会失败。调用管理 SDK 前必须认证管理员；所有实例配置 `Airlok(..., policy_registry=registry)`。状态变更在准入事务内读取当前快照，旧审批/许可变为过时，已派发效果可能继续完成。仅使用文件配置时需要协调重启。各实例须保持连接器、guard 和签名密钥配置一致。
 

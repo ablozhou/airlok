@@ -34,7 +34,10 @@ class JWTAuthenticator:
         self.algorithms, self.max_lifetime, self.leeway = tuple(algorithms), max_lifetime, leeway
         self.bindings, self.policy_provider, self.store = dict(bindings), policy_provider, store
         self._lock = threading.Lock()
-        self.replace_keys(jwks)
+        if jwks is not None:
+            self.replace_keys(jwks)
+        elif not hasattr(self, "_key_source"):
+            raise ValueError("Missing JWKS")
 
     def replace_keys(self, jwks):
         """Call only with keys fetched by a trusted administrator from the pinned issuer."""
@@ -52,6 +55,9 @@ class JWTAuthenticator:
             self._keys = keys
 
     def authenticate(self, token):
+        return self.verify_identity(token)[0]
+
+    def verify_identity(self, token):
         try:
             if not isinstance(token, str) or len(token) > 16384:
                 raise ValueError("Invalid token")
@@ -61,8 +67,11 @@ class JWTAuthenticator:
                 or header.get("alg") not in self.algorithms
             ):
                 raise ValueError("Untrusted header")
-            with self._lock:
-                key = self._keys[header["kid"]]
+            if hasattr(self, "_key_source"):
+                key = self._key_source.snapshot(header["kid"])[header["kid"]]
+            else:
+                with self._lock:
+                    key = self._keys[header["kid"]]
             if key.algorithm_name != header["alg"]:
                 raise ValueError("Algorithm mismatch")
             claims = jwt.decode(
@@ -92,7 +101,7 @@ class JWTAuthenticator:
             if revoked:
                 raise ValueError("Revoked token")
             # Roles, tenant and agent identity never come from model/token claims.
-            return self.policy_provider().principal(alias)
+            return self.policy_provider().principal(alias), claims
         except Exception as exc:
             raise SecurityError("AUTHENTICATION_FAILED") from exc
 

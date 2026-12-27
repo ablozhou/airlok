@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="814" viewBox="0 0 1440 814" role="img" aria-labelledby="title desc"><title id="title">Delegation   /   From the task owner to two agents</title><desc id="desc">Task owner, Agent A, Agent B, Airlok. Create a task and delegate to Agent A. Grant A. Task ID + grant A ID. Own credential + grant A ID + requested subset. Verify holder, target and limits. Grant B. Task ID + grant B ID. Own credential + grant B ID + action. Recheck grants and budget. Result or denial</desc><defs>
+<marker id="arrow-122F49" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#122F49"/></marker>
+<marker id="arrow-2358A3" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#2358A3"/></marker>
+<marker id="arrow-076C64" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#076C64"/></marker>
+<marker id="arrow-405970" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#405970"/></marker>
+<marker id="arrow-614893" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#614893"/></marker>
+</defs><g font-family="Segoe UI, Arial, sans-serif">
+<rect x="0" y="0" width="1440" height="814" rx="0" fill="#fff" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1440" height="68" rx="0" fill="#122F49" stroke="none" stroke-width="1.5"/>
+<text x="30" y="45" text-anchor="start" font-size="28" fill="white" font-weight="700">Delegation   /   From the task owner to two agents</text>
+<rect x="12" y="88" width="336" height="54" rx="12" fill="#122F49" stroke="none" stroke-width="1.5"/>
+<text x="180" y="122" text-anchor="middle" font-size="21" fill="white" font-weight="700">Task owner</text>
+<path d="M180 142V798" stroke="#B6C7D7" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="372" y="88" width="336" height="54" rx="12" fill="#E6F0FC" stroke="none" stroke-width="1.5"/>
+<text x="540" y="122" text-anchor="middle" font-size="21" fill="#122F49" font-weight="700">Agent A</text>
+<path d="M540 142V798" stroke="#B6C7D7" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="732" y="88" width="336" height="54" rx="12" fill="#E6F0FC" stroke="none" stroke-width="1.5"/>
+<text x="900" y="122" text-anchor="middle" font-size="21" fill="#122F49" font-weight="700">Agent B</text>
+<path d="M900 142V798" stroke="#B6C7D7" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="1092" y="88" width="336" height="54" rx="12" fill="#E6F0FC" stroke="none" stroke-width="1.5"/>
+<text x="1260" y="122" text-anchor="middle" font-size="21" fill="#122F49" font-weight="700">Airlok</text>
+<path d="M1260 142V798" stroke="#B6C7D7" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M180 192H1260" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<rect x="516.4" y="160" width="407.2" height="29" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="720" y="181" text-anchor="middle" font-size="20" fill="#2358A3" font-weight="600">Create a task and delegate to Agent A</text>
+<path d="M1260 257H180" fill="none" stroke="#076C64" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow-076C64)" />
+<rect x="670" y="225" width="100" height="29" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="720" y="246" text-anchor="middle" font-size="20" fill="#076C64" font-weight="600">Grant A</text>
+<path d="M180 322H540" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<rect x="246.5" y="290" width="227" height="29" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="360" y="311" text-anchor="middle" font-size="20" fill="#2358A3" font-weight="600">Task ID + grant A ID</text>
+<path d="M540 387H1260" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<rect x="648.7" y="355" width="502.59999999999997" height="29" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="900" y="376" text-anchor="middle" font-size="20" fill="#2358A3" font-weight="600">Own credential + grant A ID + requested subset</text>
+<rect x="1056.8" y="420" width="406.4" height="41" rx="9" fill="#E7F6F2" stroke="#B0DBD2" stroke-width="1.5"/>
+<text x="1260" y="447" text-anchor="middle" font-size="19" fill="#076C64" font-weight="600">Verify holder, target and limits</text>
+<path d="M1260 517H540" fill="none" stroke="#076C64" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow-076C64)" />
+<rect x="850" y="485" width="100" height="29" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="900" y="506" text-anchor="middle" font-size="20" fill="#076C64" font-weight="600">Grant B</text>
+<path d="M540 582H900" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<rect x="606.5" y="550" width="227" height="29" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="720" y="571" text-anchor="middle" font-size="20" fill="#2358A3" font-weight="600">Task ID + grant B ID</text>
+<path d="M900 647H1260" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<rect x="881.7" y="615" width="396.59999999999997" height="29" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="1080" y="636" text-anchor="middle" font-size="20" fill="#2358A3" font-weight="600">Own credential + grant B ID + action</text>
+<rect x="1096" y="680" width="328" height="41" rx="9" fill="#E7F6F2" stroke="#B0DBD2" stroke-width="1.5"/>
+<text x="1260" y="707" text-anchor="middle" font-size="19" fill="#076C64" font-weight="600">Recheck grants and budget</text>
+<path d="M1260 777H900" fill="none" stroke="#076C64" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow-076C64)" />
+<rect x="987.7" y="745" width="184.6" height="29" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="1080" y="766" text-anchor="middle" font-size="20" fill="#076C64" font-weight="600">Result or denial</text>
+</g></svg>

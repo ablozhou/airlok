@@ -21,6 +21,14 @@ Airlok solves the fundamental security, delegation, and governance bottlenecks w
 
 The current implementation is a reference architecture. Supports Python native SDK, HTTP REST Gateway, Model Context Protocol (MCP), LangGraph, and Google ADK.
 
+## Airlok system architecture
+
+![Airlok system architecture](docs/imgs/system-architecture.svg)
+
+Follow the solid arrows from the caller to the target. The gateway identifies the caller, Airlok checks the grant and budget, and the connector invokes the tool. Dashed lines show where identity, policy and token services participate.
+
+[Technical architecture](docs/technical_architecture.md) · [Enterprise token exchange](docs/imgs/enterprise-token-exchange.svg)
+
 ---
 
 ## Why Enterprises Need Airlok: Production Multi-Agent Pain Points
@@ -66,7 +74,7 @@ Mainstream multi-agent frameworks (such as LangGraph, AutoGen, and CrewAI) excel
 | **Tamper-Proof Audit Chaining** | In-transaction SHA-256 hash chaining of every state change with external signed checkpoints | Delivers mathematically verifiable, non-repudiable audit logs required by regulatory compliance |
 | **Ephemeral Sandboxes & MicroVM Isolation** | `DockerRunner` (air-gapped, zero-mount, digest-pinned) and `MicroVMRunner` (guest kernel, qualification token) | Eliminates code execution escapes, host privilege escalations, and reverse exfiltration channels |
 | **Recursive Secret Redaction** | `safe_result` sanitizes payloads before leaving execution sandboxes, wiping keys to `[REDACTED]` | Prevents accidental leakage of private keys or credentials through debug logs or tool errors |
-| **Universal Multi-Framework Adapters** | Transparent support for Python SDK, REST HTTP Gateway, MCP, LangGraph, and Google ADK | Implements a centralized zero-trust control plane without requiring rewrites of existing agent code |
+| **Integration options** | Python instrumentation, inbound HTTP sidecar, SDK, MCP, LangGraph and Google ADK | Configure selected calls without editing business functions, or integrate the full task lifecycle through the SDK |
 
 ---
 
@@ -81,6 +89,12 @@ Employees, agents and microservices can all start work. The business application
 For example, a service can handle an employee request itself or delegate research to an agent. Resource checks apply when reading data, independent approval gates high-risk actions, and disclosure checks run before delivery. These controls cover only calls routed through Airlok.
 
 [Agent loop and control points](docs/agent_workflow.md) · [Technical architecture](docs/technical_architecture.md) · [Security integrations](docs/security_integrations.md)
+
+### IAM and token issuance
+
+![IAM and token issuance](docs/imgs/iam-architecture.svg)
+
+[Configuration and sequence diagrams](docs/iam.md)
 
 ### 1. Traditional Multi-Agent Workflow: Business & Data Planes Conflated (No Control Plane)
 
@@ -146,6 +160,18 @@ Airlok delivers end-to-end security auditability and observability engineered fo
 ---
 
 ## Runnable Demos and Walkthrough Scenarios
+
+### Python instrumentation and inbound HTTP
+
+After configuring the targets, run `airlok app.py` or prefix the existing command with `airlok`, as in `airlok python app.py`.
+
+See [setup, trust boundaries and expected results](docs/interception.md). The existing business demo covers the full approval lifecycle.
+
+| Example | What to check |
+| --- | --- |
+| [Python instrumentation](demos/instrumentation/orders.py) | The same order lookup runs directly or under a TOML policy. |
+| [Decorator](demos/instrumentation/decorated.py) | An explicit guard blocks an unauthorized order. |
+| [HTTP sidecar](demos/sidecar/__main__.py) | Four requests reach the proxy. Only one reaches the service. |
 
 The repository includes four self-contained, end-to-end runnable demonstration packages:
 
@@ -292,6 +318,8 @@ The manifests run one replica, persist SQLite data on a volume, mount policy rea
 ---
 
 ## Documentation Navigation
+
+- [IAM adapters and token exchange](docs/iam.md) ([example configuration](config/iam.example.toml))
 
 | Document | Primary Focus & Value |
 | :--- | :--- |

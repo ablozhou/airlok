@@ -77,7 +77,7 @@ app = create_app(service, authenticator=identity)
 # identity.revoke(token_jti, expires=token_expiry)
 ```
 
-Default maximum token lifetime is 900 seconds. Key rotation must use the pinned IdP's trusted management path; overlapping old/new keys is an operator decision. Revocations persist and reject subsequent authentication; they do not cancel an already admitted operation. No automatic JWKS refresh, directory synchronization or revocation cleanup is included. Use TLS and ingress limits in deployment.
+Default maximum token lifetime is 900 seconds. Key rotation must use the pinned IdP's trusted management path; overlapping old/new keys is an operator decision. Revocations persist and reject subsequent authentication; they do not cancel an already admitted operation. The [configured IAM adapters](iam.md) refresh JWKS automatically. The raw authenticator uses manual replacement. Directory synchronization and revocation cleanup remain external. Use TLS and ingress limits in deployment.
 
 `PolicyRegistry(store, tenant_id).publish(document, expected_revision=N, actor=admin_id)` validates and atomically activates an immutable snapshot. Initial revision is 0; stale concurrent publication fails. Authenticate administrators before calling this SDK. Configure every instance with `Airlok(..., policy_registry=registry)`. Each mutation reads the active snapshot in its admission transaction. Old approvals/permits become stale; already-dispatched effects may complete. File-only configuration instead requires coordinated restart. Keep connector, guard and signing-key configuration consistent across instances.
 

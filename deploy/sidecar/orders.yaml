@@ -1,0 +1,84 @@
+# Inbound HTTP demo. Provision orders-identity separately and use a trusted TLS ingress.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-fixture
+data:
+  "1001": '{"order_id":"1001","status":"open"}'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orders
+  template:
+    metadata:
+      labels:
+        app: orders
+    spec:
+      automountServiceAccountToken: false
+      hostNetwork: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders
+          image: python:3.13-slim
+          command: ["python", "-m", "http.server", "8080", "--bind", "127.0.0.1", "--directory", "/data"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: fixture
+              mountPath: /data/orders
+              readOnly: true
+        - name: airlok
+          image: airlok:sidecar
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "airlok", "sidecar", "--config", "/app/config/sidecar.toml"]
+          env:
+            - name: AIRLOK_READER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: orders-identity
+                  key: reader
+            - name: AIRLOK_AGENT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: orders-identity
+                  key: executor
+          ports:
+            - name: protected-http
+              containerPort: 15080
+          readinessProbe:
+            tcpSocket:
+              port: protected-http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: fixture
+          configMap:
+            name: orders-fixture
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+spec:
+  selector:
+    app: orders
+  ports:
+    - name: http
+      port: 8080
+      targetPort: protected-http

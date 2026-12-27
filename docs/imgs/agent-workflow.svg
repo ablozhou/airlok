@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="842" viewBox="0 0 1240 842" role="img" aria-labelledby="title desc">
+  <title id="title">A refund with two agents</title>
+  <desc id="desc">Separate grants restrict the reader and the executor. A reviewer approves the refund.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#588091"/></marker>
+    <g id="row">
+      <rect x="52" y="0" width="287" height="66" rx="9" fill="#eaf2fc" stroke="#9bb9d6"/>
+      <path d="M340 33 H374" class="link"/><path d="M855 33 H889" class="link"/>
+      <rect x="377" y="0" width="477" height="66" rx="9" fill="#e9f6f1" stroke="#9ac8ba"/>
+      <rect x="892" y="0" width="296" height="66" rx="9" fill="#fff" stroke="#b4c7d0"/>
+    </g>
+    <style>
+      text{font-family:"Segoe UI",Arial,sans-serif;fill:#193644}
+      .title{font-size:34px;font-weight:700}.sub{font-size:18px;fill:#48616f}
+      .head{font-size:20px;font-weight:700}.strong{font-size:19px;font-weight:700}.detail{font-size:16px;fill:#3f5966}
+      .link{fill:none;stroke:#588091;stroke-width:1.8;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1240" height="842" fill="#f8fbfc"/>
+  <text x="52" y="55" class="title">A refund with two agents</text>
+  <text x="52" y="91" class="sub">Order 1001   /   The host schedules work. Airlok authorizes each action.</text>
+  <g class="head"><text x="52" y="145">Host and participants</text><text x="377" y="145">Airlok authorization</text><text x="892" y="145">Conditions and results</text></g>
+  <path class="link" d="M193 234 V251"/><path class="link" d="M193 319 V336"/><path class="link" d="M193 404 V421"/><path class="link" d="M193 489 V506"/><path class="link" d="M193 574 V591"/><path class="link" d="M193 659 V676"/>
+  <g transform="translate(0,168)"><use href="#row"/>
+    <text x="69" y="27" class="strong">1   Request a refund</text><text x="69" y="51" class="detail">The host acts as task owner</text>
+    <text x="394" y="27" class="strong">Create task and root grant</text><text x="394" y="51" class="detail">Check resource, budget and depth</text>
+    <text x="909" y="27" class="strong">Task and root grant IDs</text><text x="909" y="51" class="detail">Read and refund order 1001 only</text>
+  </g>
+  <g transform="translate(0,253)"><use href="#row"/>
+    <text x="69" y="27" class="strong">2   Assign the read</text><text x="69" y="51" class="detail">owner → reader</text>
+    <text x="394" y="27" class="strong">Delegate to the reader</text><text x="394" y="51" class="detail">Limit scope, lifetime and budget</text>
+    <text x="909" y="27" class="strong">Reader grant</text><text x="909" y="51" class="detail">Allow orders.read only</text>
+  </g>
+  <g transform="translate(0,338)"><use href="#row"/>
+    <text x="69" y="27" class="strong">3   Read the order</text><text x="69" y="51" class="detail">Reader proposes and executes</text>
+    <text x="394" y="27" class="strong">Issue and consume a read permit</text><text x="394" y="51" class="detail">Fetch balance and version</text>
+    <text x="909" y="27" class="strong">Return the order details</text><text x="909" y="51" class="detail">Retain the current order version</text>
+  </g>
+  <g transform="translate(0,423)"><use href="#row"/>
+    <text x="69" y="27" class="strong">4   Assign the refund</text><text x="69" y="51" class="detail">owner → executor</text>
+    <text x="394" y="27" class="strong">Use a sibling grant</text><text x="394" y="51" class="detail">Limit executor, order and budget</text>
+    <text x="909" y="27" class="strong">Executor grant</text><text x="909" y="51" class="detail">Pass the version, not read access</text>
+  </g>
+  <g transform="translate(0,508)"><use href="#row"/>
+    <text x="69" y="27" class="strong">5   Propose a refund</text><text x="69" y="51" class="detail">Supply amount and version</text>
+    <text x="394" y="27" class="strong">Check refund rules</text><text x="394" y="51" class="detail">Block frozen orders, review others</text>
+    <text x="909" y="27" class="strong">Deny or await review</text><text x="909" y="51" class="detail">No refund has been sent yet</text>
+  </g>
+  <g transform="translate(0,593)"><use href="#row"/>
+    <text x="69" y="27" class="strong">6   Review the action</text><text x="69" y="51" class="detail">Reviewer authenticates separately</text>
+    <text x="394" y="27" class="strong">Check reviewer and version</text><text x="394" y="51" class="detail">Bind approval to the action digest</text>
+    <text x="909" y="27" class="strong">Resume after approval</text><text x="909" y="51" class="detail">Keep the same action ID</text>
+  </g>
+  <g transform="translate(0,678)"><use href="#row"/>
+    <text x="69" y="27" class="strong">7   Execute and reply</text><text x="69" y="51" class="detail">Executor acts, host relays result</text>
+    <text x="394" y="27" class="strong">Recheck grants and permit</text><text x="394" y="51" class="detail">Debit the chain before dispatch</text>
+    <text x="909" y="27" class="strong">Filter and record result</text><text x="909" y="51" class="detail">Reconcile uncertain outcomes</text>
+  </g>
+  <path d="M52 775 H1188" stroke="#c3d2d9"/>
+  <text x="52" y="809" class="sub">Each HTTP call requires a bearer credential. Grants are bound to the holder. Each action gets a short-lived permit.</text>
+</svg>

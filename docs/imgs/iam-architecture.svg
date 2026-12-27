@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="630" viewBox="0 0 1280 630" role="img" aria-labelledby="title desc">
+<title id="title">Identity, authorization and token issuance</title>
+<desc id="desc">Three stages of a federated connector call. Only one token issuer runs.</desc>
+<g font-family="Segoe UI, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">
+<rect x="0" y="0" width="1280" height="630" rx="20" fill="#F9FBFF" stroke="#D6E2F0"/>
+<text x="36" y="55" font-size="23" font-weight="800" fill="#2457AE">AIRLOK</text>
+<text x="166" y="56" font-size="30" font-weight="700" fill="#102F48">Identity, authorization and token issuance</text>
+<rect x="32" y="90" width="368" height="452" rx="14" fill="#EAF1FF" stroke="none"/>
+<rect x="48" y="108" width="44" height="36" rx="9" fill="#2457AE" stroke="none"/>
+<text x="58" y="133" font-size="19" font-weight="700" fill="#fff">01</text>
+<text x="106" y="134" font-size="23" font-weight="700" fill="#2457AE">Verify identity</text>
+<rect x="48" y="164" width="336" height="92" rx="12" fill="#fff" stroke="#D7E1EC"/>
+<text x="66" y="200" font-size="22" font-weight="700" fill="#2457AE">Local credentials</text>
+<text x="66" y="233" font-size="17" font-weight="500" fill="#38546B">Environment-bound tokens</text>
+<rect x="48" y="275" width="336" height="92" rx="12" fill="#fff" stroke="#D7E1EC"/>
+<text x="66" y="311" font-size="22" font-weight="700" fill="#2457AE">Keycloak / JWT</text>
+<text x="66" y="344" font-size="17" font-weight="500" fill="#38546B">Issuer, subject and client ID</text>
+<rect x="48" y="386" width="336" height="92" rx="12" fill="#fff" stroke="#D7E1EC"/>
+<text x="66" y="422" font-size="22" font-weight="700" fill="#2457AE">SPIRE</text>
+<text x="66" y="455" font-size="17" font-weight="500" fill="#38546B">JWT-SVID and SPIFFE ID</text>
+<text x="52" y="517" font-size="18" font-weight="700" fill="#2457AE">Output   /   Principal</text>
+<path d="M410 317h33m-10 -10 10 10-10 10" fill="none" stroke="#58728D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="456" y="90" width="368" height="452" rx="14" fill="#E3F4F0" stroke="none"/>
+<rect x="472" y="108" width="44" height="36" rx="9" fill="#08665D" stroke="none"/>
+<text x="482" y="133" font-size="19" font-weight="700" fill="#fff">02</text>
+<text x="530" y="134" font-size="23" font-weight="700" fill="#08665D">Authorize an action</text>
+<rect x="472" y="164" width="336" height="92" rx="12" fill="#fff" stroke="#D7E1EC"/>
+<text x="490" y="200" font-size="22" font-weight="700" fill="#08665D">Policy decision</text>
+<text x="490" y="233" font-size="17" font-weight="500" fill="#38546B">RBAC, ABAC and approval</text>
+<rect x="472" y="275" width="336" height="92" rx="12" fill="#fff" stroke="#D7E1EC"/>
+<text x="490" y="311" font-size="22" font-weight="700" fill="#08665D">Delegation chain</text>
+<text x="490" y="344" font-size="17" font-weight="500" fill="#38546B">Resource, expiry and budget</text>
+<rect x="472" y="386" width="336" height="92" rx="12" fill="#fff" stroke="#D7E1EC"/>
+<text x="490" y="422" font-size="22" font-weight="700" fill="#08665D">Enforcement</text>
+<text x="490" y="455" font-size="17" font-weight="500" fill="#38546B">Check permit and debit budget</text>
+<text x="476" y="517" font-size="18" font-weight="700" fill="#08665D">Output   /   Approved dispatch</text>
+<path d="M834 317h33m-10 -10 10 10-10 10" fill="none" stroke="#58728D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="880" y="90" width="368" height="452" rx="14" fill="#F0EBFA" stroke="none"/>
+<rect x="896" y="108" width="44" height="36" rx="9" fill="#6849A2" stroke="none"/>
+<text x="906" y="133" font-size="19" font-weight="700" fill="#fff">03</text>
+<text x="954" y="134" font-size="23" font-weight="700" fill="#6849A2">Issue a token</text>
+<rect x="896" y="164" width="336" height="92" rx="12" fill="#fff" stroke="#D7E1EC"/>
+<text x="914" y="200" font-size="22" font-weight="700" fill="#6849A2">Embedded STS</text>
+<text x="914" y="233" font-size="17" font-weight="500" fill="#38546B">Ed25519 signing and JWKS</text>
+<rect x="896" y="275" width="336" height="92" rx="12" fill="#fff" stroke="#D7E1EC"/>
+<text x="914" y="311" font-size="22" font-weight="700" fill="#6849A2">Enterprise STS</text>
+<text x="914" y="344" font-size="17" font-weight="500" fill="#38546B">RFC 8693 token exchange</text>
+<rect x="896" y="386" width="336" height="92" rx="12" fill="#fff" stroke="#D7E1EC"/>
+<text x="914" y="422" font-size="22" font-weight="700" fill="#6849A2">Federated connector</text>
+<text x="914" y="455" font-size="17" font-weight="500" fill="#38546B">Scoped token for one audience</text>
+<text x="900" y="517" font-size="18" font-weight="700" fill="#6849A2">Target   /   Downstream API</text>
+<text x="882" y="272" font-size="14" font-weight="700" fill="#6849A2">OR</text>
+<text x="34" y="593" font-size="19" font-weight="500" fill="#38546B">One STS per deployment. Local connectors stop after authorization. Audit and key refresh paths are omitted.</text>
+</g>
+</svg>

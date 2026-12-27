@@ -3,6 +3,8 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
+from .models import NoEffectError
+
 
 @dataclass(frozen=True)
 class ExecutionContext:
@@ -41,6 +43,18 @@ class Connector(ABC):
 
     def view_result(self, principal, project, resource, arguments, result):
         return result
+
+
+class FederatedConnector(Connector):
+    """Opt in to receiving a downstream token for this authorized operation only."""
+
+    def execute(self, context, arguments):
+        raise NoEffectError("TOKEN_EXCHANGE_REQUIRED")
+
+    @abstractmethod
+    def execute_authenticated(
+        self, context: ExecutionContext, arguments: dict, *, access_token: str
+    ) -> dict: ...
 
 
 @dataclass(frozen=True)

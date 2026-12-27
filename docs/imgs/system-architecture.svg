@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="804" viewBox="0 0 1380 804" role="img" aria-labelledby="title desc"><title id="title">Airlok system architecture</title><desc id="desc">Requests flow from users and agents through the gateway, enforcement point and connectors to tools and services. The control plane resolves identity, decides policy and supplies scoped credentials. Enterprise identity and token services are optional.</desc><defs>
+<marker id="arrow-122F49" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#122F49"/></marker>
+<marker id="arrow-2358A3" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#2358A3"/></marker>
+<marker id="arrow-076C64" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#076C64"/></marker>
+<marker id="arrow-405970" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#405970"/></marker>
+<marker id="arrow-614893" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#614893"/></marker>
+</defs><g font-family="Segoe UI, Arial, sans-serif">
+<rect x="0" y="0" width="1380" height="804" rx="0" fill="#fff" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1380" height="78" rx="0" fill="#122F49" stroke="none" stroke-width="1.5"/>
+<text x="27" y="50" text-anchor="start" font-size="31" fill="white" font-weight="700">Airlok   /   System architecture</text>
+<path d="M845 39h51" fill="none" stroke="#2358A3" stroke-width="3" />
+<path d="M840 39h50m-10 -8 10 8-10 8" stroke="#91C9FF" stroke-width="3" fill="none"/><path d="M1056 39h50" stroke="#7CDECC" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="908" y="46" text-anchor="start" font-size="20" fill="white" font-weight="500">Request path</text>
+<text x="1120" y="46" text-anchor="start" font-size="20" fill="white" font-weight="500">Control &amp; trust</text>
+<rect x="12" y="94" width="1356" height="106" rx="12" fill="#F0F4F8" stroke="none" stroke-width="1.5"/>
+<text x="34" y="143" text-anchor="start" font-size="23" fill="#122F49" font-weight="700">Agent runtime</text>
+<text x="34" y="174" text-anchor="start" font-size="17" fill="#405970" font-weight="500">Callers and targets</text>
+<rect x="12" y="250" width="1356" height="160" rx="12" fill="#E7F1FF" stroke="none" stroke-width="1.5"/>
+<text x="34" y="326" text-anchor="start" font-size="23" fill="#2358A3" font-weight="700">Data plane</text>
+<text x="34" y="357" text-anchor="start" font-size="17" fill="#405970" font-weight="500">Handle the request</text>
+<rect x="12" y="460" width="1356" height="172" rx="12" fill="#E3F5EF" stroke="none" stroke-width="1.5"/>
+<text x="34" y="542" text-anchor="start" font-size="23" fill="#076C64" font-weight="700">Control plane</text>
+<text x="34" y="573" text-anchor="start" font-size="17" fill="#405970" font-weight="500">Decide and record</text>
+<rect x="12" y="682" width="1356" height="106" rx="12" fill="#F1EFF9" stroke="none" stroke-width="1.5"/>
+<text x="34" y="731" text-anchor="start" font-size="23" fill="#614893" font-weight="700">Enterprise</text>
+<text x="34" y="762" text-anchor="start" font-size="17" fill="#405970" font-weight="500">Optional integration</text>
+<rect x="232" y="116" width="134" height="62" rx="10" fill="white" stroke="#CFDCE6" stroke-width="1.5"/>
+<text x="299" y="155" text-anchor="middle" font-size="21" fill="#122F49" font-weight="650">User</text>
+<rect x="387" y="116" width="160" height="62" rx="10" fill="white" stroke="#CFDCE6" stroke-width="1.5"/>
+<text x="467" y="155" text-anchor="middle" font-size="21" fill="#122F49" font-weight="650">Agent A</text>
+<rect x="570" y="116" width="160" height="62" rx="10" fill="white" stroke="#CFDCE6" stroke-width="1.5"/>
+<text x="650" y="155" text-anchor="middle" font-size="21" fill="#122F49" font-weight="650">Agent B</text>
+<rect x="934" y="116" width="178" height="62" rx="10" fill="white" stroke="#CFDCE6" stroke-width="1.5"/>
+<text x="1023" y="155" text-anchor="middle" font-size="21" fill="#122F49" font-weight="650">MCP tools</text>
+<rect x="1126" y="116" width="200" height="62" rx="10" fill="white" stroke="#CFDCE6" stroke-width="1.5"/>
+<text x="1226" y="155" text-anchor="middle" font-size="21" fill="#122F49" font-weight="650">Microservices</text>
+<path d="M299 178V188H650V178" fill="none" stroke="#2358A3" stroke-width="3" />
+<path d="M467 178V188" fill="none" stroke="#2358A3" stroke-width="3" />
+<path d="M400 188V272" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<path d="M1170 272V188H1023V179" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<path d="M1170 188H1226V179" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<text x="420" y="232" text-anchor="start" font-size="19" fill="#2358A3" font-weight="600">Identity + grant ID</text>
+<text x="1152" y="232" text-anchor="end" font-size="19" fill="#2358A3" font-weight="600">Authorized call</text>
+<rect x="234" y="272" width="332" height="116" rx="12" fill="white" stroke="#AECBEA" stroke-width="1.5"/>
+<text x="400" y="308" text-anchor="middle" font-size="23" fill="#2358A3" font-weight="700">Gateway / SDK</text>
+<text x="400" y="340" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Authenticate the caller</text>
+<text x="400" y="368" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Check input</text>
+<rect x="234" y="479" width="332" height="116" rx="12" fill="white" stroke="#A3D7C9" stroke-width="1.5"/>
+<text x="400" y="515" text-anchor="middle" font-size="23" fill="#076C64" font-weight="700">Identity broker</text>
+<text x="400" y="547" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Local directory &amp; adapters</text>
+<text x="400" y="575" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Map identity to a principal</text>
+<path d="M400 392V476" fill="none" stroke="#076C64" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow-076C64)" marker-start="url(#arrow-076C64)" />
+<rect x="619" y="272" width="332" height="116" rx="12" fill="white" stroke="#AECBEA" stroke-width="1.5"/>
+<text x="785" y="308" text-anchor="middle" font-size="23" fill="#2358A3" font-weight="700">Policy enforcement (PEP)</text>
+<text x="785" y="340" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Validate the execution permit</text>
+<text x="785" y="368" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Debit the full grant chain</text>
+<rect x="619" y="479" width="332" height="116" rx="12" fill="white" stroke="#A3D7C9" stroke-width="1.5"/>
+<text x="785" y="515" text-anchor="middle" font-size="23" fill="#076C64" font-weight="700">Policy decision (PDP)</text>
+<text x="785" y="547" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">RBAC / ABAC · Grant chain</text>
+<text x="785" y="575" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Budget limits · Approvals</text>
+<path d="M785 392V476" fill="none" stroke="#076C64" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow-076C64)" marker-start="url(#arrow-076C64)" />
+<rect x="1004" y="272" width="332" height="116" rx="12" fill="white" stroke="#AECBEA" stroke-width="1.5"/>
+<text x="1170" y="308" text-anchor="middle" font-size="23" fill="#2358A3" font-weight="700">Connectors</text>
+<text x="1170" y="340" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Local or federated execution</text>
+<text x="1170" y="368" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Check output</text>
+<rect x="1004" y="479" width="332" height="116" rx="12" fill="white" stroke="#A3D7C9" stroke-width="1.5"/>
+<text x="1170" y="515" text-anchor="middle" font-size="23" fill="#076C64" font-weight="700">Token service (STS)</text>
+<text x="1170" y="547" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Sign locally or exchange</text>
+<text x="1170" y="575" text-anchor="middle" font-size="19" fill="#405970" font-weight="500">Limit scope and audience</text>
+<path d="M1170 392V476" fill="none" stroke="#076C64" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow-076C64)" marker-start="url(#arrow-076C64)" />
+<path d="M566 330h51" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<path d="M951 330h51" fill="none" stroke="#2358A3" stroke-width="3" marker-end="url(#arrow-2358A3)" />
+<text x="421" y="443" text-anchor="start" font-size="18" fill="#076C64" font-weight="600">Principal</text>
+<text x="806" y="443" text-anchor="start" font-size="18" fill="#076C64" font-weight="600">Decision</text>
+<text x="1191" y="443" text-anchor="start" font-size="18" fill="#076C64" font-weight="600">Token</text>
+<text x="785" y="621" text-anchor="middle" font-size="19" fill="#076C64" font-weight="600">Policy administration     /     Delegation records     /     Budget ledger     /     Audit trail</text>
+<rect x="234" y="704" width="332" height="62" rx="10" fill="white" stroke="#CFDCE6" stroke-width="1.5"/>
+<text x="400" y="743" text-anchor="middle" font-size="21" fill="#614893" font-weight="650">Keycloak / Enterprise IAM</text>
+<rect x="619" y="704" width="332" height="62" rx="10" fill="white" stroke="#CFDCE6" stroke-width="1.5"/>
+<text x="785" y="743" text-anchor="middle" font-size="21" fill="#614893" font-weight="650">SPIRE · JWT-SVID</text>
+<rect x="1004" y="704" width="332" height="62" rx="10" fill="white" stroke="#CFDCE6" stroke-width="1.5"/>
+<text x="1170" y="743" text-anchor="middle" font-size="21" fill="#614893" font-weight="650">Enterprise STS · RFC 8693</text>
+<path d="M400 704V634" fill="none" stroke="#076C64" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow-076C64)" />
+<path d="M785 704V656H400" fill="none" stroke="#076C64" stroke-width="3" stroke-dasharray="7 6" />
+<path d="M1170 636V701" fill="none" stroke="#076C64" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow-076C64)" marker-start="url(#arrow-076C64)" />
+<text x="590" y="648" text-anchor="middle" font-size="17" fill="#076C64" font-weight="600">Identity trust</text>
+<text x="1153" y="661" text-anchor="end" font-size="17" fill="#076C64" font-weight="600">Token exchange</text>
+</g></svg>

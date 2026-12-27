@@ -14,11 +14,17 @@
 
 ## 1. 架构总览与核心设计哲学
 
+![Airlok 总体架构](imgs/system-architecture.svg)
+
+沿实线可以看到一次调用的路径。网关识别调用方，Airlok 核对授权链和预算，连接器再访问工具或微服务。虚线表示身份、策略和令牌服务在哪些环节参与。 图中按职责划分控制面与数据面，两者可以运行在同一进程。
+
+### 企业工作流如何推进
+
 企业工作流由员工、Agent 和微服务共同完成。业务系统负责派工、传递消息和推进流程。Airlok 只对接入的操作实施控制，例如读取资料、向另一主体委托权限、修改业务数据和对外发送结果。各阶段可重复或跳过，纯微服务流程也可以直接接入。
 
-![企业参与者、工作阶段、Airlok 控制措施与交互系统](imgs/architecture-overview-cn.svg)
+![企业参与者、工作阶段、Airlok 控制措施与交互系统](imgs/architecture-overview.svg)
 
-[Mermaid 源码](mermaid/architecture-overview-cn.mmd)
+[Mermaid 源码](mermaid/architecture-overview.mmd)
 
 **接入边界由宿主决定**。可信宿主通过 SDK、HTTP 网关或 MCP 绑定调用身份和任务授权。普通消息、模型调用和最终答复需要宿主显式接入。星号标出的 A2A 消息投递、下游 Token 置换和个人信息检测需要额外的连接器、身份服务或检测规则。详见[安全集成](security_integrations_cn.md)。
 
@@ -26,18 +32,18 @@
 
 实线表示 Agent 的执行路径，虚线箭头指向 Airlok 的介入点。模型直接答复时可以跳过工具调用，仍需经过输出检查。模型提议调用工具时，Airlok 会在派发前复核授权链、资源策略、预算和审批状态。工具结果回到上下文前，还要检查其中是否夹带了恶意指令。
 
-![Agent 推理与执行循环中的身份、输入、授权、审批、隔离执行、输出检查和审计](imgs/enterprise-integration-cn.svg)
+![Agent 推理与执行循环中的身份、输入、授权、审批、隔离执行、输出检查和审计](imgs/enterprise-integration.svg)
 
-[Mermaid 源码](mermaid/enterprise-integration-cn.mmd)
+[Mermaid 源码](mermaid/enterprise-integration.mmd)
 
 [多 Agent 工作流示例](agent_workflow_cn.md#1-一笔退款经过哪些-agent)展示了查询、委托、独立审批和执行如何衔接。
 
 <details>
 <summary>查看 Airlok 内部组件与数据流</summary>
 
-![Airlok 接入、治理、存储与执行组件](imgs/kernel-components-cn.svg)
+![Airlok 接入、治理、存储与执行组件](imgs/kernel-components.svg)
 
-[Mermaid 源码](mermaid/kernel-components-cn.mmd)
+[Mermaid 源码](mermaid/kernel-components.mmd)
 
 </details>
 
@@ -49,9 +55,9 @@
 
 在这种架构中，规划 Agent 分派任务，执行 Agent 持有生产凭据。工具调用缺少独立的授权检查，恶意指令可能诱导执行 Agent 使用超出当前任务所需的权限。
 
-![传统多 Agent 工作流与凭据暴露风险](imgs/traditional-workflow-cn.svg)
+![传统多 Agent 工作流与凭据暴露风险](imgs/traditional-workflow.svg)
 
-[Mermaid 源码](mermaid/traditional-workflow-cn.mmd)
+[Mermaid 源码](mermaid/traditional-workflow.mmd)
 
 ---
 
@@ -59,9 +65,9 @@
 
 引入 Airlok 后，系统形成三个清晰的边界：**企业现有的多 Agent 业务体系**、**新部署的 Airlok 零信任控制面**，以及包含**受控连接器与执行沙盒（MicroVM / Docker 硬件隔离）的受控执行面**。通过不同框形（圆角框代表 Agent、矩形框代表安全模块、双边框代表连接器与执行沙盒、圆柱形代表生产系统）与不同箭头样式，直观呈现 Airlok 在各环节的切面干涉：
 
-![Airlok 在规划、授权与执行中的介入点](imgs/action-interception-cn.svg)
+![Airlok 在规划、授权与执行中的介入点](imgs/action-interception.svg)
 
-[Mermaid 源码](mermaid/action-interception-cn.mmd)
+[Mermaid 源码](mermaid/action-interception.mmd)
 
 > **图框样式与箭头语义说明**：
 > - **框体形状区分**：
@@ -88,6 +94,22 @@
 8. **不可篡改存证（G9）**：全生命周期事件以 SHA-256 链接入 Merkle 哈希链，提供满足金融与监管合规的法证级证据链。
 
 ---
+
+### 身份认证与令牌签发
+
+![身份认证与令牌签发](imgs/iam-architecture.svg)
+
+### Agent 之间如何逐跳委托
+
+![逐跳委托](imgs/agent-delegation.svg)
+
+宿主传递授权 ID，每个 Agent 使用自己的身份凭证。详见[连接器执行与 STS 选择](iam_cn.md)。
+
+### 企业令牌交换
+
+Agent 提交动作时携带自己的身份令牌和 Grant ID。执行时，Airlok 先核销内部执行许可，再用身份令牌向企业 STS 换取权限受限的访问令牌。下游令牌只交给连接器。
+
+![Agent、网关、策略引擎、企业 STS、连接器与微服务的调用时序](imgs/enterprise-token-exchange.svg)
 
 ## 2. Agent 权威身份绑定与指纹体系
 
@@ -125,9 +147,9 @@ $$\text{Principal.key} = \text{SHA-256}(\text{tenant\_id} \parallel \text{subjec
 
 Airlok 对 Agent 的工具调用实施从物理形态到单次调用的 5 层收敛控制，权限在每一层只能单调收窄，绝对不可向外突破：
 
-![五层权限与委托限制](imgs/privilege-hierarchy-cn.svg)
+![五层权限与委托限制](imgs/privilege-hierarchy.svg)
 
-[Mermaid 源码](mermaid/privilege-hierarchy-cn.mmd)
+[Mermaid 源码](mermaid/privilege-hierarchy.mmd)
 
 ### 3.1 权限计算的数学契约
 
@@ -144,9 +166,9 @@ $$\text{EffectivePermissions} = \text{RoleBindings}(P) \cap \text{WorkloadCeilin
 
 在热钱包、大额转账与高权限生产环境中，攻击者会利用各种漏洞试图绕过安全策略。Airlok 内置了专门针对高危攻击链的硬核防线：
 
-![五类攻击手法与对应防御措施](imgs/attack-defenses-cn.svg)
+![五类攻击手法与对应防御措施](imgs/attack-defenses.svg)
 
-[Mermaid 源码](mermaid/attack-defenses-cn.mmd)
+[Mermaid 源码](mermaid/attack-defenses.mmd)
 
 ### 4.1 防线详解
 
@@ -172,9 +194,9 @@ $$\text{EffectivePermissions} = \text{RoleBindings}(P) \cap \text{WorkloadCeilin
 
 一个受 Airlok 管控的工具调用遵循严格单向流转的状态机：
 
-![动作从提议到执行与对账的状态转换](imgs/action-lifecycle-cn.svg)
+![动作从提议到执行与对账的状态转换](imgs/action-lifecycle.svg)
 
-[Mermaid 源码](mermaid/action-lifecycle-cn.mmd)
+[Mermaid 源码](mermaid/action-lifecycle.mmd)
 
 ### 5.1 执行状态定义与幂等保障
 
@@ -237,9 +259,9 @@ $$\text{record\_hash} = \text{SHA-256}(\text{prev\_hash} \parallel \text{event\_
 
 在生产环境中，Airlok 控制面组件与业务 Agent 的物理部署拓扑直接决定隔离强度与资源效率：
 
-![Kubernetes 边车、集中网关和安全节点池部署方式](imgs/kubernetes-deployment-cn.svg)
+![Kubernetes 边车、集中网关和安全节点池部署方式](imgs/kubernetes-deployment.svg)
 
-[Mermaid 源码](mermaid/kubernetes-deployment-cn.mmd)
+[Mermaid 源码](mermaid/kubernetes-deployment.mmd)
 
 ### 7.1 三种部署形态全方位对比矩阵
 

@@ -10,7 +10,7 @@ from contextvars import ContextVar
 from typing import Callable, Iterable
 from uuid import uuid4
 
-from .connectors import Connector, ExecutionContext, Reconciliation
+from .connectors import Connector, ExecutionContext, FederatedConnector, Reconciliation
 from .content import ContentContext
 from .data import safe_result
 from .models import (
@@ -730,8 +730,58 @@ class Airlok:
             "result": result,
         }
 
+    @staticmethod
+    def _debit(conn, chain, units):
+        for grant in chain:
+            if (
+                grant["used_calls"] + 1 > grant["max_calls"]
+                or grant["used_units"] + units > grant["max_units"]
+            ):
+                raise SecurityError("BUDGET_EXCEEDED")
+        for grant in chain:
+            conn.execute(
+                "UPDATE grants SET used_calls=used_calls+1,used_units=used_units+? WHERE id=?",
+                (units, grant["id"]),
+            )
+
     @observed
-    def dispatch(self, principal, permit: str) -> dict:
+    def admit_call(self, principal, grant_id, project, tool, resource, units, arguments):
+        """Charge a host-intercepted attempt. This is not a connector execution receipt."""
+        integer(units, "units")
+        with self._transaction() as conn:
+            chain = self._lineage(conn, grant_id, holder=principal.key)
+            task = self._task(conn, principal, chain[0]["task_id"], active=True)
+            if task["project"] != project:
+                raise SecurityError("POLICY_DENIED")
+            permission = Permission(tool, resource)
+            for grant in chain:
+                actor = self.policy.resolve_identity(grant["holder"])
+                if not actor or permission not in self._permissions(grant):
+                    raise SecurityError("POLICY_DENIED")
+                decision = self.policy.require(
+                    actor,
+                    tool,
+                    resource,
+                    units,
+                    frozenset(),
+                    project_id=project,
+                    arguments=arguments,
+                )
+                if decision.outcome != Outcome.ALLOW:
+                    raise SecurityError("APPROVAL_REQUIRED")
+            self._debit(conn, chain, units)
+            self._event(
+                conn,
+                task["id"],
+                principal,
+                "CALL_ADMITTED",
+                grant_id=grant_id,
+                tool=tool,
+                units=units,
+            )
+
+    @observed
+    def dispatch(self, principal, permit: str, *, token_provider=None) -> dict:
         claims = self.signer.verifier.verify(permit, audience=self.audience, now=self.clock())
         with self._transaction() as conn:
             # Waiting for the database writer must not extend the permit's validity.
@@ -762,19 +812,11 @@ class Airlok:
             if claims["policy_version"] != self.policy.version:
                 raise SecurityError("POLICY_CHANGED")
             connector, units, decision, chain = self._current(conn, principal, row, spec)
+            if isinstance(connector, FederatedConnector) and token_provider is None:
+                raise SecurityError("TOKEN_EXCHANGE_REQUIRED")
             classification = self._classification(spec["resource"])
             self._check_approval(conn, row, decision)
-            for grant in chain:
-                if (
-                    grant["used_calls"] + 1 > grant["max_calls"]
-                    or grant["used_units"] + units > grant["max_units"]
-                ):
-                    raise SecurityError("BUDGET_EXCEEDED")
-            for grant in chain:
-                conn.execute(
-                    "UPDATE grants SET used_calls=used_calls+1,used_units=used_units+? WHERE id=?",
-                    (units, grant["id"]),
-                )
+            self._debit(conn, chain, units)
             conn.execute(
                 "UPDATE executions SET status='DISPATCHED',updated=? WHERE id=?",
                 (self.clock(), execution["id"]),
@@ -802,7 +844,19 @@ class Airlok:
             classification,
         )
         try:
-            raw_result = connector.execute(context, spec["arguments"])
+            if isinstance(connector, FederatedConnector):
+                # Never hold the database writer during a network exchange.
+                try:
+                    token = token_provider(tool=spec["tool"], principal=principal, permit=permit)
+                    if not isinstance(token, str) or not token:
+                        raise ValueError("Missing access token")
+                except Exception:
+                    raise NoEffectError("TOKEN_EXCHANGE_FAILED") from None
+                raw_result = connector.execute_authenticated(
+                    context, spec["arguments"], access_token=token
+                )
+            else:
+                raw_result = connector.execute(context, spec["arguments"])
             if self.output_guard:
                 try:
                     result = safe_result(
@@ -858,7 +912,7 @@ class Airlok:
             )
 
     @observed
-    def execute(self, principal, action_id):
+    def execute(self, principal, action_id, *, token_provider=None):
         # Retrieving an already dispatched result does not confer fresh execution rights.
         with self._connection() as conn:
             row, _, _ = self._action(conn, principal, action_id, actor=True)
@@ -871,7 +925,7 @@ class Airlok:
         if prepared["permit"] is None:
             return prepared["execution"]
         try:
-            return self.dispatch(principal, prepared["permit"])
+            return self.dispatch(principal, prepared["permit"], token_provider=token_provider)
         except SecurityError as exc:
             if exc.code != "PERMIT_REPLAY":
                 raise

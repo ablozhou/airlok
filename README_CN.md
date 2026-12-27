@@ -22,6 +22,14 @@ Airlok 专注于解决多 Agent 应用在进入企业生产环境与高危业务
 
 当前实现为参考架构。支持 Python 原生 SDK、HTTP REST 安全网关、Model Context Protocol (MCP)、LangGraph 与 Google ADK。
 
+## Airlok 总体架构
+
+![Airlok 总体架构](docs/imgs/system-architecture.svg)
+
+沿实线可以看到一次调用的路径。网关识别调用方，Airlok 核对授权链和预算，连接器再访问工具或微服务。虚线表示身份、策略和令牌服务在哪些环节参与。
+
+[技术架构](docs/technical_architecture_cn.md) · [企业令牌交换](docs/imgs/enterprise-token-exchange.svg)
+
 ---
 
 ## 为什么企业需要 Airlok：生产落地核心痛点
@@ -67,7 +75,7 @@ Airlok 专注于解决多 Agent 应用在进入企业生产环境与高危业务
 | **事务内防篡改审计链** | 每条状态变更链接前项 SHA-256 哈希，支持外部签名检查点 | 提供满足金融与监管合规的数学级不可抵赖证据链条 |
 | **受控瞬态沙箱与 MicroVM 隔离** | `DockerRunner`（物理断网、零宿主挂载、镜像锁定）与 `MicroVMRunner`（独立 Guest 内核、防伪资质） | 彻底根除代码执行环境逃逸、宿主机提权越狱与数据反向外泄通道 |
 | **输出深度递归脱敏** | `safe_result` 在报文离开沙箱前强制清洗私钥为 `[REDACTED]` | 彻底切断通过工具调试日志或错误堆栈外泄核心机密的通路 |
-| **全生态多协议适配** | 统一支持 Python SDK、REST HTTP Gateway、MCP、LangGraph、ADK | 零改造现有业务代码，以透明安全控制面接入任意多 Agent 框架 |
+| **接入方式** | Python 自动插桩、HTTP 入站 Sidecar、SDK、MCP、LangGraph 和 Google ADK | 选定调用可通过配置接入，完整任务生命周期可通过 SDK 集成 |
 
 ---
 
@@ -75,21 +83,27 @@ Airlok 专注于解决多 Agent 应用在进入企业生产环境与高危业务
 
 员工、Agent 或微服务都可以发起任务。业务系统决定下一步做什么，Airlok 在接入点检查谁有权操作哪些资源、是否需要审批，以及结果可以交给谁。按列阅读下图，每一列是一类业务活动及其对应的控制措施。
 
-![员工、Agent 和微服务在五个工作阶段与 Airlok 及企业系统的交互](docs/imgs/architecture-overview-cn.svg)
+![员工、Agent 和微服务在五个工作阶段与 Airlok 及企业系统的交互](docs/imgs/architecture-overview.svg)
 
-[Mermaid 源码](docs/mermaid/architecture-overview-cn.mmd)
+[Mermaid 源码](docs/mermaid/architecture-overview.mmd)
 
 例如，员工在业务系统发起请求，微服务可以自行处理，也可以委托 Agent 查询资料。访问数据时检查资源权限，执行高风险操作前等待独立审批，交付结果前检查敏感信息。只有接入 Airlok 的调用才经过这些检查。
 
 [Agent 运行循环与介入点](docs/agent_workflow_cn.md) · [技术架构](docs/technical_architecture_cn.md) · [安全集成](docs/security_integrations_cn.md)
 
+### 身份认证与令牌签发
+
+![身份认证与令牌签发](docs/imgs/iam-architecture.svg)
+
+[配置与调用时序](docs/iam_cn.md)
+
 ### 1. 传统多 Agent 协同：业务面与数据面混同（缺乏控制面）
 
 在这种架构中，执行 Agent 持有生产凭据。如果外部内容诱导它调用了错误的工具，工具仍会以该凭据的权限访问生产系统。
 
-![传统多 Agent 工作流与凭据暴露风险](docs/imgs/traditional-workflow-cn.svg)
+![传统多 Agent 工作流与凭据暴露风险](docs/imgs/traditional-workflow.svg)
 
-[Mermaid 源码](docs/mermaid/traditional-workflow-cn.mmd)
+[Mermaid 源码](docs/mermaid/traditional-workflow.mmd)
 
 ---
 
@@ -97,9 +111,9 @@ Airlok 专注于解决多 Agent 应用在进入企业生产环境与高危业务
 
 **Airlok 位于受控动作的执行路径中。** 它可以作为进程内 SDK 运行，也可以通过网关提供服务。业务框架继续负责规划和派工。每次向下游派发前，Airlok 都会复核身份、委托链、资源策略、审批状态和预算。
 
-![Airlok 逐次决定放行、待审或拦截，再按动作类型交给其他 Agent、MCP 工具、业务 API 或代码沙箱](docs/imgs/governed-architecture-cn.svg)
+![Airlok 逐次决定放行、待审或拦截，再按动作类型交给其他 Agent、MCP 工具、业务 API 或代码沙箱](docs/imgs/governed-architecture.svg)
 
-[Mermaid 源码](docs/mermaid/governed-architecture-cn.mmd)
+[Mermaid 源码](docs/mermaid/governed-architecture.mmd)
 
 - **放行**时，内核在同一事务中核销单次许可、扣减委托链预算并记录派发。事务提交后，连接器才调用下游。
 - **待审**时，动作暂停。独立审核人批准后，调用方用原 `action_id` 再次请求执行，内核重新校验。
@@ -147,6 +161,18 @@ Airlok 针对金融、政企与关键基础设施严苛的合规监管（SOC 2 T
 ---
 
 ## 核心实战演练与演示场景
+
+### Python 自动插桩与 HTTP 入站拦截
+
+配置好插桩目标后，用 `airlok app.py` 启动，或在原命令前加上 `airlok`，例如 `airlok python app.py`。
+
+参见[运行命令、预期结果和安全边界](docs/interception_cn.md)。原有业务示例继续展示完整的审批流程。
+
+| 示例 | 观察重点 |
+| --- | --- |
+| [自动插桩](demos/instrumentation/orders.py) | 对比同一段订单查询代码启用 TOML 策略前后的行为 |
+| [装饰器](demos/instrumentation/decorated.py) | 显式声明权限，拒绝无权访问的订单 |
+| [HTTP Sidecar](demos/sidecar/__main__.py) | 四次请求到达代理，只有一次到达业务服务 |
 
 仓库内置 4 个自包含的端到端可运行演示场景，完整覆盖从攻防实战到企业业务落地：
 
@@ -294,6 +320,8 @@ kubectl -n airlok get service airlok-gateway
 ---
 
 ## 文档导航
+
+- [IAM 适配器与令牌交换](docs/iam_cn.md) · [配置示例](config/iam.example.toml)
 
 | 文档模块 | 重点内容与业务价值 |
 | :--- | :--- |

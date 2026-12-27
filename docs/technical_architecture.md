@@ -14,6 +14,12 @@ Applies to the current repository implementation. This document describes implem
 
 ## 1. Architectural Overview and Design Philosophy
 
+![Airlok system architecture](imgs/system-architecture.svg)
+
+Follow the solid arrows from the caller to the target. The gateway identifies the caller, Airlok checks the grant and budget, and the connector invokes the tool. Dashed lines show where identity, policy and token services participate. The planes group responsibilities and may run in one process.
+
+### How the workflow progresses
+
 Employees, agents and microservices share business workflows. The host assigns work, delivers messages and advances the process. Airlok governs operations routed through it, such as reading data, delegating authority, changing business records and sending results. Stages may repeat or be skipped. A service can also use Airlok without an agent.
 
 ![Enterprise participants, workflow stages, Airlok controls and connected systems](imgs/architecture-overview.svg)
@@ -88,6 +94,22 @@ With Airlok, organizations enforce three clear operational boundaries: the **Ent
 8. **Tamper-Evident Merkle Auditing (G9)**: Every lifecycle event is chained via SHA-256 Merkle hashes, producing immutable records that satisfy SOC 2, ISO 27001, and financial regulatory standards.
 
 ---
+
+### IAM and token issuance
+
+![IAM and token issuance](imgs/iam-architecture.svg)
+
+### Delegation across agents
+
+![Agent delegation](imgs/agent-delegation.svg)
+
+The host transfers grant IDs. Each agent supplies its own credential. See [connector dispatch and STS selection](iam.md).
+
+### Enterprise token exchange
+
+The agent submits its own identity token and grant ID when it proposes an action. On execution, Airlok consumes an internal permit before exchanging the identity token for a scoped access token. Only the connector receives the downstream token.
+
+![Agent, gateway, policy engine, enterprise STS, connector and microservice](imgs/enterprise-token-exchange.svg)
 
 ## 2. Agent Identity Binding and Cryptographic Principal Fingerprints
 

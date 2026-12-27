@@ -1,0 +1,18 @@
+[sidecar]
+policy = "enterprise.toml"
+project = "demo"
+listen_port = 15080
+upstream_port = 8080
+state_file = "/var/lib/airlok/replay.sqlite"
+
+[sidecar.signed]
+issuer = "https://airlok.example.org"
+audience = "orders-service"
+jwks_url = "https://airlok.example.org/.well-known/jwks.json"
+refresh_seconds = 60
+
+[[sidecar.routes]]
+method = "GET"
+path = "/orders/{order_id}"
+action = "orders.read"
+resource = "order:{order_id}"

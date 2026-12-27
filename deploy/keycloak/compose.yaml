@@ -1,0 +1,14 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: https://127.0.0.1:18443
+      KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/conf/test.crt
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/conf/test.key
+    ports:
+      - "127.0.0.1:18443:8443"
+    volumes:
+      - "${AIRLOK_KC_DIR:?missing fixture directory}/test.crt:/opt/keycloak/conf/test.crt:ro"
+      - "${AIRLOK_KC_DIR:?missing fixture directory}/test.key:/opt/keycloak/conf/test.key:ro"
+      - "${AIRLOK_KC_DIR:?missing fixture directory}/airlok-realm.json:/opt/keycloak/data/import/airlok-realm.json:ro"

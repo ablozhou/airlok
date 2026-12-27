@@ -42,9 +42,9 @@
 
 Airlok 采用多层次收敛的零信任授权模型：
 
-![作用域、角色与授权如何决定执行权限](imgs/governance-model-cn.svg)
+![作用域、角色与授权如何决定执行权限](imgs/governance-model.svg)
 
-[Mermaid 源码](mermaid/governance-model-cn.mmd)
+[Mermaid 源码](mermaid/governance-model.mmd)
 
 - **租户（Tenant）**：系统最外层物理隔离边界，一个配置快照管理一个独立租户。
 - **业务域（Domain）**：组织关联业务的逻辑域（如 `commerce` 商业域、`research` 研发域）。

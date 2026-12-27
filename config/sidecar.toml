@@ -1,0 +1,19 @@
+[sidecar]
+policy = "enterprise.toml"
+iam = "sidecar-iam.toml"
+project = "demo"
+listen_port = 15080
+upstream_port = 8080
+
+[[sidecar.routes]]
+method = "GET"
+path = "/orders/{order_id}"
+action = "orders.read"
+resource = "order:{order_id}"
+
+[[sidecar.routes]]
+method = "POST"
+path = "/orders/{order_id}/refund"
+action = "orders.refund"
+resource = "order:{order_id}"
+budget_field = "amount"

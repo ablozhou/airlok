@@ -1,0 +1,42 @@
+# Trusted configuration. Remove unused sections. Key paths are relative to this file.
+version = 1
+delegates = ["reader", "executor"]
+
+[oauth]
+provider = "keycloak"
+issuer = "https://id.example.org/realms/airlok"
+audience = "airlok"
+jwks_file = "realm-public.json"
+
+[[oauth.bindings]]
+subject = "employee-1"
+client_id = "portal"
+identity = "owner"
+
+[spire]
+trust_domain = "example.org"
+audience = "airlok-agents"
+bundle_file = "spire-bundle.json"
+
+[spire.bindings]
+"spiffe://example.org/agents/refund" = "executor"
+"spiffe://example.org/agents/reader" = "reader"
+
+[sts]
+provider = "external"
+max_lifetime = 300
+
+[sts.local]
+issuer = "https://airlok.example.org"
+key_file = "sts.key"
+
+[sts.external]
+endpoint = "https://id.example.org/realms/airlok/protocol/openid-connect/token"
+client_id = "airlok"
+secret_env = "AIRLOK_STS_SECRET"
+issuer = "https://id.example.org/realms/airlok"
+jwks_file = "realm-public.json"
+
+[sts.routes."orders.read"]
+audience = "orders-service"
+scopes = ["orders.read"]

@@ -10,11 +10,11 @@ Follow the solid arrows through the agent loop. Dashed arrows show where Airlok 
 
 [Mermaid source](mermaid/enterprise-integration.mmd)
 
-An asterisk marks additional integration or configuration. The host routes messages, model calls and final replies through the checks. Airlok verifies delegated authority, while A2A message delivery requires a governed connector. Downstream token exchange uses an enterprise identity service and is separate from Airlok’s single-use execution permit. Detecting personally identifiable information (PII) requires configured patterns or a detector model. See [security integrations](security_integrations.md).
+An asterisk marks additional integration or configuration. The host routes messages, model calls and final replies through the checks. Airlok verifies delegated authority, while A2A message delivery requires a governed connector. Downstream token issuance uses the [embedded or enterprise STS](iam.md) and is separate from Airlok’s single-use execution permit. Detecting personally identifiable information (PII) requires configured patterns or a detector model. See [security integrations](security_integrations.md).
 
 ## 1. Follow a refund through two agents
 
-The host schedules the work. The task owner delegates separate grants for reading order 1001 and refunding it. The reader's result supplies the expected order version for the refund. Each agent acts under its own identity. [Workflow diagram in Chinese](imgs/agent-workflow-cn.svg) · [Enterprise policy](../config/enterprise.toml) · [Business demo](../demos/business/app.py)
+The host schedules the work. The task owner delegates separate grants for reading order 1001 and refunding it. The reader's result supplies the expected order version for the refund. Each agent acts under its own identity. [Workflow diagram](imgs/agent-workflow.svg) · [Enterprise policy](../config/enterprise.toml) · [Business demo](../demos/business/app.py)
 
 | Step | Caller | Authorization and outcome |
 |---|---|---|
@@ -30,7 +30,7 @@ Each HTTP request presents the caller's Bearer credential. A grant ID refers to 
 
 ## 2. Connect the host, control plane and services
 
-[Logical component diagram in Chinese](imgs/agent-control-plane-cn.svg)
+[Logical component diagram](imgs/agent-control-plane.svg)
 
 | Responsibility | Implementation and boundary |
 |---|---|

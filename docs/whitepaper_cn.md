@@ -16,9 +16,9 @@
 
 **Airlok 的架构哲学是：假定大语言模型随时可能被越狱、被操纵或产生幻觉，但通过底层确定性的操作系统级治理内核，彻底封死其越权和作恶的物理路径。**
 
-![模型规划与生产系统之间的治理边界](imgs/governance-boundary-cn.svg)
+![模型规划与生产系统之间的治理边界](imgs/governance-boundary.svg)
 
-[Mermaid 源码](mermaid/governance-boundary-cn.mmd)
+[Mermaid 源码](mermaid/governance-boundary.mmd)
 
 ---
 
@@ -44,9 +44,9 @@
 
 Airlok 并不在工具执行的最后一步做简单拦截，而是在 Agent 协作的 7 个微观生命周期环节层层收敛：
 
-![从任务规划到审计的七个阶段](imgs/action-stages-cn.svg)
+![从任务规划到审计的七个阶段](imgs/action-stages.svg)
 
-[Mermaid 源码](mermaid/action-stages-cn.mmd)
+[Mermaid 源码](mermaid/action-stages.mmd)
 
 ### 环节 1：任务规划与身份绑定（Intent & Task Creation）
 - **介入逻辑**：当主管 Agent 启动新任务时，必须以经认证的四元组 `Principal (Tenant, Domain, Project, Identity)` 注册根任务。

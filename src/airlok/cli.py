@@ -5,11 +5,33 @@ import sys
 
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Normalize only Python entry points. Leave all application arguments intact.
+    entry = 0
+    if argv[:1] == ["--config"]:
+        entry = 2
+    elif argv and argv[0].startswith("--config="):
+        entry = 1
+    if entry < len(argv) and (
+        argv[entry] in ("python", "python3", sys.executable, "-m")
+        or (not argv[entry].startswith("-") and argv[entry].endswith(".py"))
+    ):
+        argv = ["run", *argv[:entry], "--", *argv[entry:]]
     parser = argparse.ArgumentParser(
-        prog="airlok", description="Multi-agent authorization and controlled execution"
+        prog="airlok",
+        description="Multi-agent authorization and controlled execution",
+        epilog="Launch with airlok [--config FILE] app.py, airlok python app.py or airlok -m MODULE.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="Report optional dependencies and runner availability")
+    run = sub.add_parser("run", help="Start a Python host with configured interception")
+    run.add_argument("--config")
+    run.add_argument("command_line", nargs=argparse.REMAINDER)
+    sidecar = sub.add_parser("sidecar", help="Serve inbound HTTP on a dedicated pod port")
+    sidecar.add_argument("--config", required=True)
+    iam = sub.add_parser("iam", help="Validate IAM settings or install adapter dependencies")
+    iam.add_argument("operation", choices=["validate", "install"])
+    iam.add_argument("config")
     policy = sub.add_parser(
         "policy", help="Validate or explain trusted TOML/JSON policy configuration"
     )
@@ -24,6 +46,35 @@ def main(argv=None):
     explain.add_argument("config")
     explain.add_argument("--request", required=True)
     args = parser.parse_args(argv)
+    if args.command in ("run", "sidecar"):
+        from .security_logger import configure_security_logging
+
+        configure_security_logging(stream=sys.stderr)
+        if args.command == "run":
+            from .instrumentation import run as run_python
+
+            run_python(args.config, args.command_line)
+        else:
+            from .adapters.sidecar import serve
+
+            serve(args.config)
+        return 0
+    if args.command == "iam":
+        from .iam import IAMConfig
+        import subprocess
+
+        try:
+            config = IAMConfig.load(args.config)
+        except (OSError, ValueError):
+            print("Invalid IAM configuration or unreadable file", file=sys.stderr)
+            return 2
+        requirements = config.requirements()
+        if args.operation == "install":
+            return subprocess.run(
+                [sys.executable, "-m", "pip", "install", *requirements]
+            ).returncode
+        print(json.dumps({"schema_valid": True, "requirements": requirements}))
+        return 0
     if args.command == "policy":
         from .configuration import (
             Configuration,

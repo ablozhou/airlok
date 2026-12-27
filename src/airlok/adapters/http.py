@@ -62,6 +62,7 @@ def create_app(
     credentials: dict[str, Principal] | None = None,
     *,
     authenticator=None,
+    sts=None,
     delegates: dict[str, Principal] | None = None,
 ) -> FastAPI:
     if (credentials is None) == (authenticator is None):
@@ -81,6 +82,12 @@ def create_app(
     bearer = HTTPBearer(auto_error=False)
     app = FastAPI(title="Airlok development gateway", version="0.3.0")
     app.add_middleware(RequestBodyLimit)
+
+    if sts is not None and hasattr(sts, "public_jwks"):
+
+        @app.get("/.well-known/jwks.json")
+        def public_keys():
+            return sts.public_jwks()
 
     def authenticate(credential: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
         if credential is None or len(credential.credentials) > 16384:
@@ -196,8 +203,20 @@ def create_app(
         return service.decide_approval(principal, approval_id, **body.model_dump())
 
     @app.post("/v1/actions/{action_id}/execute")
-    def execute(action_id: str, principal: Principal = Depends(authenticate)):
-        return service.execute(principal, action_id)
+    def execute(
+        action_id: str,
+        credential: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        principal: Principal = Depends(authenticate),
+    ):
+        if sts is None:
+            return service.execute(principal, action_id)
+
+        def provide(*, tool, principal, permit):
+            return sts.exchange(
+                credential.credentials, tool=tool, principal=principal, permit=permit
+            )
+
+        return service.execute(principal, action_id, token_provider=provide)
 
     @app.get("/v1/actions/{action_id}/execution")
     def execution(action_id: str, principal: Principal = Depends(authenticate)):

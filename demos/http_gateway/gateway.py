@@ -47,7 +47,10 @@ def load_tokens(environ: Mapping[str, str]) -> dict[str, str]:
 def app_factory(environ: Mapping[str, str] | None = None):
     environ = os.environ if environ is None else environ
     # Validate before creating state files or binding the server socket.
-    tokens = load_tokens(environ)
+    iam_file = environ.get("AIRLOK_IAM_FILE")
+    if iam_file is not None and (not iam_file.strip() or not environ.get("AIRLOK_POLICY_FILE")):
+        raise GatewayConfigurationError("IAM requires AIRLOK_IAM_FILE and AIRLOK_POLICY_FILE")
+    tokens = load_tokens(environ) if iam_file is None else {}
     try:
         service, people = create_demo_service(
             environ.get("AIRLOK_STATE_DIR") or ".airlok_data",
@@ -55,6 +58,16 @@ def app_factory(environ: Mapping[str, str] | None = None):
         )
     except (ConfigurationError, SecurityError) as exc:
         raise GatewayConfigurationError(f"Invalid policy configuration: {exc}") from exc
+    if iam_file is not None:
+        from airlok.iam import IAM
+
+        try:
+            iam = IAM.load(iam_file, service, environ=environ)
+        except Exception:
+            raise GatewayConfigurationError(
+                "Cannot load IAM. Check adapter dependencies, bindings, keys and secrets."
+            ) from None
+        return create_app(service, authenticator=iam, delegates=iam.delegates, sts=iam.sts)
     credentials = {value: people[TOKEN_ROLES[name]] for name, value in tokens.items()}
     return create_app(service, credentials, delegates={"executor": people["executor"]})
 
@@ -77,7 +90,9 @@ def main() -> int:
         print("Gateway configuration error: AIRLOK_PORT must be an integer", file=sys.stderr)
         return 2
     if not 1 <= port <= 65535:
-        print("Gateway configuration error: AIRLOK_PORT must be between 1 and 65535", file=sys.stderr)
+        print(
+            "Gateway configuration error: AIRLOK_PORT must be between 1 and 65535", file=sys.stderr
+        )
         return 2
     uvicorn.run(app, host=host, port=port)
     return 0

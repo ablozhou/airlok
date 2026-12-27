@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="997" viewBox="0 0 1320 997" role="img" aria-labelledby="title desc">
+  <title id="title">Airlok in a multi-agent system</title>
+  <desc id="desc">Follow the center column from authentication to dispatch. Dashed boxes indicate proposed integrations.</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#517080"/></marker>
+    <style>
+      text{font-family:"Segoe UI",Arial,sans-serif;fill:#183646}
+      .title{font-size:35px;font-weight:700}.sub{font-size:18px;fill:#526674}
+      .name{font-size:22px;font-weight:700}.info{font-size:17px;fill:#395561}.label{font-size:15px;fill:#506875}
+      .core{fill:#e5f4ee;stroke:#89bba8}.host{fill:#eaf2fc;stroke:#94b3d1}
+      .target{fill:#fff5e6;stroke:#ae722e;stroke-width:1.5;stroke-dasharray:7 4}
+      .line{fill:none;stroke:#517080;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+    </style>
+  </defs>
+  <rect width="1320" height="997" fill="#f8fbfc"/>
+  <text class="title" x="48" y="57">Airlok in a multi-agent system</text>
+  <text class="sub" x="48" y="94">Follow a request down the center. Rules and attributes can share a versioned tenant snapshot.</text>
+  <g class="label">
+    <rect x="48" y="120" width="18" height="13" rx="3" class="host"/><text x="76" y="132">External system</text>
+    <rect x="332" y="120" width="18" height="13" rx="3" class="core"/><text x="360" y="132">Airlok component</text>
+    <rect x="660" y="120" width="18" height="13" rx="3" class="target"/><text x="688" y="132">Proposed integration</text>
+  </g>
+  <g class="line">
+    <path d="M400 207 H480"/><path d="M920 207 H840"/><path d="M660 249 V288"/>
+    <path d="M920 334 H840"/><path d="M660 373 V443"/><path d="M224 373 V443"/>
+    <path d="M400 491 H480"/><path d="M920 491 H840"/><path d="M1096 604 V539"/>
+    <path d="M660 539 V603"/><path d="M480 650 H400"/><path d="M224 697 V758"/>
+    <path d="M660 697 V758"/><path d="M840 805 H920"/>
+    <path d="M224 855 V899"/><path d="M660 900 V855"/>
+  </g>
+  <g class="label">
+    <text x="419" y="194">Call</text><text x="854" y="194">Verify</text>
+    <text x="675" y="274">Principal</text><text x="677" y="415">Decide</text>
+    <text x="237" y="414">Publish</text><text x="416" y="478">Rules</text><text x="855" y="478">Data</text>
+    <text x="1111" y="576">Read</text><text x="674" y="577">Approved</text>
+    <text x="408" y="637">Save</text><text x="235" y="736">Export</text><text x="674" y="736">Dispatch</text>
+    <text x="848" y="793">Call</text>
+  </g>
+  <g>
+    <rect class="host" x="48" y="165" width="352" height="84" rx="9"/>
+    <text class="name" x="65" y="198">User and orchestrator</text><text class="info" x="65" y="228">Schedule, pause and resume tasks</text>
+    <rect class="core" x="482" y="165" width="356" height="84" rx="9"/>
+    <text class="name" x="499" y="198">Gateway / SDK adapter</text><text class="info" x="499" y="228">Verify tokens or bind the caller</text>
+    <rect class="host" x="920" y="165" width="352" height="84" rx="9"/>
+    <text class="name" x="937" y="198">Identity provider</text><text class="info" x="937" y="228">Issue user or workload credentials</text>
+    <rect class="core" x="48" y="290" width="352" height="83" rx="9"/>
+    <text class="name" x="65" y="324">Policy administration</text><text class="info" x="65" y="353">Config file / PolicyRegistry.publish</text>
+    <rect class="core" x="482" y="290" width="356" height="83" rx="9"/>
+    <text class="name" x="499" y="324">Tasks and delegation</text><text class="info" x="499" y="353">Bind grants, actions and approvals</text>
+    <rect class="host" x="920" y="290" width="352" height="83" rx="9"/>
+    <text class="name" x="937" y="324">Independent reviewer</text><text class="info" x="937" y="353">Submit an authenticated decision</text>
+    <rect class="core" x="48" y="445" width="352" height="94" rx="9"/>
+    <text class="name" x="65" y="483">Tenant policy store</text><text class="info" x="65" y="514">Versions and publication history</text>
+    <rect class="core" x="482" y="445" width="356" height="94" rx="9"/>
+    <text class="name" x="499" y="483">Policy decision (PDP)</text><text class="info" x="499" y="514">Allow, deny or require approval</text>
+    <rect class="core" x="920" y="445" width="352" height="94" rx="9"/>
+    <text class="name" x="937" y="483">Attribute lookup (PIP)</text><text class="info" x="937" y="514">Principal, resource and project</text>
+    <rect class="core" x="920" y="605" width="352" height="92" rx="9"/>
+    <text class="name" x="937" y="642">Attribute snapshot</text><text class="info" x="937" y="672">Users, groups, bindings and tags</text>
+    <rect class="core" x="482" y="605" width="356" height="92" rx="9"/>
+    <text class="name" x="499" y="642">Enforcement (PEP)</text><text class="info" x="499" y="672">Issue and consume a signed permit</text>
+    <rect class="core" x="48" y="605" width="352" height="92" rx="9"/>
+    <text class="name" x="65" y="642">State and audit store</text><text class="info" x="65" y="672">Budgets, action state and outbox</text>
+    <rect class="core" x="48" y="760" width="352" height="95" rx="9"/>
+    <text class="name" x="65" y="798">Monitoring and export</text><text class="info" x="65" y="829">Alerts, OpenTelemetry and audit</text>
+    <rect class="core" x="482" y="760" width="356" height="95" rx="9"/>
+    <text class="name" x="499" y="798">Connector / Runner</text><text class="info" x="499" y="829">Model, API or isolated runtime</text>
+    <rect class="host" x="920" y="760" width="352" height="95" rx="9"/>
+    <text class="name" x="937" y="798">Downstream resources</text><text class="info" x="937" y="829">Order service, models and storage</text>
+    <rect class="target" x="48" y="901" width="352" height="68" rx="9"/>
+    <text class="strong name" x="65" y="943">Cross-instance alerts</text>
+    <rect class="target" x="482" y="901" width="356" height="68" rx="9"/>
+    <text class="name" x="499" y="943">Agent handoff connector</text>
+    <rect class="target" x="920" y="901" width="352" height="68" rx="9"/>
+    <text class="name" x="937" y="943">Live attribute sync</text>
+    <path class="line" d="M1272 934 H1295 V651 H1273"/>
+  </g>
+</svg>

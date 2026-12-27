@@ -1,0 +1,5 @@
+version = 1
+
+[local_tokens]
+reader = "AIRLOK_READER_TOKEN"
+executor = "AIRLOK_AGENT_TOKEN"

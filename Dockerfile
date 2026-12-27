@@ -15,7 +15,7 @@ COPY src ./src
 COPY demos ./demos
 COPY config ./config
 
-RUN python -m pip install --no-cache-dir -e ".[http]" \
+RUN python -m pip install --no-cache-dir -e ".[http,iam]" \
     && mkdir -p /var/lib/airlok
 
 RUN useradd --create-home --uid 10001 airlok \
